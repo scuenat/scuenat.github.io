@@ -129,7 +129,7 @@ grep -o 'href="[^"]*<name>[^"]*"' _site/drafts/index.html   # listed on the draf
 
 If Quarto is missing, download `https://github.com/quarto-dev/quarto-cli/releases/download/v1.6.42/quarto-1.6.42-linux-amd64.tar.gz` into the scratchpad and run `quarto-1.6.42/bin/quarto`. Also check the page for unresolved citations (`grep -c '?@' _site/drafts/<name>/index.html` → 0) and that every figure file exists.
 
-Before pushing, run the **review-post** skill: the checks, then the `post-reviewer` agent (and the `source-checker` agent on v1, when sources change, and before promotion) in the background; apply what is clearly right and keep the rest for the user. Look at every figure yourself too (a contact sheet of the PNGs is quickest). The review happens on the site: after each push (step 7a), give the user the draft's URL, `https://scuenat.github.io/drafts/<name>/`, with a short summary (see **review-draft**, "What to send"). Do not send a PDF unless the user asks for one.
+Before pushing, run the **review-post** skill: always the checks; the review agents only where its table says (v1, a rewrite, new sources, promotion), because they cost many tokens. Apply what is clearly right and keep the rest for the user. Look at every figure yourself too (a contact sheet of the PNGs is quickest). The review happens on the site: after each push (step 7a), give the user the draft's URL, `https://scuenat.github.io/drafts/<name>/`, with a short summary (see **review-draft**, "What to send"). Do not send a PDF unless the user asks for one.
 
 ## 7. Publish: the draft first, then the post
 
@@ -156,7 +156,7 @@ python3 .claude/skills/new-post/promote-draft.py <name> [YYYY-MM-DD]   # default
 The script moves `drafts/<name>/` to `posts/<date>-<name>/` and `fr/drafts/<name>/` to `fr/posts/<date>-<name>/` with `git mv`, sets `date:` to the publication date, rewrites the links listed in step 2, and points any page that linked the draft at the new folder. Then:
 
 - add the post where it belongs: series page (`agentic-coding.qmd` and `fr/agentic-coding.qmd`), the `::: {.series-note}`, read-next boxes of earlier posts if the series calls for it;
-- before promoting, run **review-post** with both agents on the final version (the source check is not optional at this step);
+- before promoting, run **review-post** on the final version: a full source check is not optional at this step; the post-reviewer only if the text changed much since its last review;
 - render and check that the post now appears first on the home strip, in the archive and in the feed (`grep -o 'kind-badge kind-[a-z]*' _site/index.html | head -3`), that `_site/drafts/` no longer lists it, and that `grep -rn 'drafts/<name>' --include=*.qmd .` prints nothing;
 - commit and push:
 

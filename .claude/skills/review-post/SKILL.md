@@ -1,6 +1,6 @@
 ---
 name: review-post
-description: Claude's own editorial review of a draft on this site, before it is pushed for the user to read. Runs the automatic checks (repetition and length, readability, listening), launches the post-reviewer agent (argument, repetition, clarity, figures, voice) and, when sources were added or before promotion, the source-checker agent (every number and reference against the original), then applies the changes that are clearly right and reports the rest to the user. Use before every draft push from new-post (v1 and each revision), and whenever the user asks to review, critique, check or verify a draft.
+description: Claude's own editorial review of a draft on this site, before it is pushed for the user to read. Always runs the automatic checks (repetition and length, readability, listening). Launches the post-reviewer agent only on v1, a rewrite or before promotion, and the source-checker agent only on new or changed sources (a full check once before promotion), because the agents are expensive in tokens. Applies the changes that are clearly right and reports the rest. Use before every draft push from new-post, and whenever the user asks to review, critique, check or verify a draft.
 ---
 
 # Review a post before the user does
@@ -18,16 +18,33 @@ quarto render drafts/<name>/index.qmd && node .claude/skills/write-for-listening
 
 Fix what they flag (see **tighten-draft**, **write-plainly**, **write-for-listening**).
 
-## 2. Launch the reviewers (in parallel, in the background)
+## 2. Launch the reviewers only when they earn their cost
 
-The user asked for these agents to be used on every draft. Launch them with the Agent tool,
-`run_in_background: true`, in one message, and keep working while they run:
+The agents are useful and expensive: each reads the draft cold and can use many times the tokens
+of the edit itself. The user asked to keep that down. So:
 
-- **post-reviewer** — on v1, on every revision that changes more than a few sentences, and
-  always before promotion. Prompt: `Review the draft in drafts/<name>/ (kind: <kind>). <one line on
-  what changed since the last version, if any>.`
-- **source-checker** — on v1, on any revision that adds or changes a source or a number, and
-  always before promotion. Prompt: `Check every source and external number in drafts/<name>/.`
+| Situation | post-reviewer | source-checker |
+|---|---|---|
+| v1 of a draft | yes | yes, all sources |
+| A rewrite (new thesis, new structure, sections added or removed) | yes | only the new or changed sources, listed by key |
+| A revision of wording, numbers or figures | **no**: your own checks (step 1) and a careful reread are enough | only if a source or an external number changed, listed by key |
+| Before promotion | yes, unless the last version was reviewed and changed little since | **full check**, once |
+| The user asks for a review or a fact check | yes | yes |
+
+How to launch:
+
+- Background (`run_in_background: true`), at most one launch of each per version. Keep working
+  while they run.
+- **Give them what they would otherwise recompute.** Paste the output of step 1 (repeats,
+  readability, listen-check summary) into the post-reviewer prompt, and name the figures that
+  are new or changed (it looks at those only). Give the source-checker an explicit list of
+  claims and bib keys, or the words "full check".
+- Tell it which hosts are blocked, if you already know (from earlier fetches in the session),
+  so it does not try them.
+- Prompts: `Review the draft in drafts/<name>/ (kind: <kind>). Changed since last version: <one
+  line>. Check output: <pasted>. New or changed figures: <files>.` and `Check these claims in
+  drafts/<name>/: <list>.` (or `Full check of drafts/<name>/.`).
+- Never relaunch an agent to double-check a fix you made from its report; check the fix yourself.
 
 If the session's agent list does not show these names (agents load when a session starts), use
 the `general-purpose` agent with the instructions from `.claude/agents/post-reviewer.md` or
