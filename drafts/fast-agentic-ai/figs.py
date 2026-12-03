@@ -236,7 +236,7 @@ def fig05():
                  fontsize=9.5, color=MUTED)
     axes[2].set_ylim(60, 101)
     house.note(axes[2], 66, 75, "without guards, errors stay", xy=(70, 85))
-    house.note(axes[2], 13, 72, "guards catch the change", xy=(52, 96.5))
+    house.note(axes[2], 13, 72, "guards catch the change", xy=(55, 97.3))
     axes[2].set_xlabel("tasks seen (thousands)")
     fig.subplots_adjust(top=0.88)
     fig.suptitle("Fewer calls, less time, no loss of success", x=0.125, ha="left", fontsize=15.5, weight="bold", y=0.975)
@@ -262,10 +262,9 @@ def fig06():
     e = R["stream"]["habits"]["total"]["end"]; a = R["stream"]["agent"]["total"]["end"]
     sp = a["latency_mean"] / e["latency_mean"]
     ax.plot([e["habit_share"] * 100], [sp], "o", color=NAVY, ms=8)
-    ax.text(e["habit_share"] * 100 - 2, sp + 0.8, "the simulation", fontsize=9.5, color=NAVY, ha="right")
-    house.note(ax, 102, 4.3, "the tools are now\nthe bottleneck", xy=(99, 2.9))
-    house.note(ax, 20, 12.0, "the speed is in the last tenth", xy=(93, 9.6))
-    ax.set_xlim(0, 120); ax.set_ylim(0.8, 16)
+    house.note(ax, 28, 6.6, "the tools are now the bottleneck", xy=(98, 2.75))
+    house.note(ax, 20, 12.0, "the gain comes late", xy=(93, 9.6))
+    ax.set_xlim(0, 100); ax.set_ylim(0.8, 16)
     ax.set_xlabel("tasks served by a habit (%)")
     ax.set_ylabel("speed-up over the agent alone")
     for sd in ("top", "right"):
