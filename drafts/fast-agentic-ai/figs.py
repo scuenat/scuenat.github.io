@@ -134,7 +134,8 @@ def fig02():
         (0, 1): [("ReAct, 2023", AMBER), ("tool calls over MCP", AMBER)],
         (1, 1): [("ReWOO, 2023", NAVY), ("LLMCompiler, 2024", NAVY), ("Code Mode, 2025", NAVY),
                  ("CaMeL, 2025", NAVY)],
-        (2, 1): [("Tiny tool callers:", TEAL), ("TinyAgent, xLAM, 2024", TEAL), ("FunctionGemma, 2025", TEAL)],
+        (2, 1): [("Tiny tool callers:", TEAL), ("TinyAgent, xLAM, 2024", TEAL), ("FunctionGemma, 2025", TEAL),
+                 ("Speculative actions,", TEAL), ("2025 and 2026", TEAL)],
         (3, 0): [("RPA scripts", MUTED), ("Arazzo workflows, 2024", MUTED), ("Agent workflows", MUTED)],
         (0, 2): [("Workflow memory,", PLUM), ("ExpeL, 2024", PLUM), ("Skill induction, 2025", PLUM)],
         (1, 2): [("Plan caching, 2025", PLUM), ("Voyager skills, 2023", PLUM)],
@@ -144,7 +145,7 @@ def fig02():
         for k, (t, c) in enumerate(labs):
             ax.text(i + 0.5, top - k * 0.22, t, ha="center", va="center", fontsize=8.8, color=c)
     # the target cell spans "a small model" and "no model" on the "kept" row
-    for k, (t, c, wgt) in enumerate([("Speculative actions, decision models, 2025 and 2026", TEAL, "normal"),
+    for k, (t, c, wgt) in enumerate([("Decision models, 2026", TEAL, "normal"),
                                      ("Process mining to fixed scripts", MUTED, "normal"),
                                      ("This paper: habits, then tiny specialists,", GREEN, "bold"),
                                      ("then the large model", GREEN, "bold")]):
@@ -205,7 +206,7 @@ def fig03():
     # side notes
     notes = [(5.35, GREEN, "Trigger", "When does it apply? A cheap\nmatch on the intent and the state."),
              (4.0, NAVY, "Steps", "Fixed tool calls. No model\nchooses them at run time."),
-             (2.6, GREEN, "Guards", "A cheap check per step. If one\nfails, stop and call the model."),
+             (2.6, GREEN, "Guards", "A cheap check per step. If one\nfails, stop and hand over."),
              (1.2, PLUM, "Provenance", "Where it came from, how often\nit worked, when it was checked.")]
     for y, c, head, body in notes:
         ax.text(8.1, y, head, fontsize=11.5, weight="bold", color=c, va="center")
@@ -297,7 +298,7 @@ def fig05():
     b.text(-3.1, 2.75, "A swarm", fontsize=13, weight="bold", color=INK)
     b.text(0, -3.4, "each tiny specialist knows two or three tools;\nthey share what worked, not what they know",
            ha="center", fontsize=9.5, color=MUTED, va="center")
-    house.note(b, 1.2, 2.75, "nobody knows every tool", xy=(0.55, 1.62))
+    house.note(b, 1.2, 2.75, "nobody knows every tool", xy=(0.3, 1.5))
     house.note(b, 0.75, -2.95, "called on a miss", xy=(2.28, -2.75), fontsize=8.5)
     # legend
     fig.text(0.13, 0.06, "■ a tool (an MCP server)", color=NAVY, fontsize=9)
@@ -326,8 +327,8 @@ def fig06():
     e = R["stream"]["habits"]["total"]["end"]; a = R["stream"]["agent"]["total"]["end"]
     sp = a["latency_mean"] / e["latency_mean"]
     ax.plot([e["habit_share"] * 100], [sp], "o", color=NAVY, ms=8)
-    house.note(ax, 28, 6.6, "the tools are now the bottleneck", xy=(98, 2.75))
-    house.note(ax, 20, 12.0, "the gain comes late", xy=(93, 9.6))
+    house.note(ax, 60, 1.15, "the tools are now the bottleneck", xy=(98.5, 2.55))
+    house.note(ax, 62, 9.5, "the gain comes late", xy=(89, 4.0))
     ax.set_xlim(0, 100); ax.set_ylim(0.8, 16)
     ax.set_xlabel("tasks served by a habit (%)")
     ax.set_ylabel("speed-up over the agent alone")
@@ -368,7 +369,7 @@ def fig07():
     house.note(axes[2], 13, 72, "guards catch the change", xy=(55, 97.3))
     axes[2].set_xlabel("tasks seen (thousands)")
     fig.subplots_adjust(top=0.88)
-    fig.suptitle("Fewer calls, less time, no loss of success", x=0.125, ha="left", fontsize=15.5, weight="bold", y=0.975)
+    fig.suptitle("Fewer calls, less time; with guards, no loss of success", x=0.125, ha="left", fontsize=15.5, weight="bold", y=0.975)
     fig.text(0.125, 0.925, "Simulation, demand concentration 1.0. Averages over windows of 2,000 tasks.",
              fontsize=9.5, color=MUTED, ha="left")
     _save(fig, 7)
