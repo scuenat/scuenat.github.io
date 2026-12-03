@@ -3,6 +3,9 @@ title: "The Junior Colleague"
 subtitle: "An analysis of decision models, JevAgentHarness, and what they mean for Fast AI"
 description: "Most of an agent's calls to a large model end in a multiple-choice pick. An analysis of a new paper showing that a small decision model, trained on the agent's own states and trusted only when it is sure, can make most of them in milliseconds."
 date: 2026-10-18
+updates:
+  - date: 2026-12-03
+    note: "Corrected the headline result: on the paper's simulated customer-service desk, success stayed within half a point of the large model alone, and the paper's test rules out a loss of 3 points or more. It said 'no detectable loss', which was stronger than the paper's claim."
 categories: [analysis, ai, agents, automation]
 kind: analysis   # card marker: essay | analysis | note | position
 topics: [agentic-coding]   # home-page theme tiles (index.qmd)
@@ -19,7 +22,7 @@ resources:
 **Analysis, October 2026.** An analysis of [Zhu et al., *JevAgentHarness: Benchmarking, Deploying and Training Decision Models That Share Control with LLMs*](https://arxiv.org/abs/2610.21412) (UIUC, Princeton, Google; arXiv 2610.21412, 15 October 2026), read in the light of my earlier essay [Fast AI](../2026-10-11-fast-ai/index.qmd). Unless stated otherwise, numbers come from that paper. Figures are my own, drawn with the code in [figs.py](figs.py).
 :::
 
-**Abstract.** Most of an AI agent's calls to a large language model end in a multiple-choice pick: which tool, which argument, stop or continue. Zhu and colleagues ask whether these picks can be handed to a small *decision model* that answers in milliseconds, without losing task success. Their answer is yes, under three conditions: the decision model is tested inside the agent rather than on isolated questions, it is used only when its confidence clears a threshold fitted on the agent's own runs, and it is trained on the states the agent actually reaches, including after its own mistakes. Under these conditions, an open 4B model made customer-service agents 86.3% cheaper and 2.5 times faster with no detectable loss of success. The gains were small in coding agents, and the method failed badly on a rule the model had never seen, until thresholds were refitted. I argue that this is the missing piece of Fast AI: a fast path at the level of single choices, which knows when it is unsure and learns its habits from the slow path.
+**Abstract.** Most of an AI agent's calls to a large language model end in a multiple-choice pick: which tool, which argument, stop or continue. Zhu and colleagues ask whether these picks can be handed to a small *decision model* that answers in milliseconds, without losing task success. Their answer is yes, under three conditions: the decision model is tested inside the agent rather than on isolated questions, it is used only when its confidence clears a threshold fitted on the agent's own runs, and it is trained on the states the agent actually reaches, including after its own mistakes. Under these conditions, an open 4B model made agents on a simulated customer-service desk 86.3% cheaper and 2.5 times faster. Their success stayed within half a point of the large model alone, and the paper's test rules out a loss of 3 points or more. The gains were small in coding agents, and the method failed badly on a rule the model had never seen, until thresholds were refitted. I argue that this is the missing piece of Fast AI: a fast path at the level of single choices, which knows when it is unsure and learns its habits from the slow path.
 
 ::: {.callout-tip appearance="simple" icon="false"}
 ## Main findings
@@ -133,7 +136,7 @@ Two questions seem open to me. First, how much of the gain survives when the opt
 
 The large model was never meant to answer "which of these three tools?" ten thousand times a day. It was meant to handle what is new, and to teach.
 
-JevAgentHarness shows a careful way to arrange this: ask a small decision model first, trust it only above a threshold fitted on your own runs, test it on your own work rather than on a leaderboard, and train it on the states your agent really reaches, mistakes included. When the choices repeat, the result is an agent several times faster and far cheaper, with no detectable loss of success. When the world changes, the same discipline of shadow mode, refitting and retraining is what keeps it safe.
+JevAgentHarness shows a careful way to arrange this: ask a small decision model first, trust it only above a threshold fitted on your own runs, test it on your own work rather than on a leaderboard, and train it on the states your agent really reaches, mistakes included. When the choices repeat, the result is an agent several times faster and far cheaper, with success held within a few points of the large model's. When the world changes, the same discipline of shadow mode, refitting and retraining is what keeps it safe.
 
 That is a junior colleague in the best sense: fast on the routine, honest about what they do not know, and getting better every month from what the seniors decide. It is also Fast AI, one choice at a time.
 
