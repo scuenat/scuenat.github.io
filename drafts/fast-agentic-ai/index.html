@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Stéphane Cuenat">
+<meta name="dcterms.date" content="2026-12-03">
+<meta name="description" content="A deliberately provocative position paper: for repeated work, let the agent write habits from its own runs, replay them without a language model, and call the model only when they do not fit.">
+
+<title>Fast Agentic AI – AI, Honestly</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../favicon.png" rel="icon" type="image/png">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-1f27371c9d795d4d76fd52be963a1dd9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-3e68e7ae60e94a6eb80b8ffc939463df.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-1f27371c9d795d4d76fd52be963a1dd9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<script>
+// Search only the current language: French pages see fr/ results, English pages the rest.
+(function () {
+  var fr = location.pathname.indexOf("/fr/") === 0, f = window.fetch;
+  window.fetch = function (input) {
+    var url = typeof input === "string" ? input : input.url;
+    if (!/(^|\/)search\.json$/.test(url)) return f.apply(this, arguments);
+    return f.apply(this, arguments).then(function (r) {
+      return r.json().then(function (items) {
+        var keep = items.filter(function (it) { return (it.href.indexOf("fr/") === 0) === fr; });
+        return new Response(JSON.stringify(keep), { headers: { "Content-Type": "application/json" } });
+      });
+    });
+  };
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap">
+<script data-goatcounter="https://scuenat.goatcounter.com/count" async="" src="https://gc.zgo.at/count.js"></script>
+<link rel="canonical" href="https://scuenat.github.io/drafts/fast-agentic-ai/">
+<meta name="robots" content="noindex, nofollow">
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="Fast Agentic AI – AI, Honestly">
+<meta property="og:description" content="A deliberately provocative position paper: for repeated work, let the agent write habits from its own runs, replay them without a language model, and call the model only when they do not fit.">
+<meta property="og:image" content="https://scuenat.github.io/drafts/fast-agentic-ai/figures/fig01.png">
+<meta property="og:site_name" content="AI, Honestly">
+<meta property="og:image:height" content="2017">
+<meta property="og:image:width" content="3543">
+<meta name="twitter:title" content="Fast Agentic AI – AI, Honestly">
+<meta name="twitter:description" content="A deliberately provocative position paper: for repeated work, let the agent write habits from its own runs, replay them without a language model, and call the model only when they do not fit.">
+<meta name="twitter:image" content="https://scuenat.github.io/drafts/fast-agentic-ai/figures/fig01.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="citation_title" content="Fast Agentic AI">
+<meta name="citation_author" content="Stéphane Cuenat">
+<meta name="citation_publication_date" content="2026-12-03">
+<meta name="citation_cover_date" content="2026-12-03">
+<meta name="citation_year" content="2026">
+<meta name="citation_online_date" content="2026-12-03">
+<meta name="citation_fulltext_html_url" content="https://scuenat.github.io/drafts/fast-agentic-ai/">
+<meta name="citation_language" content="en">
+<meta name="citation_reference" content="citation_title=ReAct: Synergizing reasoning and acting in language models; citation_author=Shunyu Yao; citation_author=Jeffrey Zhao; citation_author=Dian Yu; citation_author=Nan Du; citation_author=Izhak Shafran; citation_author=Karthik Narasimhan; citation_author=Yuan Cao; citation_publication_date=2023; citation_cover_date=2023; citation_year=2023; citation_fulltext_html_url=https://arxiv.org/abs/2210.03629; citation_conference_title=International conference on learning representations (ICLR);">
+<meta name="citation_reference" content="citation_title=ReWOO: Decoupling reasoning from observations for efficient augmented language models; citation_author=Binfeng Xu; citation_author=Zhiyuan Peng; citation_author=Bowen Lei; citation_author=Subhabrata Mukherjee; citation_author=Yuchen Liu; citation_author=Dongkuan Xu; citation_publication_date=2023; citation_cover_date=2023; citation_year=2023; citation_fulltext_html_url=https://arxiv.org/abs/2305.18323;">
+<meta name="citation_reference" content="citation_title=An LLM compiler for parallel function calling; citation_author=Sehoon Kim; citation_author=Suhong Moon; citation_author=Ryan Tabrizi; citation_author=Nicholas Lee; citation_author=Michael W. Mahoney; citation_author=Kurt Keutzer; citation_author=Amir Gholami; citation_publication_date=2024; citation_cover_date=2024; citation_year=2024; citation_fulltext_html_url=https://arxiv.org/abs/2312.04511; citation_conference_title=Proceedings of the 41st international conference on machine learning (ICML);">
+<meta name="citation_reference" content="citation_title=Building effective agents; citation_author=Erik Schluntz; citation_author=Barry Zhang; citation_publication_date=2024-12; citation_cover_date=2024-12; citation_year=2024; citation_fulltext_html_url=https://www.anthropic.com/engineering/building-effective-agents; citation_publisher=Anthropic Engineering;">
+<meta name="citation_reference" content="citation_title=Agentic plan caching: Test-time memory for fast and cost-efficient LLM agents; citation_author=Qizheng Zhang; citation_author=Michael Wornow; citation_author=Gerry Wan; citation_author=Kunle Olukotun; citation_publication_date=2025; citation_cover_date=2025; citation_year=2025; citation_fulltext_html_url=https://arxiv.org/abs/2506.14852; citation_conference_title=Advances in neural information processing systems 38 (NeurIPS 2025);">
+<meta name="citation_reference" content="citation_title=Agent workflow memory; citation_author=Zora Zhiruo Wang; citation_author=Jiayuan Mao; citation_author=Daniel Fried; citation_author=Graham Neubig; citation_publication_date=2024; citation_cover_date=2024; citation_year=2024; citation_fulltext_html_url=https://arxiv.org/abs/2409.07429;">
+<meta name="citation_reference" content="citation_title=Inducing programmatic skills for agentic tasks; citation_author=Zora Zhiruo Wang; citation_author=Apurva Gandhi; citation_author=Graham Neubig; citation_author=Daniel Fried; citation_publication_date=2025; citation_cover_date=2025; citation_year=2025; citation_fulltext_html_url=https://arxiv.org/abs/2504.06821; citation_conference_title=Conference on language modeling (COLM);">
+<meta name="citation_reference" content="citation_title=Lifting traces to logic: Programmatic skill induction with neuro-symbolic learning for long-horizon agentic tasks; citation_author=Jie-Jing Shao; citation_author=others; citation_publication_date=2026; citation_cover_date=2026; citation_year=2026; citation_fulltext_html_url=https://arxiv.org/abs/2605.01293; citation_conference_title=Proceedings of the 43rd international conference on machine learning (ICML);">
+<meta name="citation_reference" content="citation_title=Act more, decide less: Skill-guided adaptive action chunking for long-horizon LLM agents; citation_author=Yanting Yang; citation_author=Can Jin; citation_author=Jinman Zhao; citation_author=Jiahao Wu; citation_author=Yang Zhou; citation_author=Zhepeng Wang; citation_author=Zhendong Wang; citation_author=Mu Zhou; citation_author=Dimitris N. Metaxas; citation_publication_date=2026; citation_cover_date=2026; citation_year=2026; citation_fulltext_html_url=https://arxiv.org/abs/2609.02042; citation_conference_title=Conference on empirical methods in natural language processing (EMNLP);">
+<meta name="citation_reference" content="citation_title=Speculative actions: A lossless framework for faster agentic systems; citation_author=Naimeng Ye; citation_author=Arnav Ahuja; citation_author=Georgios Liargkovas; citation_author=Yunan Lu; citation_author=Kostis Kaffes; citation_author=Tianyi Peng; citation_publication_date=2026; citation_cover_date=2026; citation_year=2026; citation_fulltext_html_url=https://arxiv.org/abs/2510.04371; citation_conference_title=International conference on learning representations (ICLR);">
+<meta name="citation_reference" content="citation_title=Speculate with memory: Lossless acceleration for LLM agents; citation_author=Yu Li; citation_author=Qinyuan Ye; citation_author=Prafulla Kumar Choubey; citation_author=Jiaxin Zhang; citation_author=Chien-Sheng Wu; citation_publication_date=2026; citation_cover_date=2026; citation_year=2026; citation_fulltext_html_url=https://arxiv.org/abs/2607.12236;">
+<meta name="citation_reference" content="citation_title=JevAgentHarness: Benchmarking, deploying and training decision models that share control with LLMs; citation_author=undefined Zhu; citation_author=others; citation_publication_date=2026; citation_cover_date=2026; citation_year=2026; citation_fulltext_html_url=https://arxiv.org/abs/2610.21412;">
+<meta name="citation_reference" content="citation_title=SwiftSage: A generative agent with fast and slow thinking for complex interactive tasks; citation_author=Bill Yuchen Lin; citation_author=Yicheng Fu; citation_author=Karina Yang; citation_author=Faeze Brahman; citation_author=Shiyu Huang; citation_author=Chandra Bhagavatula; citation_author=Prithviraj Ammanabrolu; citation_author=Yejin Choi; citation_author=Xiang Ren; citation_publication_date=2023; citation_cover_date=2023; citation_year=2023; citation_fulltext_html_url=https://arxiv.org/abs/2305.17390; citation_conference_title=Advances in neural information processing systems 36 (NeurIPS 2023);">
+<meta name="citation_reference" content="citation_title=Cognitive architectures for language agents; citation_author=Theodore R. Sumers; citation_author=Shunyu Yao; citation_author=Karthik Narasimhan; citation_author=Thomas L. Griffiths; citation_publication_date=2024; citation_cover_date=2024; citation_year=2024; citation_fulltext_html_url=https://arxiv.org/abs/2309.02427; citation_journal_title=Transactions on Machine Learning Research;">
+<meta name="citation_reference" content="citation_title=$\tau$-bench: A benchmark for tool-agent-user interaction in real-world domains; citation_author=Shunyu Yao; citation_author=Noah Shinn; citation_author=Pedram Razavi; citation_author=Karthik Narasimhan; citation_publication_date=2024; citation_cover_date=2024; citation_year=2024; citation_fulltext_html_url=https://arxiv.org/abs/2406.12045;">
+<meta name="citation_reference" content="citation_title=The illusion of diminishing returns: Measuring long horizon execution in LLMs; citation_author=Akshit Sinha; citation_author=Arvindh Arun; citation_author=Shashwat Goel; citation_author=Steffen Staab; citation_author=Jonas Geiping; citation_publication_date=2026; citation_cover_date=2026; citation_year=2026; citation_fulltext_html_url=https://arxiv.org/abs/2509.09677; citation_conference_title=International conference on learning representations (ICLR);">
+<meta name="citation_reference" content="citation_title=Small language models are the future of agentic AI; citation_author=Peter Belcak; citation_author=Greg Heinrich; citation_author=Shizhe Diao; citation_author=Yonggan Fu; citation_author=Xin Dong; citation_author=Saurav Muralidharan; citation_author=Yingyan Celine Lin; citation_author=Pavlo Molchanov; citation_publication_date=2025; citation_cover_date=2025; citation_year=2025; citation_fulltext_html_url=https://arxiv.org/abs/2506.02153;">
+<meta name="citation_reference" content="citation_title=FrugalGPT: How to use large language models while reducing cost and improving performance; citation_author=Lingjiao Chen; citation_author=Matei Zaharia; citation_author=James Zou; citation_publication_date=2024; citation_cover_date=2024; citation_year=2024; citation_fulltext_html_url=https://arxiv.org/abs/2305.05176; citation_journal_title=Transactions on Machine Learning Research;">
+<meta name="citation_reference" content="citation_title=RouteLLM: Learning to route LLMs with preference data; citation_author=Isaac Ong; citation_author=Amjad Almahairi; citation_author=Vincent Wu; citation_author=Wei-Lin Chiang; citation_author=Tianhao Wu; citation_author=Joseph E. Gonzalez; citation_author=M. Waleed Kadous; citation_author=Ion Stoica; citation_publication_date=2024; citation_cover_date=2024; citation_year=2024; citation_fulltext_html_url=https://arxiv.org/abs/2406.18665;">
+<meta name="citation_reference" content="citation_title=Defeating prompt injections by design; citation_author=Edoardo Debenedetti; citation_author=Ilia Shumailov; citation_author=Tianqi Fan; citation_author=Jamie Hayes; citation_author=Nicholas Carlini; citation_author=Daniel Fabian; citation_author=Christoph Kern; citation_author=Chongyang Shi; citation_author=Andreas Terzis; citation_author=Florian Tramèr; citation_publication_date=2025; citation_cover_date=2025; citation_year=2025; citation_fulltext_html_url=https://arxiv.org/abs/2503.18813;">
+<meta name="citation_reference" content="citation_title=Design patterns for securing LLM agents against prompt injections; citation_author=Luca Beurer-Kellner; citation_author=others; citation_publication_date=2025; citation_cover_date=2025; citation_year=2025; citation_fulltext_html_url=https://arxiv.org/abs/2506.08837;">
+<meta name="citation_reference" content="citation_title=Code execution with MCP: Building more efficient agents; citation_author=Adam Jones; citation_author=Conor Kelly; citation_publication_date=2025-11; citation_cover_date=2025-11; citation_year=2025; citation_fulltext_html_url=https://www.anthropic.com/engineering/code-execution-with-mcp; citation_publisher=Anthropic Engineering;">
+<meta name="citation_reference" content="citation_title=Equipping agents for the real world with agent skills; citation_author=Anthropic; citation_publication_date=2025-10; citation_cover_date=2025-10; citation_year=2025; citation_fulltext_html_url=https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills; citation_publisher=Anthropic Engineering;">
+<meta name="citation_reference" content="citation_title=Voyager: An open-ended embodied agent with large language models; citation_author=Guanzhi Wang; citation_author=Yuqi Xie; citation_author=Yunfan Jiang; citation_author=Ajay Mandlekar; citation_author=Chaowei Xiao; citation_author=Yuke Zhu; citation_author=Linxi Fan; citation_author=Anima Anandkumar; citation_publication_date=2024; citation_cover_date=2024; citation_year=2024; citation_fulltext_html_url=https://arxiv.org/abs/2305.16291; citation_journal_title=Transactions on Machine Learning Research;">
+<meta name="citation_reference" content="citation_title=ExpeL: LLM agents are experiential learners; citation_author=Andrew Zhao; citation_author=Daniel Huang; citation_author=Quentin Xu; citation_author=Matthieu Lin; citation_author=Yong-Jin Liu; citation_author=Gao Huang; citation_publication_date=2024; citation_cover_date=2024; citation_year=2024; citation_fulltext_html_url=https://arxiv.org/abs/2308.10144; citation_volume=38; citation_conference_title=Proceedings of the AAAI conference on artificial intelligence;">
+<meta name="citation_reference" content="citation_title=ProAgent: From robotic process automation to agentic process automation; citation_author=Yining Ye; citation_author=Xin Cong; citation_author=Shizuo Tian; citation_author=Jiannan Cao; citation_author=Hao Wang; citation_author=Yujia Qin; citation_author=Yaxi Lu; citation_author=Heyang Yu; citation_author=Huadong Wang; citation_author=Yankai Lin; citation_author=Zhiyuan Liu; citation_author=Maosong Sun; citation_publication_date=2023; citation_cover_date=2023; citation_year=2023; citation_fulltext_html_url=https://arxiv.org/abs/2311.10751;">
+<meta name="citation_reference" content="citation_title=The arazzo specification, version 1.0.0; citation_author=OpenAPI Initiative; citation_publication_date=2024; citation_cover_date=2024; citation_year=2024; citation_fulltext_html_url=https://spec.openapis.org/arazzo/v1.0.0.html;">
+<meta name="citation_reference" content="citation_title=Model context protocol specification, version 2025-06-18; citation_author=Model Context Protocol; citation_publication_date=2025; citation_cover_date=2025; citation_year=2025; citation_fulltext_html_url=https://modelcontextprotocol.io/specification/2025-06-18;">
+<meta name="citation_reference" content="citation_title=Robotic process automation; citation_author=Wil M. P. Aalst; citation_author=Martin Bichler; citation_author=Armin Heinzl; citation_publication_date=2018; citation_cover_date=2018; citation_year=2018; citation_issue=4; citation_doi=10.1007/s12599-018-0542-4; citation_volume=60; citation_firstpage=269; citation_lastpage=272; citation_journal_title=Business &amp; Information Systems Engineering;">
+<meta name="citation_reference" content="citation_title=Process mining: Data science in action; citation_author=Wil M. P. Aalst; citation_publication_date=2016; citation_cover_date=2016; citation_year=2016; citation_doi=10.1007/978-3-662-49851-4;">
+<meta name="citation_reference" content="citation_title=Habits, action sequences and reinforcement learning; citation_author=Amir Dezfouli; citation_author=Bernard W. Balleine; citation_publication_date=2012; citation_cover_date=2012; citation_year=2012; citation_issue=7; citation_doi=10.1111/j.1460-9568.2012.08050.x; citation_volume=35; citation_firstpage=1036; citation_lastpage=1051; citation_journal_title=European Journal of Neuroscience;">
+<meta name="citation_reference" content="citation_title=Psychology of habit; citation_author=Wendy Wood; citation_author=Dennis Rünger; citation_publication_date=2016; citation_cover_date=2016; citation_year=2016; citation_doi=10.1146/annurev-psych-122414-033417; citation_volume=67; citation_firstpage=289; citation_lastpage=314; citation_journal_title=Annual Review of Psychology;">
+<meta name="citation_reference" content="citation_title=Uncertainty-based competition between prefrontal and dorsolateral striatal systems for behavioral control; citation_author=Nathaniel D. Daw; citation_author=Yael Niv; citation_author=Peter Dayan; citation_publication_date=2005; citation_cover_date=2005; citation_year=2005; citation_issue=12; citation_doi=10.1038/nn1560; citation_volume=8; citation_firstpage=1704; citation_lastpage=1711; citation_journal_title=Nature Neuroscience;">
+<meta name="citation_reference" content="citation_title=Thinking, fast and slow; citation_author=Daniel Kahneman; citation_publication_date=2011; citation_cover_date=2011; citation_year=2011;">
+<meta name="citation_reference" content="citation_title=Thinking fast and slow in AI; citation_author=Grady Booch; citation_author=Francesco Fabiano; citation_author=Lior Horesh; citation_author=Kiran Kate; citation_author=Jonathan Lenchner; citation_author=Nick Linck; citation_author=Andrea Loreggia; citation_author=Keerthiram Murugesan; citation_author=Nicholas Mattei; citation_author=Francesca Rossi; citation_author=Biplav Srivastava; citation_publication_date=2021; citation_cover_date=2021; citation_year=2021; citation_doi=10.1609/aaai.v35i17.17765; citation_volume=35; citation_firstpage=15042; citation_lastpage=15046; citation_conference_title=Proceedings of the AAAI conference on artificial intelligence;">
+<meta name="citation_reference" content="citation_title=Between MDPs and semi-MDPs: A framework for temporal abstraction in reinforcement learning; citation_author=Richard S. Sutton; citation_author=Doina Precup; citation_author=Satinder Singh; citation_publication_date=1999; citation_cover_date=1999; citation_year=1999; citation_issue=1–2; citation_doi=10.1016/S0004-3702(99)00052-1; citation_volume=112; citation_firstpage=181; citation_lastpage=211; citation_journal_title=Artificial Intelligence;">
+<meta name="citation_reference" content="citation_title=The bitter lesson; citation_author=Richard Sutton; citation_publication_date=2019; citation_cover_date=2019; citation_year=2019; citation_fulltext_html_url=http://www.incompleteideas.net/IncIdeas/BitterLesson.html;">
+<meta name="citation_reference" content="citation_title=Executable code actions elicit better LLM agents; citation_author=Xingyao Wang; citation_author=Yangyi Chen; citation_author=Lifan Yuan; citation_author=Yizhe Zhang; citation_author=Yunzhu Li; citation_author=Hao Peng; citation_author=Heng Ji; citation_publication_date=2024; citation_cover_date=2024; citation_year=2024; citation_fulltext_html_url=https://arxiv.org/abs/2402.01030; citation_conference_title=Proceedings of the 41st international conference on machine learning (ICML);">
+<meta name="citation_reference" content="citation_title=GPTCache: An open-source semantic cache for LLM applications enabling faster answers and cost savings; citation_author=Fu Bang; citation_publication_date=2023; citation_cover_date=2023; citation_year=2023; citation_doi=10.18653/v1/2023.nlposs-1.24; citation_firstpage=212; citation_lastpage=218; citation_conference_title=Proceedings of the 3rd workshop for natural language processing open source software (NLP-OSS 2023);">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../favicon.png" alt="" class="navbar-logo light-content">
+    <img src="../../favicon.png" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">AI, Honestly</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Essays</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../series.html"> 
+<span class="menu-text">Series</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../talks.html"> 
+<span class="menu-text">TEDx</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://www.linkedin.com/newsletters/ai-honestly-7484605558868844544"> 
+<span class="menu-text">Newsletter</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../fr/index.html"> 
+<span class="menu-text">FR</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="../../index.xml"> <i class="bi bi-rss" role="img" aria-label="RSS feed">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://www.linkedin.com/in/st%C3%A9phane-cuenat-87116b5/"> <i class="bi bi-linkedin" role="img" aria-label="Follow on LinkedIn">
+</i> 
+<span class="menu-text">Follow</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#introduction-who-drives-the-loop" id="toc-introduction-who-drives-the-loop" class="nav-link active" data-scroll-target="#introduction-who-drives-the-loop">1. Introduction: who drives the loop?</a></li>
+  <li><a href="#background-what-the-model-at-the-wheel-is-for" id="toc-background-what-the-model-at-the-wheel-is-for" class="nav-link" data-scroll-target="#background-what-the-model-at-the-wheel-is-for">2. Background: what the model at the wheel is for</a></li>
+  <li><a href="#a-minimal-model" id="toc-a-minimal-model" class="nav-link" data-scroll-target="#a-minimal-model">3. A minimal model</a></li>
+  <li><a href="#the-arguments" id="toc-the-arguments" class="nav-link" data-scroll-target="#the-arguments">4. The arguments</a></li>
+  <li><a href="#a-toy-simulation" id="toc-a-toy-simulation" class="nav-link" data-scroll-target="#a-toy-simulation">5. A toy simulation</a></li>
+  <li><a href="#predictions-and-a-test-protocol" id="toc-predictions-and-a-test-protocol" class="nav-link" data-scroll-target="#predictions-and-a-test-protocol">6. Predictions and a test protocol</a></li>
+  <li><a href="#objections-and-limitations" id="toc-objections-and-limitations" class="nav-link" data-scroll-target="#objections-and-limitations">7. Objections and limitations</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">8. Conclusion</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Fast Agentic AI</h1>
+<p class="subtitle lead">A provocative position paper: most agentic loops do not need a language model at the wheel. They need habits, and a model for what is new</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">paper</div>
+    <div class="quarto-category">position</div>
+    <div class="quarto-category">ai</div>
+    <div class="quarto-category">agents</div>
+    <div class="quarto-category">automation</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    A deliberately provocative position paper: for repeated work, let the agent write habits from its own runs, replay them without a language model, and call the model only when they do not fit.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Stéphane Cuenat </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 3, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="draft-banner">
+<p><strong>Draft v1, not yet published.</strong> Revised December 3, 2026. This piece is under review. It is not listed anywhere else on the site and may still change. <a href="../../drafts/">All drafts</a>.</p>
+</div>
+<div class="callout callout-style-simple callout-warning">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Position paper, December 2026. Provocative on purpose.</strong> I state the thesis more sharply than the evidence can prove today, to start an argument. It follows my essay <a href="../../posts/2026-10-11-fast-ai/index.html">Fast AI</a> and my analysis <a href="../../posts/2026-10-18-the-junior-colleague/index.html">The Junior Colleague</a>. It has a definition, a small cost model, a simulation and predictions that could prove it wrong. The simulation is a toy: every timing and probability in it is my assumption, not a measurement, and the paper says where. Some figures come from the simulation and the cost model; the others are drawings of my own. The code is linked under each figure.</p>
+</div>
+</div>
+</div>
+<p><strong>Abstract.</strong> Today an AI agent works in a loop. A large language model reads the task, chooses a tool, reads the result, chooses the next tool, and so on until it is done. The model is at the wheel for every step, every time, even when the task is one it has done a thousand times. I argue that for most repeated work this is the wrong default. The agent should write itself <em>habits</em>: short programs of tool calls, learned from its own successful runs, each step guarded by a cheap check. A habit runs without the language model. The model is called only when no habit fits, or when a guard fails, and what it learns there becomes the next habit. I call this <strong>Fast Agentic AI</strong>. A simple cost model shows when it pays. The speed-up follows a law of the slowest part: it is small until most work is covered by habits. Then it is large, until the tools themselves become the bottleneck. A toy simulation, with a long tail of tasks and one-off requests, shows the shape: fewer model calls, shorter runs, no loss of success. And with guards, a change of interface is caught instead of turning into silent errors. Five predictions say what would prove the thesis wrong.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Claims
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>Provocation.</strong> For repeated work, a language model should not choose each step. It should write habits, and be called when they do not fit.</li>
+<li><strong>A habit is a small program.</strong> A trigger, a fixed sequence of tool calls, a guard on each step, and a record of where it came from. The agent learns it from its own successful runs.</li>
+<li><strong>Speed follows the slowest part.</strong> A habit costs only the tool time. The overall gain is small until most work is covered, then large, and the tools become the bottleneck.</li>
+<li><strong>Reliability, not only speed.</strong> A habit does not stack up the model’s small errors step after step, and with guards it fails loudly instead of silently.</li>
+<li><strong>Security for free.</strong> A habit fixes the order of calls before any untrusted text arrives, so injected instructions cannot steer it.</li>
+<li><strong>Limits.</strong> One-off tasks, open-ended problems and fast-changing interfaces stay with the model. The thesis is about the default, not about every task.</li>
+</ol>
+</div>
+</div>
+<section id="introduction-who-drives-the-loop" class="level2">
+<h2 class="anchored" data-anchor-id="introduction-who-drives-the-loop">1. Introduction: who drives the loop?</h2>
+<p>Think of the road you take to work. The first week, you planned every turn. Now you do not think about it at all. You think again only when the road is closed. That is a habit: a sequence of actions that once needed thought and now runs on its own, until something does not fit.</p>
+<p>In October I wrote <a href="../../posts/2026-10-11-fast-ai/index.html">Fast AI</a>. Its idea was simple: learn slowly, once, and act fast, every time. Use the large model before the loop, to build a memory, and let small, fast models make the routine decisions. But I left one thing almost untouched: the loop itself. Who chooses which tool to call next?</p>
+<p>Today the answer is almost always the large language model, the LLM. The standard pattern, often called ReAct, interleaves a thought and an action at every step <span class="citation" data-cites="yao2023react">(<a href="#ref-yao2023react" role="doc-biblioref">Yao et al. 2023</a>)</span>. The model reads the task, thinks, calls a tool, reads the result, thinks again. It is general, and it is impressive. It also means that the most expensive part of the system sits inside every step, every run, for every task, even the thousandth identical one.</p>
+<p>So here is the provocation:</p>
+<blockquote class="blockquote">
+<p><strong>For repeated work, the language model should not drive the agentic loop. Let the agent write habits, run them fast, and call the model only when they do not fit.</strong></p>
+</blockquote>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="figures/fig01.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure 1. One task with six tool calls, timed two ways from the cost model in section 3. With a model at the wheel, a model call comes before every tool call and one more at the end. With a habit, the task is recognised and its details filled in, then the tools run back to back. The latencies are assumptions: 1.5 seconds per model call, 0.3 seconds per tool call. Code in figs.py."><img src="figures/fig01.svg" class="img-fluid figure-img" alt="A timeline titled Who drives the loop? Top row, A model at the wheel: seven wide light-amber blocks for model calls alternate with six thin navy blocks for tool calls, ending at 12.3 seconds; a note reads the model thinks before every step. Bottom row, A habit: one short green block for recognising the task, then six navy tool blocks back to back, ending at 1.9 seconds; a note reads only the tools are left. A legend explains the three colours, and a time axis runs from 0 to 12 seconds."></a></p>
+<figcaption><strong>Figure 1.</strong> One task with six tool calls, timed two ways from the cost model in section 3. With a model at the wheel, a model call comes before every tool call and one more at the end. With a habit, the task is recognised and its details filled in, then the tools run back to back. The latencies are assumptions: 1.5 seconds per model call, 0.3 seconds per tool call. Code in <a href="figs.py">figs.py</a>.</figcaption>
+</figure>
+</div>
+<p>Why now? Three things changed in two years. Tools became data: with the Model Context Protocol, any service can describe its functions so that an agent can call them <span class="citation" data-cites="mcpspec2025">(<a href="#ref-mcpspec2025" role="doc-biblioref">Model Context Protocol 2025</a>)</span>. I wrote about it in <a href="../../posts/2026-10-20-the-interface-is-data/index.html">The Interface Is Data</a>. Agents moved from demos to repeated work: paying invoices, answering customers, moving records between systems. And the cost of a model in the loop became visible. On a benchmark of realistic customer-service tasks, the best agents of mid-2024 succeeded on fewer than half of them. When the same task was run eight times, fewer than a quarter of the retail tasks succeeded every time <span class="citation" data-cites="yao2024taubench">(<a href="#ref-yao2024taubench" role="doc-biblioref">Yao et al. 2024</a>)</span>. A loop that thinks afresh at every step is slow, costly and not repeatable.</p>
+</section>
+<section id="background-what-the-model-at-the-wheel-is-for" class="level2">
+<h2 class="anchored" data-anchor-id="background-what-the-model-at-the-wheel-is-for">2. Background: what the model at the wheel is for</h2>
+<p>The model at the wheel is there for a good reason: flexibility. A team at Anthropic drew the line clearly in December 2024. Workflows, they wrote, are <em>“systems where LLMs and tools are orchestrated through predefined code paths”</em>. Agents are <em>“systems where LLMs dynamically direct their own processes and tool usage”</em> <span class="citation" data-cites="anthropic2024agents">(<a href="#ref-anthropic2024agents" role="doc-biblioref">Schluntz and Zhang 2024</a>)</span>. Their advice was to use the simplest thing that works, and to reach for agents only when the path cannot be known in advance.</p>
+<p>My thesis lives between those two. A workflow is written by a person, in advance. An agent decides every step. A habit is a workflow the agent writes <em>for itself</em>, from what worked, and keeps only as long as it keeps working. Much of the research of the last three years points that way, from several directions.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="figures/fig02.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure 2. A map of recent work, placed by my own reading of each paper. Columns say how often a model chooses the next tool: at every step, once per task, only when no habit fits, or never. Rows say where the sequence of tools comes from: written by people, planned by the model for this task, or learned from earlier runs. This paper sits where sequences are learned from traces and the model chooses only on a miss. Schematic, my own; code in figs.py."><img src="figures/fig02.svg" class="img-fluid figure-img" alt="A grid titled A map of recent work. Four columns along the bottom: every step, once per task, only on a miss, never, with an arrow labelled how often a model chooses the next step, fewer is faster and more repeatable. Three rows: learned from traces at the top, planned by the model in the middle, written by people at the bottom. Top row: Workflow memory and ExpeL 2024 under every step; Plan caching 2025 and Voyager skills 2023 under once per task; a highlighted green cell under only on a miss with Skill induction 2025 and 2026, SPACE chunks 2026 and This paper: habits, with a note the agent writes its own workflows; Process mining to fixed scripts under never. Middle row: ReAct 2023 and Toolformer 2023 under every step; ReWOO 2023, LLMCompiler 2024, Plan-then-execute and CaMeL 2025 under once per task; Speculative actions 2025 and 2026 and Decision models 2026 under only on a miss. Bottom row: Workflows with an agent fallback under only on a miss; RPA scripts, Arazzo workflows 2024 and Agent workflows under never."></a></p>
+<figcaption><strong>Figure 2.</strong> A map of recent work, placed by my own reading of each paper. Columns say how often a model chooses the next tool: at every step, once per task, only when no habit fits, or never. Rows say where the sequence of tools comes from: written by people, planned by the model for this task, or learned from earlier runs. This paper sits where sequences are learned from traces and the model chooses only on a miss. Schematic, my own; code in <a href="figs.py">figs.py</a>.</figcaption>
+</figure>
+</div>
+<p><strong>Plan once, then execute.</strong> ReWOO asked the model to write the whole plan before seeing any tool results, and reported five times fewer tokens and a small gain in accuracy on a question-answering benchmark <span class="citation" data-cites="xu2023rewoo">(<a href="#ref-xu2023rewoo" role="doc-biblioref">Xu et al. 2023</a>)</span>. LLMCompiler planned the calls as a graph and ran independent ones in parallel: up to 3.7 times faster and up to 6.7 times cheaper than ReAct <span class="citation" data-cites="kim2024llmcompiler">(<a href="#ref-kim2024llmcompiler" role="doc-biblioref">Kim et al. 2024</a>)</span>. Asking the model to write code that calls the tools, instead of one call per turn, helps too <span class="citation" data-cites="wang2024codeact">(<a href="#ref-wang2024codeact" role="doc-biblioref">X. Wang et al. 2024</a>)</span>. Anthropic reported that one such task fell from 150,000 tokens to 2,000 when the agent wrote code against the tools, a saving of 98.7% <span class="citation" data-cites="jones2025codeexec">(<a href="#ref-jones2025codeexec" role="doc-biblioref">Jones and Kelly 2025</a>)</span>.</p>
+<p><strong>Reuse plans across tasks.</strong> Agentic plan caching stores plan templates from earlier runs and adapts them to similar new tasks. Across five workloads it cut cost by about half and latency by about a quarter, while keeping about 97% of the best accuracy <span class="citation" data-cites="zhang2025plancaching">(<a href="#ref-zhang2025plancaching" role="doc-biblioref">Zhang et al. 2025</a>)</span>. Simple semantic caches of answers came before it, for chatbots <span class="citation" data-cites="bang2023gptcache">(<a href="#ref-bang2023gptcache" role="doc-biblioref">Bang 2023</a>)</span>, but agents need more than a cached answer: the data behind each call changes.</p>
+<p><strong>Learn skills from traces.</strong> Agent Workflow Memory extracts reusable routines from past runs and improved success on two web benchmarks by 24.6% and 51.1% in relative terms <span class="citation" data-cites="wang2024awm">(<a href="#ref-wang2024awm" role="doc-biblioref">Z. Z. Wang et al. 2024</a>)</span>. Agent skill induction goes one step further: the skills are <em>programs</em>, checked before they are kept. That raised success on WebArena by 23.5% over a static agent and cut 10.7 to 15.3% of the steps <span class="citation" data-cites="wang2025asi">(<a href="#ref-wang2025asi" role="doc-biblioref">Wang et al. 2025</a>)</span>. In 2026, skills learned from traces became state machines with explicit conditions <span class="citation" data-cites="shao2026nsi">(<a href="#ref-shao2026nsi" role="doc-biblioref"><span class="nocase">Shao et al.</span> 2026</a>)</span>. And SPACE used learned skills to let an agent commit to several actions at once. It reduced decision rounds by up to 78.9%, while raising success <span class="citation" data-cites="yang2026space">(<a href="#ref-yang2026space" role="doc-biblioref">Yang et al. 2026</a>)</span>. Earlier, Voyager kept a growing library of code skills <span class="citation" data-cites="wang2023voyager">(<a href="#ref-wang2023voyager" role="doc-biblioref">G. Wang et al. 2024</a>)</span>, and ExpeL kept lessons from experience <span class="citation" data-cites="zhao2024expel">(<a href="#ref-zhao2024expel" role="doc-biblioref">Zhao et al. 2024</a>)</span>. Agent Skills now package procedures as files an agent loads when needed <span class="citation" data-cites="anthropic2025skills">(<a href="#ref-anthropic2025skills" role="doc-biblioref">Anthropic 2025</a>)</span>.</p>
+<p><strong>Guess the next step, check it.</strong> Speculative actions borrow an old trick from processors: a fast model guesses the next action, the system starts it, and keeps it only if the slow model agrees. Next-action guesses were right up to 55% of the time <span class="citation" data-cites="ye2025speculative">(<a href="#ref-ye2025speculative" role="doc-biblioref">Ye et al. 2026</a>)</span>. Adding memory of past runs to the guesser raised the latency saving on a household benchmark from about 28% to over 50% <span class="citation" data-cites="li2026speculate">(<a href="#ref-li2026speculate" role="doc-biblioref">Li et al. 2026</a>)</span>.</p>
+<p><strong>Small models for routine choices.</strong> In <a href="../../posts/2026-10-18-the-junior-colleague/index.html">The Junior Colleague</a> I analysed decision models that take over the routine choices of an agent when they are confident. In customer service, an open model with 4 billion parameters made agents 86.3% cheaper and 2.5 times faster, with no detectable loss of success <span class="citation" data-cites="zhu2026jev">(<a href="#ref-zhu2026jev" role="doc-biblioref"><span class="nocase">Zhu et al.</span> 2026</a>)</span>. A group at NVIDIA argued that most agent subtasks are repetitive and narrow, and that small models should be the default <span class="citation" data-cites="belcak2025slm">(<a href="#ref-belcak2025slm" role="doc-biblioref">Belcak et al. 2025</a>)</span>. Routing and cascades send easy requests to cheap models <span class="citation" data-cites="chen2023frugalgpt ong2024routellm">(<a href="#ref-chen2023frugalgpt" role="doc-biblioref">Chen et al. 2024</a>; <a href="#ref-ong2024routellm" role="doc-biblioref">Ong et al. 2024</a>)</span>.</p>
+<p><strong>Older attempts.</strong> Robotic process automation, RPA, has run fixed scripts against business screens for years <span class="citation" data-cites="vanderaalst2018rpa">(<a href="#ref-vanderaalst2018rpa" role="doc-biblioref">Aalst et al. 2018</a>)</span>. Process mining discovers the real sequences of work from event logs <span class="citation" data-cites="vanderaalst2016process">(<a href="#ref-vanderaalst2016process" role="doc-biblioref">Aalst 2016</a>)</span>, and the Arazzo specification writes API workflows down as data <span class="citation" data-cites="arazzo2024">(<a href="#ref-arazzo2024" role="doc-biblioref">OpenAPI Initiative 2024</a>)</span>. They worked, and they were brittle: a script breaks when a screen changes, and nobody notices until something is wrong. ProAgent proposed letting a language model build and run such processes <span class="citation" data-cites="ye2023proagent">(<a href="#ref-ye2023proagent" role="doc-biblioref">Ye et al. 2023</a>)</span>.</p>
+<p><strong>Habits in people.</strong> In the brain, habits are not a different kind of thought. One influential account says they are <em>action sequences</em>: a chain of actions that once needed deliberate control, and now runs as one unit <span class="citation" data-cites="dezfouli2012habits">(<a href="#ref-dezfouli2012habits" role="doc-biblioref">Dezfouli and Balleine 2012</a>)</span>. The brain arbitrates between a slow, goal-directed controller and a fast, habitual one, and trusts whichever is more reliable in the moment <span class="citation" data-cites="daw2005">(<a href="#ref-daw2005" role="doc-biblioref">Daw et al. 2005</a>)</span>. Habits are triggered by context, not by a decision <span class="citation" data-cites="wood2016habit">(<a href="#ref-wood2016habit" role="doc-biblioref">Wood and Rünger 2016</a>)</span>. That is the two systems of fast and slow thinking <span class="citation" data-cites="kahneman2011">(<a href="#ref-kahneman2011" role="doc-biblioref">Kahneman 2011</a>)</span>, which several AI researchers proposed to borrow <span class="citation" data-cites="booch2021fastslow">(<a href="#ref-booch2021fastslow" role="doc-biblioref">Booch et al. 2021</a>)</span>. SwiftSage did it for an agent: a small fast module acts, and a large model steps in when it struggles <span class="citation" data-cites="lin2023swiftsage">(<a href="#ref-lin2023swiftsage" role="doc-biblioref">Lin et al. 2023</a>)</span>. In reinforcement learning, a fixed chain of actions with a start and an end condition has a name since 1999: an <em>option</em> <span class="citation" data-cites="sutton1999options">(<a href="#ref-sutton1999options" role="doc-biblioref">Sutton et al. 1999</a>)</span>.</p>
+<p><strong>What is new here.</strong> Each line of work makes the model’s loop faster or cheaper. None of them, as far as I can see, flips the default. I propose that the loop with a model at every step becomes the <em>exception handler</em>, and that habits are the normal path. The cognitive architecture CoALA already named the missing piece: procedural memory, the memory of how to do things <span class="citation" data-cites="sumers2024coala">(<a href="#ref-sumers2024coala" role="doc-biblioref">Sumers et al. 2024</a>)</span>. In <a href="../../posts/2026-10-26-where-memory-lives/index.html">Where Memory Lives</a> I called it the fourth place where memory lives, the habits a system has compiled. This paper says how big that place should be: big enough to hold most of the work.</p>
+</section>
+<section id="a-minimal-model" class="level2">
+<h2 class="anchored" data-anchor-id="a-minimal-model">3. A minimal model</h2>
+<p><strong>What a habit is.</strong> A habit has four parts. A <em>trigger</em> says when it applies: a cheap match on the kind of request and on the state of the world. A <em>fill</em> step extracts the details from the request, such as an invoice number or an amount; a small model can do it in one call. The <em>steps</em> are a fixed sequence of tool calls, written as a small program. Each step has a <em>guard</em>: a cheap check that its precondition holds and that its result looks right. If a guard fails, the habit stops and hands the task to the agent. Finally, a habit carries its <em>provenance</em>: which runs it was learned from, how often it has worked, and when it was last checked.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="figures/fig03.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure 3. What a habit is, on an example of mine: paying a supplier invoice as last month. A trigger, the details to fill in, six fixed tool calls with a guard after each, and a person’s approval at the one step that cannot be undone. The last line records where the habit came from. Schematic, my own; code in figs.py."><img src="figures/fig03.svg" class="img-fluid figure-img" alt="A card titled What a habit is, with the subtitle a small program the agent wrote for itself, from what worked. The green-bordered card is labelled HABIT: Pay a supplier invoice, as last month. Two lines of code: when intent is pay_invoice and supplier paid before; fill invoice_id, amount, currency with a small model. Six numbered steps in monospace: find_invoice, get_supplier, convert, pay, post_ledger, send_message. Beside each step is a green guard box: invoice exists and is approved; bank details unchanged; rate under one hour old; entry balances; message delivered. Step 4, pay, has a red gate box: over the limit, ask a person. A footer reads learned from 14 successful runs, last checked 2 days ago, version 3. On the right, four short explanations: Trigger, Steps, Guards and Provenance."></a></p>
+<figcaption><strong>Figure 3.</strong> What a habit is, on an example of mine: paying a supplier invoice as last month. A trigger, the details to fill in, six fixed tool calls with a guard after each, and a person’s approval at the one step that cannot be undone. The last line records where the habit came from. Schematic, my own; code in <a href="figs.py">figs.py</a>.</figcaption>
+</figure>
+</div>
+<p><strong>How habits are made.</strong> The agent runs as today on anything new. Each run leaves a trace: the sequence of tool calls it made. Sometimes the same kind of request is solved several times in a row with the same sequence, and each run is verified as a success. After a set number of such runs, say three, the sequence is compiled into a habit. A failed guard removes or demotes it, and the agent takes over again until a new habit forms. People can read, approve and version habits like code.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="figures/fig04.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure 4. A habit memory in front of the agent. A request is recognised. If a habit fits, it runs with no model calls (the fast path). If no habit fits, or a guard fails, the agent handles the task (the slow path), and its trace goes to the habit memory, which compiles a new habit after enough identical successes. Schematic, my own; code in figs.py."><img src="figures/fig04.svg" class="img-fluid figure-img" alt="A flow diagram titled A habit memory in front of the agent. Top row, labelled FAST PATH: Request, Pay invoice 4471 as usual, arrow to Recognise, match the intent and state and fill the details with a small model, a green arrow labelled hit to Run the habit, fixed tool calls with a guard after each and no model calls, then to Done, fast, the same every time, explained. Bottom row, labelled SLOW PATH: The agent, a model chooses each step for new work and when a guard fails; and Habit memory, compile after k identical successes, versioned, reviewed. Dashed arrows: no habit, from Recognise to the agent; a guard fails, from Run the habit to the agent; trace, from the agent to Habit memory; habits, from Habit memory up to Recognise. The agent also has an arrow to Done."></a></p>
+<figcaption><strong>Figure 4.</strong> A habit memory in front of the agent. A request is recognised. If a habit fits, it runs with no model calls (the fast path). If no habit fits, or a guard fails, the agent handles the task (the slow path), and its trace goes to the habit memory, which compiles a new habit after enough identical successes. Schematic, my own; code in <a href="figs.py">figs.py</a>.</figcaption>
+</figure>
+</div>
+<p><strong>The cost of one task.</strong> With a model at the wheel, every step pays for one model call and one tool call. The task then pays for one more model call at the end. With a habit, the task pays for recognising it, filling its details, and the tool calls. Nothing else. With the assumptions I used for the timeline at the start (1.5 seconds per model call, 0.3 per tool call, six steps), that is 12.3 seconds against 1.9.</p>
+<p><strong>The cost of many tasks.</strong> Only the share of tasks served by a habit gets faster. The rest keep their full cost, plus the small cost of looking for a habit. This is Amdahl’s law, the old rule of computer architecture: the part you do not speed up sets the limit. It has two consequences. First, the gain is modest until most tasks are covered: at half the tasks, the speed-up is under two. Second, when almost every task is covered, what remains is the time of the tools. For long tasks, the ceiling is the time of a model call plus a tool call, divided by the time of a tool call. With my assumptions that is about six times. With tools that answer in a tenth of a second it is about fifteen, and with tools that take a second, under three.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="figures/fig05.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure 5. A law of the slowest part. Speed-up over the agent alone, against the share of tasks a habit serves, for tasks of six tool calls and three tool speeds. The gain stays small until most work is covered; then the speed of the tools decides how far it goes. The dot is the simulation of section 5. Cost model, my own; code in figs.py."><img src="figures/fig05.svg" class="img-fluid figure-img" alt="A line chart titled A law of the slowest part. The x-axis is tasks served by a habit, from 0 to 100 percent; the y-axis is speed-up over the agent alone, from 1 to 16. Three curves start at 1 and stay below 2 until 50 percent, marked by a vertical line labelled half the tasks: under twice as fast. Then they rise steeply: fast tools, 0.1 seconds, in teal, to about 15; 0.3 seconds, in navy, to about 6.4; slow tools, 1 second, in plum, to about 2.7. A navy dot labelled the simulation sits on the middle curve near 72 percent and 2.6. Notes read the speed is in the last tenth, and the tools are now the bottleneck."></a></p>
+<figcaption><strong>Figure 5.</strong> A law of the slowest part. Speed-up over the agent alone, against the share of tasks a habit serves, for tasks of six tool calls and three tool speeds. The gain stays small until most work is covered; then the speed of the tools decides how far it goes. The dot is the simulation of section 5. Cost model, my own; code in <a href="figs.py">figs.py</a>.</figcaption>
+</figure>
+</div>
+<p><strong>Reliability.</strong> When a model chooses every step, small errors multiply. At 98.5% per step, a task of seven steps is fully right only about 90% of the time. Long-horizon studies find the same compounding, and worse: once a model has made an error, it becomes more likely to make another <span class="citation" data-cites="sinha2025illusion">(<a href="#ref-sinha2025illusion" role="doc-biblioref">Sinha et al. 2026</a>)</span>. A habit replays a sequence that already succeeded. So its risk is not per step but per run: the risk that it was applied where it does not fit. A habit run is silently wrong only when it does not fit <em>and</em> no guard notices. In every other case it is right, or it is handed back to the agent.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>For readers who like equations
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Write <span class="math inline">n</span> for the number of tool calls in a task, <span class="math inline">t_L</span> for one model call that chooses a step, <span class="math inline">t_T</span> for one tool call, <span class="math inline">t_m</span> for recognising the task and <span class="math inline">t_f</span> for filling its details. One task costs</p>
+<p><span class="math display">
+T_{\text{agent}} = n\,(t_L + t_T) + t_L, \qquad T_{\text{habit}} = t_m + t_f + n\,t_T .
+</span></p>
+<p>If a habit serves a share <span class="math inline">h</span> of tasks, the average time per task and the speed-up are</p>
+<p><span class="math display">
+\bar T = h\,T_{\text{habit}} + (1-h)\,(T_{\text{agent}} + t_m), \qquad S(h) = \frac{T_{\text{agent}}}{\bar T},
+</span></p>
+<p>and for large <span class="math inline">n</span> the ceiling <span class="math inline">S(1)</span> tends to <span class="math inline">(t_L + t_T)/t_T</span>.</p>
+<p>If the model chooses each step right with probability <span class="math inline">p</span>, an agent run is fully right with probability <span class="math inline">p^n</span>. If a habit is applied where it does not fit with probability <span class="math inline">\varepsilon</span>, and a guard catches a misfit with probability <span class="math inline">g</span>, a habit run is silently wrong with probability <span class="math inline">\varepsilon(1-g)</span>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="the-arguments" class="level2">
+<h2 class="anchored" data-anchor-id="the-arguments">4. The arguments</h2>
+<p><strong>Most agent work repeats.</strong> This is the crux, and it is an empirical bet. Business processes exist because work repeats: the same invoice route, the same refund, the same onboarding, thousands of times. The papers above all found enough repetition to matter: plan caching across five workloads <span class="citation" data-cites="zhang2025plancaching">(<a href="#ref-zhang2025plancaching" role="doc-biblioref">Zhang et al. 2025</a>)</span>, workflow memory on web tasks <span class="citation" data-cites="wang2024awm">(<a href="#ref-wang2024awm" role="doc-biblioref">Z. Z. Wang et al. 2024</a>)</span>, skills that cut a large share of decisions <span class="citation" data-cites="yang2026space">(<a href="#ref-yang2026space" role="doc-biblioref">Yang et al. 2026</a>)</span>. When demand is concentrated, a few kinds of request make up most of the volume, and those are exactly the ones that become habits first.</p>
+<p><strong>Speed is decided by coverage, then by tools.</strong> The cost model makes the trade-off explicit. Fast Agentic AI is not a small optimisation of every run. It is a large gain on the share of runs it covers, and nothing on the rest. That is why the head of the distribution matters, and why, once habits cover it, the next bottleneck is the speed of the interfaces. A habit that waits on a slow service is still slow. Fast Agentic AI needs fast tools.</p>
+<p><strong>Reliability comes from replaying what worked.</strong> An agent’s errors are spread over every step of every run. A habit concentrates the risk in one place, the trigger, and puts a check after every step. A run of a habit either matches what worked before, or stops and asks for help. That is also what auditors want: the same input gives the same path, and the path can be read.</p>
+<p><strong>Security improves by design.</strong> One of the hardest problems with agents is prompt injection: text inside an email or a web page that tells the model to do something else. A strong defence is to fix the plan of tool calls <em>before</em> the agent reads any untrusted data. Injected text can then change values, but not the order of actions. CaMeL builds on that separation <span class="citation" data-cites="debenedetti2025camel">(<a href="#ref-debenedetti2025camel" role="doc-biblioref">Debenedetti et al. 2025</a>)</span>, and a 2025 catalogue of defences lists plan-then-execute as one of its patterns <span class="citation" data-cites="beurerkellner2025patterns">(<a href="#ref-beurerkellner2025patterns" role="doc-biblioref"><span class="nocase">Beurer-Kellner et al.</span> 2025</a>)</span>. A habit is that pattern, learned instead of written. Its fill step still reads untrusted text, so its outputs need the same care, as I argued in <a href="../../posts/2026-11-01-the-context-is-the-wire/index.html">The Context Is the Wire</a>.</p>
+<p><strong>Habits are things people can own.</strong> A habit is a short program with a history. It can be reviewed, versioned, tested and retired. That turns the agent’s private reasoning into shared assets. They are the “habits of specific tools” that I proposed to publish in <a href="../../posts/2026-10-30-a-grammar-for-tools/index.html">A Grammar for Tools</a>. And they can be held by checks, as I argued for generated code in <a href="../../posts/2026-11-11-let-the-code-be-chaotic/index.html">Let the Code Be Chaotic</a>.</p>
+</section>
+<section id="a-toy-simulation" class="level2">
+<h2 class="anchored" data-anchor-id="a-toy-simulation">5. A toy simulation</h2>
+<p>To see the shape of the argument, I simulated a stream of 100,000 agent tasks. There are 20,000 kinds of task. How often each kind comes back follows a power law, the usual shape of demand: a few kinds are very common, most are rare. On top, one task in ten is a one-off that never comes back. Each kind needs from three to ten tool calls. Half way through, a quarter of the hundred busiest kinds change: their interfaces move, and their old sequences no longer work.</p>
+<p>I ran the stream three ways: an agent with a model at every step; the same agent behind a habit memory with guards; and the habit memory without guards. A habit forms after three identical verified successes. The table lists every assumption. None of them is measured.</p>
+<table class="caption-top table">
+<caption><strong>Table 1.</strong> Assumptions of the simulation. All can be changed in sim.py.</caption>
+<colgroup>
+<col style="width: 38%">
+<col style="width: 20%">
+<col style="width: 42%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Assumption</th>
+<th>Value</th>
+<th>Why this value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Model call that chooses a step</td>
+<td>1.5 s</td>
+<td>Order of magnitude of a hosted model call with a short answer</td>
+</tr>
+<tr class="even">
+<td>Tool call</td>
+<td>0.3 s</td>
+<td>A typical web service; varied from 0.1 to 1 s in the cost model</td>
+</tr>
+<tr class="odd">
+<td>Recognise the task; fill its details</td>
+<td>0.02 s; 0.1 s</td>
+<td>A lookup; one call to a small model</td>
+</tr>
+<tr class="even">
+<td>Chance the model chooses a step right</td>
+<td>98.5%</td>
+<td>Gives about 90% task success, a strong agent today</td>
+</tr>
+<tr class="odd">
+<td>Wrong habit chosen</td>
+<td>1% of habit runs</td>
+<td>A trigger that is good but not perfect</td>
+</tr>
+<tr class="even">
+<td>Guard catches a misfit</td>
+<td>97%</td>
+<td>Cheap checks on preconditions and results</td>
+</tr>
+<tr class="odd">
+<td>Successes before a habit forms</td>
+<td>3</td>
+<td>Varied from 1 to 10</td>
+</tr>
+<tr class="even">
+<td>One-off tasks</td>
+<td>10%</td>
+<td>Never become habits</td>
+</tr>
+<tr class="odd">
+<td>Success is known after each run</td>
+<td>yes</td>
+<td>A strong assumption; see section 7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How much work becomes habit.</strong> It depends on how concentrated demand is. With the middle setting, habits served 72% of the tasks in the last 10,000. With flatter demand, 61%; with more concentrated demand, 85%. The ceiling is 90%, because one-offs never repeat. Requiring ten successes instead of three before trusting a habit is safer, but with flat demand it leaves only 22% of the work to habits.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="figures/fig06.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure 6. Share of tasks served by a habit as the stream goes on, for five levels of concentration of demand. The number at the end of each curve gives the level: higher means a few kinds of task make up more of the work. The dashed line is the ceiling set by one-off tasks. Simulation; code in sim.py and figs.py."><img src="figures/fig06.svg" class="img-fluid figure-img" alt="A line chart titled Habits take over the work that repeats. The x-axis is tasks seen, from 0 to 100 thousand; the y-axis is tasks served by a habit, from 0 to 100 percent. A dashed line at 90 percent is labelled one-offs never become habits. Five curves rise and flatten: concentration 1.4 in teal reaches about 85 percent; 1.2 in green about 80; 1.0 in navy about 72; 0.8 in amber about 65; 0.6 in red about 61, rising most slowly."></a></p>
+<figcaption><strong>Figure 6.</strong> Share of tasks served by a habit as the stream goes on, for five levels of concentration of demand. The number at the end of each curve gives the level: higher means a few kinds of task make up more of the work. The dashed line is the ceiling set by one-off tasks. Simulation; code in <a href="sim.py">sim.py</a> and <a href="figs.py">figs.py</a>.</figcaption>
+</figure>
+</div>
+<p><strong>What it buys.</strong> Over the last 10,000 tasks, the habit memory with guards used 2.1 model calls per task instead of 8.1. The average task took 5.4 seconds instead of 14.2, 2.6 times faster. The median task, which is served by a habit, took 3.1 seconds instead of 15.9, five times faster. And 97% of tasks were done right, against 90% for the agent alone. That last gain comes from two assumptions together: habits replay sequences that were verified as successes, and the agent’s errors compound.</p>
+<p><strong>What guards are for.</strong> When the interfaces changed half way, the habits for those kinds no longer fit. With guards, the misfits were caught, handed back to the agent and relearned: success did not drop. Without guards, the old habits kept running and kept being wrong. Success fell to 84% in the 2,000 tasks after the change and stayed near 85%. That is the old failure of RPA, reproduced: a fast script that does not know it is broken.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="figures/fig07.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure 7. The stream run three ways, averaged over windows of 2,000 tasks: model calls per task, seconds per task, and share of tasks done right. The dotted line marks the change of interfaces. Habits with guards keep success after the change; habits without guards do not. Simulation; code in sim.py and figs.py."><img src="figures/fig07.svg" class="img-fluid figure-img" alt="Three stacked line charts sharing an x-axis of tasks seen, 0 to 100 thousand, titled Fewer calls, less time, no loss of success. A dotted vertical line at 50 thousand is labelled a quarter of the busiest interfaces change. Top, model calls per task: the amber agent line stays near 8; green habits with guards and dashed red habits without guards fall from about 5 to about 2. Middle, seconds per task: amber near 14; green and red fall from about 10 to about 5.5. Bottom, tasks done right: amber near 90 percent; green near 97 percent throughout, with a note guards catch the change; red near 96 percent until the change, then drops to about 84 and stays below 87, with a note without guards, errors stay."></a></p>
+<figcaption><strong>Figure 7.</strong> The stream run three ways, averaged over windows of 2,000 tasks: model calls per task, seconds per task, and share of tasks done right. The dotted line marks the change of interfaces. Habits with guards keep success after the change; habits without guards do not. Simulation; code in <a href="sim.py">sim.py</a> and <a href="figs.py">figs.py</a>.</figcaption>
+</figure>
+</div>
+<p>I built the toy to show a picture, so it only shows that the picture is coherent. Whether real work repeats this much, and whether real guards catch this much, are questions for the predictions.</p>
+</section>
+<section id="predictions-and-a-test-protocol" class="level2">
+<h2 class="anchored" data-anchor-id="predictions-and-a-test-protocol">6. Predictions and a test protocol</h2>
+<p>Each prediction says what would prove it wrong.</p>
+<ul>
+<li><strong>P1. Coverage.</strong> In a deployed agent doing business processes, after some thousands of runs, at least half of the runs can be served by habits learned from earlier traces. <em>Refuted if</em> coverage stays under a third after ten thousand runs of a stable process.</li>
+<li><strong>P2. Speed.</strong> Runs served by a habit are at least five times faster than the same runs with a model at the wheel, and their time is mostly tool time. <em>Refuted if</em> the gain is under two times on habit runs.</li>
+<li><strong>P3. Reliability.</strong> On the same kinds of task, habit runs succeed at least as often as agent runs, and more consistently when the same task is repeated. <em>Refuted if</em> habits succeed less often, or fail silently more often, than the agent.</li>
+<li><strong>P4. Guards.</strong> After an interface change, habits with guards show a short drop in coverage and no lasting drop in success; habits without guards show a lasting drop in success. <em>Refuted if</em> guards make no difference.</li>
+<li><strong>P5. Repetition decides.</strong> Coverage grows with how concentrated demand is, and is low for flat demand. <em>Refuted if</em> habits cover open-ended, rarely repeated work as well as routine work, which would mean the model at the wheel was never needed at all.</li>
+</ul>
+<p><strong>Protocol.</strong> Take the logs of an agent deployment with real, repeated work, such as customer service, finance operations or IT requests. Replay them in time order through a habit memory, and learn habits from the first runs. Then measure, on later runs, the share served by a habit, the time, the cost and the success, against the original runs. Benchmarks that repeat each task several times, as in the customer-service benchmark above, give the consistency measure <span class="citation" data-cites="yao2024taubench">(<a href="#ref-yao2024taubench" role="doc-biblioref">Yao et al. 2024</a>)</span>. For P4, change an interface on purpose in a sandbox and watch both versions. The measure of progress is the share of runs that still need the model.</p>
+</section>
+<section id="objections-and-limitations" class="level2">
+<h2 class="anchored" data-anchor-id="objections-and-limitations">7. Objections and limitations</h2>
+<ul>
+<li><strong>“Most real work is a long tail.”</strong> Maybe. Then habits cover little, P1 and P5 fail, and the model rightly stays at the wheel. The thesis is a bet on concentration. I think most organisations are more repetitive than their software suggests, but that is exactly what the protocol measures.</li>
+<li><strong>“RPA tried this and it was brittle.”</strong> It was brittle because scripts had no guards and no fallback. A habit has both: it checks itself after every step, and when it breaks, the agent takes over and writes the next version. The simulation shows the difference in one line: guards or no guards.</li>
+<li><strong>“You still need a model to understand the request.”</strong> Yes, once, to fill in the details, and a small model can often do it. That is one call instead of one per step.</li>
+<li><strong>“A wrong habit is applied with confidence.”</strong> That is the real risk, and it is why the trigger must be conservative and every step guarded. Decision models that act only when their confidence clears a threshold fitted on the agent’s own runs already show how <span class="citation" data-cites="zhu2026jev">(<a href="#ref-zhu2026jev" role="doc-biblioref"><span class="nocase">Zhu et al.</span> 2026</a>)</span>. Irreversible steps keep a gate for a person, as in the invoice example.</li>
+<li><strong>“How do you know a run succeeded?”</strong> This is my strongest assumption. A habit should only be learned from runs that were checked. The check can be the tool’s own result, a test, a person, or no complaint after some time. Where success cannot be checked, no habit should form.</li>
+<li><strong>“Habits will go stale.”</strong> Interfaces change and rules change. Guards catch most of it, versions and expiry dates catch the rest, and a habit that fails is dropped and relearned. The monitor I described in <a href="../../posts/2026-10-11-what-a-quiet-screen-cannot-see/index.html">What a Quiet Screen Cannot See</a> applies here too.</li>
+<li><strong>“Someone could poison the habit memory.”</strong> A habit is code that runs without a model watching it. It must be treated as code: learned only from verified runs, reviewed where it touches money or data, and signed.</li>
+<li><strong>“Models will get fast and cheap enough.”</strong> Perhaps, and the bitter lesson warns against betting on hand-built structure against computation <span class="citation" data-cites="sutton2019">(<a href="#ref-sutton2019" role="doc-biblioref">Sutton 2019</a>)</span>. But a habit is not hand-built; it is learned by the agent. And even a free, instant model would still choose differently on different days and stack up small errors over long tasks. A habit replays.</li>
+<li><strong>“This is just workflows.”</strong> Yes. The difference is who writes them and when they retire. People wrote workflows in advance; the agent writes habits from what worked, and drops them when they stop working.</li>
+<li><strong>“The tools are the real bottleneck.”</strong> Once habits take over, they are. That is a prediction of the cost model, and a reason to make interfaces fast.</li>
+</ul>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">8. Conclusion</h2>
+<p>Today the language model drives every step of every agentic loop, as if every task were new. Most are not.</p>
+<p>An expert does not think about the road to work. They think when the road is closed, and they remember the detour. That is the whole idea of Fast Agentic AI. Let the agent write its own habits from what worked. Run them without a model, guard every step, and call the model only for what is new. What it learns there becomes the next habit.</p>
+<p><strong>Think once, then act fast. The model is for the exceptions, not for the routine.</strong></p>
+<div class="read-next">
+<p><strong>Read next</strong> · <a href="../../posts/2026-10-11-fast-ai/index.html">Fast AI</a> The principle behind this paper: learn slowly, once, and act fast, every time.</p>
+</div>
+<div class="small">
+<p><em>The views in this paper are my own and do not describe any product or plan of my employer.</em></p>
+</div>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-vanderaalst2016process" class="csl-entry" role="listitem">
+Aalst, Wil M. P. van der. 2016. <em>Process Mining: Data Science in Action</em>. 2nd ed. Springer. <a href="https://doi.org/10.1007/978-3-662-49851-4">https://doi.org/10.1007/978-3-662-49851-4</a>.
+</div>
+<div id="ref-vanderaalst2018rpa" class="csl-entry" role="listitem">
+Aalst, Wil M. P. van der, Martin Bichler, and Armin Heinzl. 2018. <span>“Robotic Process Automation.”</span> <em>Business &amp; Information Systems Engineering</em> 60 (4): 269–72. <a href="https://doi.org/10.1007/s12599-018-0542-4">https://doi.org/10.1007/s12599-018-0542-4</a>.
+</div>
+<div id="ref-anthropic2025skills" class="csl-entry" role="listitem">
+Anthropic. 2025. <em>Equipping Agents for the Real World with Agent Skills</em>. Anthropic Engineering. <a href="https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills">https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills</a>.
+</div>
+<div id="ref-bang2023gptcache" class="csl-entry" role="listitem">
+Bang, Fu. 2023. <span>“<span>GPTCache</span>: An Open-Source Semantic Cache for <span>LLM</span> Applications Enabling Faster Answers and Cost Savings.”</span> <em>Proceedings of the 3rd Workshop for Natural Language Processing Open Source Software (NLP-OSS 2023)</em>, 212–18. <a href="https://doi.org/10.18653/v1/2023.nlposs-1.24">https://doi.org/10.18653/v1/2023.nlposs-1.24</a>.
+</div>
+<div id="ref-belcak2025slm" class="csl-entry" role="listitem">
+Belcak, Peter, Greg Heinrich, Shizhe Diao, et al. 2025. <em>Small Language Models Are the Future of Agentic <span>AI</span></em>. <a href="https://arxiv.org/abs/2506.02153">https://arxiv.org/abs/2506.02153</a>.
+</div>
+<div id="ref-beurerkellner2025patterns" class="csl-entry" role="listitem">
+<span class="nocase">Beurer-Kellner, Luca et al.</span> 2025. <em>Design Patterns for Securing <span>LLM</span> Agents Against Prompt Injections</em>. <a href="https://arxiv.org/abs/2506.08837">https://arxiv.org/abs/2506.08837</a>.
+</div>
+<div id="ref-booch2021fastslow" class="csl-entry" role="listitem">
+Booch, Grady, Francesco Fabiano, Lior Horesh, et al. 2021. <span>“Thinking Fast and Slow in <span>AI</span>.”</span> <em>Proceedings of the AAAI Conference on Artificial Intelligence</em> 35: 15042–46. <a href="https://doi.org/10.1609/aaai.v35i17.17765">https://doi.org/10.1609/aaai.v35i17.17765</a>.
+</div>
+<div id="ref-chen2023frugalgpt" class="csl-entry" role="listitem">
+Chen, Lingjiao, Matei Zaharia, and James Zou. 2024. <span>“<span>FrugalGPT</span>: How to Use Large Language Models While Reducing Cost and Improving Performance.”</span> <em>Transactions on Machine Learning Research</em>. <a href="https://arxiv.org/abs/2305.05176">https://arxiv.org/abs/2305.05176</a>.
+</div>
+<div id="ref-daw2005" class="csl-entry" role="listitem">
+Daw, Nathaniel D., Yael Niv, and Peter Dayan. 2005. <span>“Uncertainty-Based Competition Between Prefrontal and Dorsolateral Striatal Systems for Behavioral Control.”</span> <em>Nature Neuroscience</em> 8 (12): 1704–11. <a href="https://doi.org/10.1038/nn1560">https://doi.org/10.1038/nn1560</a>.
+</div>
+<div id="ref-debenedetti2025camel" class="csl-entry" role="listitem">
+Debenedetti, Edoardo, Ilia Shumailov, Tianqi Fan, et al. 2025. <em>Defeating Prompt Injections by Design</em>. <a href="https://arxiv.org/abs/2503.18813">https://arxiv.org/abs/2503.18813</a>.
+</div>
+<div id="ref-dezfouli2012habits" class="csl-entry" role="listitem">
+Dezfouli, Amir, and Bernard W. Balleine. 2012. <span>“Habits, Action Sequences and Reinforcement Learning.”</span> <em>European Journal of Neuroscience</em> 35 (7): 1036–51. <a href="https://doi.org/10.1111/j.1460-9568.2012.08050.x">https://doi.org/10.1111/j.1460-9568.2012.08050.x</a>.
+</div>
+<div id="ref-jones2025codeexec" class="csl-entry" role="listitem">
+Jones, Adam, and Conor Kelly. 2025. <em>Code Execution with <span>MCP</span>: Building More Efficient Agents</em>. Anthropic Engineering. <a href="https://www.anthropic.com/engineering/code-execution-with-mcp">https://www.anthropic.com/engineering/code-execution-with-mcp</a>.
+</div>
+<div id="ref-kahneman2011" class="csl-entry" role="listitem">
+Kahneman, Daniel. 2011. <em>Thinking, Fast and Slow</em>. Farrar, Straus; Giroux.
+</div>
+<div id="ref-kim2024llmcompiler" class="csl-entry" role="listitem">
+Kim, Sehoon, Suhong Moon, Ryan Tabrizi, et al. 2024. <span>“An <span>LLM</span> Compiler for Parallel Function Calling.”</span> <em>Proceedings of the 41st International Conference on Machine Learning (ICML)</em>. <a href="https://arxiv.org/abs/2312.04511">https://arxiv.org/abs/2312.04511</a>.
+</div>
+<div id="ref-li2026speculate" class="csl-entry" role="listitem">
+Li, Yu, Qinyuan Ye, Prafulla Kumar Choubey, Jiaxin Zhang, and Chien-Sheng Wu. 2026. <em>Speculate with Memory: Lossless Acceleration for <span>LLM</span> Agents</em>. <a href="https://arxiv.org/abs/2607.12236">https://arxiv.org/abs/2607.12236</a>.
+</div>
+<div id="ref-lin2023swiftsage" class="csl-entry" role="listitem">
+Lin, Bill Yuchen, Yicheng Fu, Karina Yang, et al. 2023. <span>“<span>SwiftSage</span>: A Generative Agent with Fast and Slow Thinking for Complex Interactive Tasks.”</span> <em>Advances in Neural Information Processing Systems 36 (NeurIPS 2023)</em>. <a href="https://arxiv.org/abs/2305.17390">https://arxiv.org/abs/2305.17390</a>.
+</div>
+<div id="ref-mcpspec2025" class="csl-entry" role="listitem">
+Model Context Protocol. 2025. <em>Model Context Protocol Specification, Version 2025-06-18</em>. <a href="https://modelcontextprotocol.io/specification/2025-06-18">https://modelcontextprotocol.io/specification/2025-06-18</a>.
+</div>
+<div id="ref-ong2024routellm" class="csl-entry" role="listitem">
+Ong, Isaac, Amjad Almahairi, Vincent Wu, et al. 2024. <em><span>RouteLLM</span>: Learning to Route <span>LLMs</span> with Preference Data</em>. <a href="https://arxiv.org/abs/2406.18665">https://arxiv.org/abs/2406.18665</a>.
+</div>
+<div id="ref-arazzo2024" class="csl-entry" role="listitem">
+OpenAPI Initiative. 2024. <em>The Arazzo Specification, Version 1.0.0</em>. <a href="https://spec.openapis.org/arazzo/v1.0.0.html">https://spec.openapis.org/arazzo/v1.0.0.html</a>.
+</div>
+<div id="ref-anthropic2024agents" class="csl-entry" role="listitem">
+Schluntz, Erik, and Barry Zhang. 2024. <em>Building Effective Agents</em>. Anthropic Engineering. <a href="https://www.anthropic.com/engineering/building-effective-agents">https://www.anthropic.com/engineering/building-effective-agents</a>.
+</div>
+<div id="ref-shao2026nsi" class="csl-entry" role="listitem">
+<span class="nocase">Shao, Jie-Jing et al.</span> 2026. <span>“Lifting Traces to Logic: Programmatic Skill Induction with Neuro-Symbolic Learning for Long-Horizon Agentic Tasks.”</span> <em>Proceedings of the 43rd International Conference on Machine Learning (ICML)</em>. <a href="https://arxiv.org/abs/2605.01293">https://arxiv.org/abs/2605.01293</a>.
+</div>
+<div id="ref-sinha2025illusion" class="csl-entry" role="listitem">
+Sinha, Akshit, Arvindh Arun, Shashwat Goel, Steffen Staab, and Jonas Geiping. 2026. <span>“The Illusion of Diminishing Returns: Measuring Long Horizon Execution in <span>LLMs</span>.”</span> <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/2509.09677">https://arxiv.org/abs/2509.09677</a>.
+</div>
+<div id="ref-sumers2024coala" class="csl-entry" role="listitem">
+Sumers, Theodore R., Shunyu Yao, Karthik Narasimhan, and Thomas L. Griffiths. 2024. <span>“Cognitive Architectures for Language Agents.”</span> <em>Transactions on Machine Learning Research</em>. <a href="https://arxiv.org/abs/2309.02427">https://arxiv.org/abs/2309.02427</a>.
+</div>
+<div id="ref-sutton2019" class="csl-entry" role="listitem">
+Sutton, Richard. 2019. <em>The Bitter Lesson</em>. <a href="http://www.incompleteideas.net/IncIdeas/BitterLesson.html">http://www.incompleteideas.net/IncIdeas/BitterLesson.html</a>.
+</div>
+<div id="ref-sutton1999options" class="csl-entry" role="listitem">
+Sutton, Richard S., Doina Precup, and Satinder Singh. 1999. <span>“Between <span>MDPs</span> and Semi-<span>MDPs</span>: A Framework for Temporal Abstraction in Reinforcement Learning.”</span> <em>Artificial Intelligence</em> 112 (1–2): 181–211. <a href="https://doi.org/10.1016/S0004-3702(99)00052-1">https://doi.org/10.1016/S0004-3702(99)00052-1</a>.
+</div>
+<div id="ref-wang2023voyager" class="csl-entry" role="listitem">
+Wang, Guanzhi, Yuqi Xie, Yunfan Jiang, et al. 2024. <span>“Voyager: An Open-Ended Embodied Agent with Large Language Models.”</span> <em>Transactions on Machine Learning Research</em>. <a href="https://arxiv.org/abs/2305.16291">https://arxiv.org/abs/2305.16291</a>.
+</div>
+<div id="ref-wang2024codeact" class="csl-entry" role="listitem">
+Wang, Xingyao, Yangyi Chen, Lifan Yuan, et al. 2024. <span>“Executable Code Actions Elicit Better <span>LLM</span> Agents.”</span> <em>Proceedings of the 41st International Conference on Machine Learning (ICML)</em>. <a href="https://arxiv.org/abs/2402.01030">https://arxiv.org/abs/2402.01030</a>.
+</div>
+<div id="ref-wang2025asi" class="csl-entry" role="listitem">
+Wang, Zora Zhiruo, Apurva Gandhi, Graham Neubig, and Daniel Fried. 2025. <span>“Inducing Programmatic Skills for Agentic Tasks.”</span> <em>Conference on Language Modeling (COLM)</em>. <a href="https://arxiv.org/abs/2504.06821">https://arxiv.org/abs/2504.06821</a>.
+</div>
+<div id="ref-wang2024awm" class="csl-entry" role="listitem">
+Wang, Zora Zhiruo, Jiayuan Mao, Daniel Fried, and Graham Neubig. 2024. <em>Agent Workflow Memory</em>. <a href="https://arxiv.org/abs/2409.07429">https://arxiv.org/abs/2409.07429</a>.
+</div>
+<div id="ref-wood2016habit" class="csl-entry" role="listitem">
+Wood, Wendy, and Dennis Rünger. 2016. <span>“Psychology of Habit.”</span> <em>Annual Review of Psychology</em> 67: 289–314. <a href="https://doi.org/10.1146/annurev-psych-122414-033417">https://doi.org/10.1146/annurev-psych-122414-033417</a>.
+</div>
+<div id="ref-xu2023rewoo" class="csl-entry" role="listitem">
+Xu, Binfeng, Zhiyuan Peng, Bowen Lei, Subhabrata Mukherjee, Yuchen Liu, and Dongkuan Xu. 2023. <em><span>ReWOO</span>: Decoupling Reasoning from Observations for Efficient Augmented Language Models</em>. <a href="https://arxiv.org/abs/2305.18323">https://arxiv.org/abs/2305.18323</a>.
+</div>
+<div id="ref-yang2026space" class="csl-entry" role="listitem">
+Yang, Yanting, Can Jin, Jinman Zhao, et al. 2026. <span>“Act More, Decide Less: Skill-Guided Adaptive Action Chunking for Long-Horizon <span>LLM</span> Agents.”</span> <em>Conference on Empirical Methods in Natural Language Processing (EMNLP)</em>. <a href="https://arxiv.org/abs/2609.02042">https://arxiv.org/abs/2609.02042</a>.
+</div>
+<div id="ref-yao2024taubench" class="csl-entry" role="listitem">
+Yao, Shunyu, Noah Shinn, Pedram Razavi, and Karthik Narasimhan. 2024. <em><span class="math inline">\tau</span>-Bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains</em>. <a href="https://arxiv.org/abs/2406.12045">https://arxiv.org/abs/2406.12045</a>.
+</div>
+<div id="ref-yao2023react" class="csl-entry" role="listitem">
+Yao, Shunyu, Jeffrey Zhao, Dian Yu, et al. 2023. <span>“<span>ReAct</span>: Synergizing Reasoning and Acting in Language Models.”</span> <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/2210.03629">https://arxiv.org/abs/2210.03629</a>.
+</div>
+<div id="ref-ye2025speculative" class="csl-entry" role="listitem">
+Ye, Naimeng, Arnav Ahuja, Georgios Liargkovas, Yunan Lu, Kostis Kaffes, and Tianyi Peng. 2026. <span>“Speculative Actions: A Lossless Framework for Faster Agentic Systems.”</span> <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/2510.04371">https://arxiv.org/abs/2510.04371</a>.
+</div>
+<div id="ref-ye2023proagent" class="csl-entry" role="listitem">
+Ye, Yining, Xin Cong, Shizuo Tian, et al. 2023. <em><span>ProAgent</span>: From Robotic Process Automation to Agentic Process Automation</em>. <a href="https://arxiv.org/abs/2311.10751">https://arxiv.org/abs/2311.10751</a>.
+</div>
+<div id="ref-zhang2025plancaching" class="csl-entry" role="listitem">
+Zhang, Qizheng, Michael Wornow, Gerry Wan, and Kunle Olukotun. 2025. <span>“Agentic Plan Caching: Test-Time Memory for Fast and Cost-Efficient <span>LLM</span> Agents.”</span> <em>Advances in Neural Information Processing Systems 38 (NeurIPS 2025)</em>. <a href="https://arxiv.org/abs/2506.14852">https://arxiv.org/abs/2506.14852</a>.
+</div>
+<div id="ref-zhao2024expel" class="csl-entry" role="listitem">
+Zhao, Andrew, Daniel Huang, Quentin Xu, Matthieu Lin, Yong-Jin Liu, and Gao Huang. 2024. <span>“<span>ExpeL</span>: <span>LLM</span> Agents Are Experiential Learners.”</span> <em>Proceedings of the AAAI Conference on Artificial Intelligence</em> 38. <a href="https://arxiv.org/abs/2308.10144">https://arxiv.org/abs/2308.10144</a>.
+</div>
+<div id="ref-zhu2026jev" class="csl-entry" role="listitem">
+<span class="nocase">Zhu et al.</span> 2026. <em><span>JevAgentHarness</span>: Benchmarking, Deploying and Training Decision Models That Share Control with <span>LLMs</span></em>. <a href="https://arxiv.org/abs/2610.21412">https://arxiv.org/abs/2610.21412</a>.
+</div>
+</div>
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Reuse</h2><div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div></div></section><section class="quarto-appendix-contents" id="quarto-citation"><h2 class="anchored quarto-appendix-heading">Citation</h2><div><div class="quarto-appendix-secondary-label">BibTeX citation:</div><div class="code-copy-outer-scaffold"><pre class="sourceCode quarto-appendix-bibtex code-with-copy"><code class="sourceCode bibtex">@online{cuenat2026,
+  author = {Cuenat, Stéphane},
+  title = {Fast {Agentic} {AI}},
+  date = {2026-12-03},
+  url = {https://scuenat.github.io/drafts/fast-agentic-ai/},
+  langid = {en}
+}
+</code></pre><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><div class="quarto-appendix-secondary-label">For attribution, please cite this work as:</div><div id="ref-cuenat2026" class="csl-entry quarto-appendix-citeas" role="listitem">
+Cuenat, Stéphane. 2026. <span>“Fast Agentic AI.”</span> December 3. <a href="https://scuenat.github.io/drafts/fast-agentic-ai/">https://scuenat.github.io/drafts/fast-agentic-ai/</a>.
+</div></div></section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/scuenat\.github\.io");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 AI, Honestly · Porrentruy, Swiss Jura · <a href="../../about.html#reuse">CC BY 4.0</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p><span class="site-version"><a href="https://github.com/scuenat/scuenat.github.io/commit/6b56d81cdae1fc835487bcecfcfe376a9f5ef7eb" title="Version of this site: the commit it was built from">v2026.12.03 · 6b56d81</a></span></p>
+</div>
+  </div>
+</footer>
+<script>
+// Language switch: point FR/EN at this page's translation (see lang-links.lua),
+// and on French pages translate the shared navbar labels.
+(function () {
+  var fr = location.pathname.indexOf("/fr/") === 0;
+  var alt = document.querySelector('meta[name="alt-lang-url"]');
+  document.querySelectorAll(".navbar .nav-link").forEach(function (sw) {
+    var t = sw.querySelector(".menu-text");
+    if (!t || t.textContent.trim() !== "FR") return;
+    sw.href = alt ? alt.content : (fr ? "/" : "/fr/");
+    t.textContent = fr ? "EN" : "FR";
+    sw.setAttribute("lang", fr ? "en" : "fr");
+    sw.setAttribute("aria-label", fr ? "Read in English" : "Lire en français");
+  });
+  // A series page (it has the "All series" back link) lights up "Series" in the menu.
+  var inSeries = !!document.querySelector(".series-back");
+  if (inSeries) document.querySelectorAll('.navbar .nav-link[href$="series.html"]').forEach(function (a) { a.classList.add("active"); });
+  if (!fr) return;
+  var labels = { "Essays": ["Essais", "/fr/"], "Series": ["Séries", "/fr/series.html"], "About": ["À propos", "/fr/about.html"], "TEDx": ["TEDx", "/fr/talks.html"], "Follow": ["Suivre"] };
+  document.querySelectorAll(".navbar .nav-link").forEach(function (a) {
+    var t = a.querySelector(".menu-text"), m = t && labels[t.textContent.trim()];
+    if (!m) return;
+    t.textContent = m[0];
+    if (m[1]) {
+      a.href = m[1];
+      var here = location.pathname.replace(/index\.html$/, "");
+      a.classList.toggle("active", here === m[1] || (inSeries && m[1] === "/fr/series.html"));
+    }
+  });
+  document.querySelectorAll(".navbar-brand").forEach(function (a) { a.href = "/fr/"; });
+  document.querySelectorAll('.nav-footer a[href$="about.html#reuse"]').forEach(function (a) { a.href = "/fr/about.html#reuse"; });
+})();
+</script>
+<script src="../../listen.js" defer=""></script>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
