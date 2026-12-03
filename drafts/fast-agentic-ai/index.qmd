@@ -1,0 +1,207 @@
+---
+title: "Fast Agentic AI"
+subtitle: "A provocative position paper: most agentic loops do not need a language model at the wheel. They need habits, and a model for what is new"
+description: "A deliberately provocative position paper: for repeated work, let the agent write habits from its own runs, replay them without a language model, and call the model only when they do not fit."
+date: 2026-12-03
+draft-version: 1
+draft-revised: 2026-12-03
+citation: true
+google-scholar: true
+toc-depth: 2
+bibliography: references.bib
+categories: [paper, position, ai, agents, automation]
+kind: position   # card marker: essay | analysis | note | position | overview
+topics: [fast-ai]   # home-page theme tiles (index.qmd)
+image: figures/fig01.png
+resources:
+  - sim.py
+  - figs.py
+  - results.json
+  - figures/*.png
+---
+
+::: {.callout-warning appearance="simple"}
+**Position paper, December 2026. Provocative on purpose.** I state the thesis more sharply than the evidence can prove today, to start an argument. It follows my essay [Fast AI](../../posts/2026-10-11-fast-ai/index.qmd) and my analysis [The Junior Colleague](../../posts/2026-10-18-the-junior-colleague/index.qmd). It has a definition, a small cost model, a simulation and predictions that could prove it wrong. The simulation is a toy: every timing and probability in it is my assumption, not a measurement, and the paper says where. Some figures come from the simulation and the cost model; the others are drawings of my own. The code is linked under each figure.
+:::
+
+**Abstract.** Today an AI agent works in a loop. A large language model reads the task, chooses a tool, reads the result, chooses the next tool, and so on until it is done. The model is at the wheel for every step, every time, even when the task is one it has done a thousand times. I argue that for most repeated work this is the wrong default. The agent should write itself *habits*: short programs of tool calls, learned from its own successful runs, each step guarded by a cheap check. A habit runs without the language model. The model is called only when no habit fits, or when a guard fails, and what it learns there becomes the next habit. I call this **Fast Agentic AI**. A simple cost model shows when it pays. The speed-up follows a law of the slowest part: it is small until most work is covered by habits. Then it is large, until the tools themselves become the bottleneck. A toy simulation, with a long tail of tasks and one-off requests, shows the shape: fewer model calls, shorter runs, no loss of success. And with guards, a change of interface is caught instead of turning into silent errors. Five predictions say what would prove the thesis wrong.
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Claims
+
+1. **Provocation.** For repeated work, a language model should not choose each step. It should write habits, and be called when they do not fit.
+2. **A habit is a small program.** A trigger, a fixed sequence of tool calls, a guard on each step, and a record of where it came from. The agent learns it from its own successful runs.
+3. **Speed follows the slowest part.** A habit costs only the tool time. The overall gain is small until most work is covered, then large, and the tools become the bottleneck.
+4. **Reliability, not only speed.** A habit does not stack up the model's small errors step after step, and with guards it fails loudly instead of silently.
+5. **Security for free.** A habit fixes the order of calls before any untrusted text arrives, so injected instructions cannot steer it.
+6. **Limits.** One-off tasks, open-ended problems and fast-changing interfaces stay with the model. The thesis is about the default, not about every task.
+:::
+
+## 1. Introduction: who drives the loop?
+
+Think of the road you take to work. The first week, you planned every turn. Now you do not think about it at all. You think again only when the road is closed. That is a habit: a sequence of actions that once needed thought and now runs on its own, until something does not fit.
+
+In October I wrote [Fast AI](../../posts/2026-10-11-fast-ai/index.qmd). Its idea was simple: learn slowly, once, and act fast, every time. Use the large model before the loop, to build a memory, and let small, fast models make the routine decisions. But I left one thing almost untouched: the loop itself. Who chooses which tool to call next?
+
+Today the answer is almost always the large language model, the LLM. The standard pattern, often called ReAct, interleaves a thought and an action at every step [@yao2023react]. The model reads the task, thinks, calls a tool, reads the result, thinks again. It is general, and it is impressive. It also means that the most expensive part of the system sits inside every step, every run, for every task, even the thousandth identical one.
+
+So here is the provocation:
+
+> **For repeated work, the language model should not drive the agentic loop. Let the agent write habits, run them fast, and call the model only when they do not fit.**
+
+![**Figure 1.** One task with six tool calls, timed two ways from the cost model in section 3. With a model at the wheel, a model call comes before every tool call and one more at the end. With a habit, the task is recognised and its details filled in, then the tools run back to back. The latencies are assumptions: 1.5 seconds per model call, 0.3 seconds per tool call. Code in [figs.py](figs.py).](figures/fig01.svg){fig-alt="A timeline titled Who drives the loop? Top row, A model at the wheel: seven wide light-amber blocks for model calls alternate with six thin navy blocks for tool calls, ending at 12.3 seconds; a note reads the model thinks before every step. Bottom row, A habit: one short green block for recognising the task, then six navy tool blocks back to back, ending at 1.9 seconds; a note reads only the tools are left. A legend explains the three colours, and a time axis runs from 0 to 12 seconds."}
+
+Why now? Three things changed in two years. Tools became data: with the Model Context Protocol, any service can describe its functions so that an agent can call them [@mcpspec2025]. I wrote about it in [The Interface Is Data](../../posts/2026-10-20-the-interface-is-data/index.qmd). Agents moved from demos to repeated work: paying invoices, answering customers, moving records between systems. And the cost of a model in the loop became visible. On a benchmark of realistic customer-service tasks, the best agents of mid-2024 succeeded on fewer than half of them. When the same task was run eight times, fewer than a quarter of the retail tasks succeeded every time [@yao2024taubench]. A loop that thinks afresh at every step is slow, costly and not repeatable.
+
+## 2. Background: what the model at the wheel is for
+
+The model at the wheel is there for a good reason: flexibility. A team at Anthropic drew the line clearly in December 2024. Workflows, they wrote, are *"systems where LLMs and tools are orchestrated through predefined code paths"*. Agents are *"systems where LLMs dynamically direct their own processes and tool usage"* [@anthropic2024agents]. Their advice was to use the simplest thing that works, and to reach for agents only when the path cannot be known in advance.
+
+My thesis lives between those two. A workflow is written by a person, in advance. An agent decides every step. A habit is a workflow the agent writes *for itself*, from what worked, and keeps only as long as it keeps working. Much of the research of the last three years points that way, from several directions.
+
+![**Figure 2.** A map of recent work, placed by my own reading of each paper. Columns say how often a model chooses the next tool: at every step, once per task, only when no habit fits, or never. Rows say where the sequence of tools comes from: written by people, planned by the model for this task, or learned from earlier runs. This paper sits where sequences are learned from traces and the model chooses only on a miss. Schematic, my own; code in [figs.py](figs.py).](figures/fig02.svg){fig-alt="A grid titled A map of recent work. Four columns along the bottom: every step, once per task, only on a miss, never, with an arrow labelled how often a model chooses the next step, fewer is faster and more repeatable. Three rows: learned from traces at the top, planned by the model in the middle, written by people at the bottom. Top row: Workflow memory and ExpeL 2024 under every step; Plan caching 2025 and Voyager skills 2023 under once per task; a highlighted green cell under only on a miss with Skill induction 2025 and 2026, SPACE chunks 2026 and This paper: habits, with a note the agent writes its own workflows; Process mining to fixed scripts under never. Middle row: ReAct 2023 and Toolformer 2023 under every step; ReWOO 2023, LLMCompiler 2024, Plan-then-execute and CaMeL 2025 under once per task; Speculative actions 2025 and 2026 and Decision models 2026 under only on a miss. Bottom row: Workflows with an agent fallback under only on a miss; RPA scripts, Arazzo workflows 2024 and Agent workflows under never."}
+
+**Plan once, then execute.** ReWOO asked the model to write the whole plan before seeing any tool results, and reported five times fewer tokens and a small gain in accuracy on a question-answering benchmark [@xu2023rewoo]. LLMCompiler planned the calls as a graph and ran independent ones in parallel: up to 3.7 times faster and up to 6.7 times cheaper than ReAct [@kim2024llmcompiler]. Asking the model to write code that calls the tools, instead of one call per turn, helps too [@wang2024codeact]. Anthropic reported that one such task fell from 150,000 tokens to 2,000 when the agent wrote code against the tools, a saving of 98.7% [@jones2025codeexec].
+
+**Reuse plans across tasks.** Agentic plan caching stores plan templates from earlier runs and adapts them to similar new tasks. Across five workloads it cut cost by about half and latency by about a quarter, while keeping about 97% of the best accuracy [@zhang2025plancaching]. Simple semantic caches of answers came before it, for chatbots [@bang2023gptcache], but agents need more than a cached answer: the data behind each call changes.
+
+**Learn skills from traces.** Agent Workflow Memory extracts reusable routines from past runs and improved success on two web benchmarks by 24.6% and 51.1% in relative terms [@wang2024awm]. Agent skill induction goes one step further: the skills are *programs*, checked before they are kept. That raised success on WebArena by 23.5% over a static agent and cut 10.7 to 15.3% of the steps [@wang2025asi]. In 2026, skills learned from traces became state machines with explicit conditions [@shao2026nsi]. And SPACE used learned skills to let an agent commit to several actions at once. It reduced decision rounds by up to 78.9%, while raising success [@yang2026space]. Earlier, Voyager kept a growing library of code skills [@wang2023voyager], and ExpeL kept lessons from experience [@zhao2024expel]. Agent Skills now package procedures as files an agent loads when needed [@anthropic2025skills].
+
+**Guess the next step, check it.** Speculative actions borrow an old trick from processors: a fast model guesses the next action, the system starts it, and keeps it only if the slow model agrees. Next-action guesses were right up to 55% of the time [@ye2025speculative]. Adding memory of past runs to the guesser raised the latency saving on a household benchmark from about 28% to over 50% [@li2026speculate].
+
+**Small models for routine choices.** In [The Junior Colleague](../../posts/2026-10-18-the-junior-colleague/index.qmd) I analysed decision models that take over the routine choices of an agent when they are confident. In customer service, an open model with 4 billion parameters made agents 86.3% cheaper and 2.5 times faster, with no detectable loss of success [@zhu2026jev]. A group at NVIDIA argued that most agent subtasks are repetitive and narrow, and that small models should be the default [@belcak2025slm]. Routing and cascades send easy requests to cheap models [@chen2023frugalgpt; @ong2024routellm].
+
+**Older attempts.** Robotic process automation, RPA, has run fixed scripts against business screens for years [@vanderaalst2018rpa]. Process mining discovers the real sequences of work from event logs [@vanderaalst2016process], and the Arazzo specification writes API workflows down as data [@arazzo2024]. They worked, and they were brittle: a script breaks when a screen changes, and nobody notices until something is wrong. ProAgent proposed letting a language model build and run such processes [@ye2023proagent].
+
+**Habits in people.** In the brain, habits are not a different kind of thought. One influential account says they are *action sequences*: a chain of actions that once needed deliberate control, and now runs as one unit [@dezfouli2012habits]. The brain arbitrates between a slow, goal-directed controller and a fast, habitual one, and trusts whichever is more reliable in the moment [@daw2005]. Habits are triggered by context, not by a decision [@wood2016habit]. That is the two systems of fast and slow thinking [@kahneman2011], which several AI researchers proposed to borrow [@booch2021fastslow]. SwiftSage did it for an agent: a small fast module acts, and a large model steps in when it struggles [@lin2023swiftsage]. In reinforcement learning, a fixed chain of actions with a start and an end condition has a name since 1999: an *option* [@sutton1999options].
+
+**What is new here.** Each line of work makes the model's loop faster or cheaper. None of them, as far as I can see, flips the default. I propose that the loop with a model at every step becomes the *exception handler*, and that habits are the normal path. The cognitive architecture CoALA already named the missing piece: procedural memory, the memory of how to do things [@sumers2024coala]. In [Where Memory Lives](../../posts/2026-10-26-where-memory-lives/index.qmd) I called it the fourth place where memory lives, the habits a system has compiled. This paper says how big that place should be: big enough to hold most of the work.
+
+## 3. A minimal model
+
+**What a habit is.** A habit has four parts. A *trigger* says when it applies: a cheap match on the kind of request and on the state of the world. A *fill* step extracts the details from the request, such as an invoice number or an amount; a small model can do it in one call. The *steps* are a fixed sequence of tool calls, written as a small program. Each step has a *guard*: a cheap check that its precondition holds and that its result looks right. If a guard fails, the habit stops and hands the task to the agent. Finally, a habit carries its *provenance*: which runs it was learned from, how often it has worked, and when it was last checked.
+
+![**Figure 3.** What a habit is, on an example of mine: paying a supplier invoice as last month. A trigger, the details to fill in, six fixed tool calls with a guard after each, and a person's approval at the one step that cannot be undone. The last line records where the habit came from. Schematic, my own; code in [figs.py](figs.py).](figures/fig03.svg){fig-alt="A card titled What a habit is, with the subtitle a small program the agent wrote for itself, from what worked. The green-bordered card is labelled HABIT: Pay a supplier invoice, as last month. Two lines of code: when intent is pay_invoice and supplier paid before; fill invoice_id, amount, currency with a small model. Six numbered steps in monospace: find_invoice, get_supplier, convert, pay, post_ledger, send_message. Beside each step is a green guard box: invoice exists and is approved; bank details unchanged; rate under one hour old; entry balances; message delivered. Step 4, pay, has a red gate box: over the limit, ask a person. A footer reads learned from 14 successful runs, last checked 2 days ago, version 3. On the right, four short explanations: Trigger, Steps, Guards and Provenance."}
+
+**How habits are made.** The agent runs as today on anything new. Each run leaves a trace: the sequence of tool calls it made. Sometimes the same kind of request is solved several times in a row with the same sequence, and each run is verified as a success. After a set number of such runs, say three, the sequence is compiled into a habit. A failed guard removes or demotes it, and the agent takes over again until a new habit forms. People can read, approve and version habits like code.
+
+![**Figure 4.** A habit memory in front of the agent. A request is recognised. If a habit fits, it runs with no model calls (the fast path). If no habit fits, or a guard fails, the agent handles the task (the slow path), and its trace goes to the habit memory, which compiles a new habit after enough identical successes. Schematic, my own; code in [figs.py](figs.py).](figures/fig04.svg){fig-alt="A flow diagram titled A habit memory in front of the agent. Top row, labelled FAST PATH: Request, Pay invoice 4471 as usual, arrow to Recognise, match the intent and state and fill the details with a small model, a green arrow labelled hit to Run the habit, fixed tool calls with a guard after each and no model calls, then to Done, fast, the same every time, explained. Bottom row, labelled SLOW PATH: The agent, a model chooses each step for new work and when a guard fails; and Habit memory, compile after k identical successes, versioned, reviewed. Dashed arrows: no habit, from Recognise to the agent; a guard fails, from Run the habit to the agent; trace, from the agent to Habit memory; habits, from Habit memory up to Recognise. The agent also has an arrow to Done."}
+
+**The cost of one task.** With a model at the wheel, every step pays for one model call and one tool call. The task then pays for one more model call at the end. With a habit, the task pays for recognising it, filling its details, and the tool calls. Nothing else. With the assumptions I used for the timeline at the start (1.5 seconds per model call, 0.3 per tool call, six steps), that is 12.3 seconds against 1.9.
+
+**The cost of many tasks.** Only the share of tasks served by a habit gets faster. The rest keep their full cost, plus the small cost of looking for a habit. This is Amdahl's law, the old rule of computer architecture: the part you do not speed up sets the limit. It has two consequences. First, the gain is modest until most tasks are covered: at half the tasks, the speed-up is under two. Second, when almost every task is covered, what remains is the time of the tools. For long tasks, the ceiling is the time of a model call plus a tool call, divided by the time of a tool call. With my assumptions that is about six times. With tools that answer in a tenth of a second it is about fifteen, and with tools that take a second, under three.
+
+![**Figure 5.** A law of the slowest part. Speed-up over the agent alone, against the share of tasks a habit serves, for tasks of six tool calls and three tool speeds. The gain stays small until most work is covered; then the speed of the tools decides how far it goes. The dot is the simulation of section 5. Cost model, my own; code in [figs.py](figs.py).](figures/fig05.svg){fig-alt="A line chart titled A law of the slowest part. The x-axis is tasks served by a habit, from 0 to 100 percent; the y-axis is speed-up over the agent alone, from 1 to 16. Three curves start at 1 and stay below 2 until 50 percent, marked by a vertical line labelled half the tasks: under twice as fast. Then they rise steeply: fast tools, 0.1 seconds, in teal, to about 15; 0.3 seconds, in navy, to about 6.4; slow tools, 1 second, in plum, to about 2.7. A navy dot labelled the simulation sits on the middle curve near 72 percent and 2.6. Notes read the speed is in the last tenth, and the tools are now the bottleneck."}
+
+**Reliability.** When a model chooses every step, small errors multiply. At 98.5% per step, a task of seven steps is fully right only about 90% of the time. Long-horizon studies find the same compounding, and worse: once a model has made an error, it becomes more likely to make another [@sinha2025illusion]. A habit replays a sequence that already succeeded. So its risk is not per step but per run: the risk that it was applied where it does not fit. A habit run is silently wrong only when it does not fit *and* no guard notices. In every other case it is right, or it is handed back to the agent.
+
+::: {.callout-tip collapse="true" appearance="simple" icon="false"}
+## For readers who like equations
+
+Write $n$ for the number of tool calls in a task, $t_L$ for one model call that chooses a step, $t_T$ for one tool call, $t_m$ for recognising the task and $t_f$ for filling its details. One task costs
+
+$$
+T_{\text{agent}} = n\,(t_L + t_T) + t_L, \qquad T_{\text{habit}} = t_m + t_f + n\,t_T .
+$$
+
+If a habit serves a share $h$ of tasks, the average time per task and the speed-up are
+
+$$
+\bar T = h\,T_{\text{habit}} + (1-h)\,(T_{\text{agent}} + t_m), \qquad S(h) = \frac{T_{\text{agent}}}{\bar T},
+$$
+
+and for large $n$ the ceiling $S(1)$ tends to $(t_L + t_T)/t_T$.
+
+If the model chooses each step right with probability $p$, an agent run is fully right with probability $p^n$. If a habit is applied where it does not fit with probability $\varepsilon$, and a guard catches a misfit with probability $g$, a habit run is silently wrong with probability $\varepsilon(1-g)$.
+:::
+
+## 4. The arguments
+
+**Most agent work repeats.** This is the crux, and it is an empirical bet. Business processes exist because work repeats: the same invoice route, the same refund, the same onboarding, thousands of times. The papers above all found enough repetition to matter: plan caching across five workloads [@zhang2025plancaching], workflow memory on web tasks [@wang2024awm], skills that cut a large share of decisions [@yang2026space]. When demand is concentrated, a few kinds of request make up most of the volume, and those are exactly the ones that become habits first.
+
+**Speed is decided by coverage, then by tools.** The cost model makes the trade-off explicit. Fast Agentic AI is not a small optimisation of every run. It is a large gain on the share of runs it covers, and nothing on the rest. That is why the head of the distribution matters, and why, once habits cover it, the next bottleneck is the speed of the interfaces. A habit that waits on a slow service is still slow. Fast Agentic AI needs fast tools.
+
+**Reliability comes from replaying what worked.** An agent's errors are spread over every step of every run. A habit concentrates the risk in one place, the trigger, and puts a check after every step. A run of a habit either matches what worked before, or stops and asks for help. That is also what auditors want: the same input gives the same path, and the path can be read.
+
+**Security improves by design.** One of the hardest problems with agents is prompt injection: text inside an email or a web page that tells the model to do something else. A strong defence is to fix the plan of tool calls *before* the agent reads any untrusted data. Injected text can then change values, but not the order of actions. CaMeL builds on that separation [@debenedetti2025camel], and a 2025 catalogue of defences lists plan-then-execute as one of its patterns [@beurerkellner2025patterns]. A habit is that pattern, learned instead of written. Its fill step still reads untrusted text, so its outputs need the same care, as I argued in [The Context Is the Wire](../../posts/2026-11-01-the-context-is-the-wire/index.qmd).
+
+**Habits are things people can own.** A habit is a short program with a history. It can be reviewed, versioned, tested and retired. That turns the agent's private reasoning into shared assets. They are the "habits of specific tools" that I proposed to publish in [A Grammar for Tools](../../posts/2026-10-30-a-grammar-for-tools/index.qmd). And they can be held by checks, as I argued for generated code in [Let the Code Be Chaotic](../../posts/2026-11-11-let-the-code-be-chaotic/index.qmd).
+
+## 5. A toy simulation
+
+To see the shape of the argument, I simulated a stream of 100,000 agent tasks. There are 20,000 kinds of task. How often each kind comes back follows a power law, the usual shape of demand: a few kinds are very common, most are rare. On top, one task in ten is a one-off that never comes back. Each kind needs from three to ten tool calls. Half way through, a quarter of the hundred busiest kinds change: their interfaces move, and their old sequences no longer work.
+
+I ran the stream three ways: an agent with a model at every step; the same agent behind a habit memory with guards; and the habit memory without guards. A habit forms after three identical verified successes. The table lists every assumption. None of them is measured.
+
+| Assumption | Value | Why this value |
+|---|---|---|
+| Model call that chooses a step | 1.5 s | Order of magnitude of a hosted model call with a short answer |
+| Tool call | 0.3 s | A typical web service; varied from 0.1 to 1 s in the cost model |
+| Recognise the task; fill its details | 0.02 s; 0.1 s | A lookup; one call to a small model |
+| Chance the model chooses a step right | 98.5% | Gives about 90% task success, a strong agent today |
+| Wrong habit chosen | 1% of habit runs | A trigger that is good but not perfect |
+| Guard catches a misfit | 97% | Cheap checks on preconditions and results |
+| Successes before a habit forms | 3 | Varied from 1 to 10 |
+| One-off tasks | 10% | Never become habits |
+| Success is known after each run | yes | A strong assumption; see section 7 |
+
+: **Table 1.** Assumptions of the simulation. All can be changed in sim.py. {tbl-colwidths="[38,20,42]"}
+
+**How much work becomes habit.** It depends on how concentrated demand is. With the middle setting, habits served 72% of the tasks in the last 10,000. With flatter demand, 61%; with more concentrated demand, 85%. The ceiling is 90%, because one-offs never repeat. Requiring ten successes instead of three before trusting a habit is safer, but with flat demand it leaves only 22% of the work to habits.
+
+![**Figure 6.** Share of tasks served by a habit as the stream goes on, for five levels of concentration of demand. The number at the end of each curve gives the level: higher means a few kinds of task make up more of the work. The dashed line is the ceiling set by one-off tasks. Simulation; code in [sim.py](sim.py) and [figs.py](figs.py).](figures/fig06.svg){fig-alt="A line chart titled Habits take over the work that repeats. The x-axis is tasks seen, from 0 to 100 thousand; the y-axis is tasks served by a habit, from 0 to 100 percent. A dashed line at 90 percent is labelled one-offs never become habits. Five curves rise and flatten: concentration 1.4 in teal reaches about 85 percent; 1.2 in green about 80; 1.0 in navy about 72; 0.8 in amber about 65; 0.6 in red about 61, rising most slowly."}
+
+**What it buys.** Over the last 10,000 tasks, the habit memory with guards used 2.1 model calls per task instead of 8.1. The average task took 5.4 seconds instead of 14.2, 2.6 times faster. The median task, which is served by a habit, took 3.1 seconds instead of 15.9, five times faster. And 97% of tasks were done right, against 90% for the agent alone. That last gain comes from two assumptions together: habits replay sequences that were verified as successes, and the agent's errors compound.
+
+**What guards are for.** When the interfaces changed half way, the habits for those kinds no longer fit. With guards, the misfits were caught, handed back to the agent and relearned: success did not drop. Without guards, the old habits kept running and kept being wrong. Success fell to 84% in the 2,000 tasks after the change and stayed near 85%. That is the old failure of RPA, reproduced: a fast script that does not know it is broken.
+
+![**Figure 7.** The stream run three ways, averaged over windows of 2,000 tasks: model calls per task, seconds per task, and share of tasks done right. The dotted line marks the change of interfaces. Habits with guards keep success after the change; habits without guards do not. Simulation; code in [sim.py](sim.py) and [figs.py](figs.py).](figures/fig07.svg){fig-alt="Three stacked line charts sharing an x-axis of tasks seen, 0 to 100 thousand, titled Fewer calls, less time, no loss of success. A dotted vertical line at 50 thousand is labelled a quarter of the busiest interfaces change. Top, model calls per task: the amber agent line stays near 8; green habits with guards and dashed red habits without guards fall from about 5 to about 2. Middle, seconds per task: amber near 14; green and red fall from about 10 to about 5.5. Bottom, tasks done right: amber near 90 percent; green near 97 percent throughout, with a note guards catch the change; red near 96 percent until the change, then drops to about 84 and stays below 87, with a note without guards, errors stay."}
+
+I built the toy to show a picture, so it only shows that the picture is coherent. Whether real work repeats this much, and whether real guards catch this much, are questions for the predictions.
+
+## 6. Predictions and a test protocol
+
+Each prediction says what would prove it wrong.
+
+- **P1. Coverage.** In a deployed agent doing business processes, after some thousands of runs, at least half of the runs can be served by habits learned from earlier traces. *Refuted if* coverage stays under a third after ten thousand runs of a stable process.
+- **P2. Speed.** Runs served by a habit are at least five times faster than the same runs with a model at the wheel, and their time is mostly tool time. *Refuted if* the gain is under two times on habit runs.
+- **P3. Reliability.** On the same kinds of task, habit runs succeed at least as often as agent runs, and more consistently when the same task is repeated. *Refuted if* habits succeed less often, or fail silently more often, than the agent.
+- **P4. Guards.** After an interface change, habits with guards show a short drop in coverage and no lasting drop in success; habits without guards show a lasting drop in success. *Refuted if* guards make no difference.
+- **P5. Repetition decides.** Coverage grows with how concentrated demand is, and is low for flat demand. *Refuted if* habits cover open-ended, rarely repeated work as well as routine work, which would mean the model at the wheel was never needed at all.
+
+**Protocol.** Take the logs of an agent deployment with real, repeated work, such as customer service, finance operations or IT requests. Replay them in time order through a habit memory, and learn habits from the first runs. Then measure, on later runs, the share served by a habit, the time, the cost and the success, against the original runs. Benchmarks that repeat each task several times, as in the customer-service benchmark above, give the consistency measure [@yao2024taubench]. For P4, change an interface on purpose in a sandbox and watch both versions. The measure of progress is the share of runs that still need the model.
+
+## 7. Objections and limitations
+
+- **"Most real work is a long tail."** Maybe. Then habits cover little, P1 and P5 fail, and the model rightly stays at the wheel. The thesis is a bet on concentration. I think most organisations are more repetitive than their software suggests, but that is exactly what the protocol measures.
+- **"RPA tried this and it was brittle."** It was brittle because scripts had no guards and no fallback. A habit has both: it checks itself after every step, and when it breaks, the agent takes over and writes the next version. The simulation shows the difference in one line: guards or no guards.
+- **"You still need a model to understand the request."** Yes, once, to fill in the details, and a small model can often do it. That is one call instead of one per step.
+- **"A wrong habit is applied with confidence."** That is the real risk, and it is why the trigger must be conservative and every step guarded. Decision models that act only when their confidence clears a threshold fitted on the agent's own runs already show how [@zhu2026jev]. Irreversible steps keep a gate for a person, as in the invoice example.
+- **"How do you know a run succeeded?"** This is my strongest assumption. A habit should only be learned from runs that were checked. The check can be the tool's own result, a test, a person, or no complaint after some time. Where success cannot be checked, no habit should form.
+- **"Habits will go stale."** Interfaces change and rules change. Guards catch most of it, versions and expiry dates catch the rest, and a habit that fails is dropped and relearned. The monitor I described in [What a Quiet Screen Cannot See](../../posts/2026-10-11-what-a-quiet-screen-cannot-see/index.qmd) applies here too.
+- **"Someone could poison the habit memory."** A habit is code that runs without a model watching it. It must be treated as code: learned only from verified runs, reviewed where it touches money or data, and signed.
+- **"Models will get fast and cheap enough."** Perhaps, and the bitter lesson warns against betting on hand-built structure against computation [@sutton2019]. But a habit is not hand-built; it is learned by the agent. And even a free, instant model would still choose differently on different days and stack up small errors over long tasks. A habit replays.
+- **"This is just workflows."** Yes. The difference is who writes them and when they retire. People wrote workflows in advance; the agent writes habits from what worked, and drops them when they stop working.
+- **"The tools are the real bottleneck."** Once habits take over, they are. That is a prediction of the cost model, and a reason to make interfaces fast.
+
+## 8. Conclusion
+
+Today the language model drives every step of every agentic loop, as if every task were new. Most are not.
+
+An expert does not think about the road to work. They think when the road is closed, and they remember the detour. That is the whole idea of Fast Agentic AI. Let the agent write its own habits from what worked. Run them without a model, guard every step, and call the model only for what is new. What it learns there becomes the next habit.
+
+**Think once, then act fast. The model is for the exceptions, not for the routine.**
+
+::: {.read-next}
+**Read next** · [Fast AI](../../posts/2026-10-11-fast-ai/index.qmd)
+The principle behind this paper: learn slowly, once, and act fast, every time.
+:::
+
+::: {.small}
+*The views in this paper are my own and do not describe any product or plan of my employer.*
+:::
+
+## References
+
+::: {#refs}
+:::

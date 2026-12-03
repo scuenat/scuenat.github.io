@@ -2,10 +2,12 @@
 Run: python3 sim.py && python3 figs.py   (needs matplotlib, numpy)
 Each figure is written twice: a vector SVG (used in the page) and a 400 dpi PNG (card image).
 
-Figure 1: one task timed two ways, from the cost model in the paper (assumed latencies).
-Figures 2, 3 and 7: schematics, my own. Figure 7 places published work by my own reading.
-Figures 4 and 5: the simulation in sim.py (results.json).
-Figure 6: the cost model, computed here, with the simulation's point marked.
+Figure numbers follow the order in the paper (the functions keep their drafting names).
+fig01: one task timed two ways, from the cost model in the paper (assumed latencies).
+fig02 (made by fig07()): a map of recent work, placed by my own reading of each paper.
+fig03, fig04 (fig02(), fig03()): schematics, my own.
+fig05 (fig06()): the cost model, computed here, with the simulation's point marked.
+fig06, fig07 (fig04(), fig05()): the simulation in sim.py (results.json).
 """
 import json
 import matplotlib
@@ -144,7 +146,7 @@ def fig02():
     for y, c, head, body in notes:
         ax.text(8.1, y, head, fontsize=11.5, weight="bold", color=c, va="center")
         ax.text(8.1, y - 0.5, body, fontsize=9.6, color=MUTED, va="center", linespacing=1.3)
-    _save(fig, 2)
+    _save(fig, 3)
 
 
 # ------------------------------------------------------------------ Figure 3
@@ -183,7 +185,7 @@ def fig03():
     ax.text(3.6, 2.85, "habits", fontsize=9, color=PLUM, ha="right")
     ax.text(5.5 + 1.25, 5.35, "FAST PATH", fontsize=8.5, color=GREEN, ha="center", weight="bold")
     ax.text(6.75, 0.08, "SLOW PATH", fontsize=8.5, color=AMBER, ha="center", weight="bold")
-    _save(fig, 3)
+    _save(fig, 4)
 
 
 # ------------------------------------------------------------------ Figure 4
@@ -209,7 +211,7 @@ def fig04():
     fig.suptitle("Habits take over the work that repeats", x=0.125, ha="left", fontsize=15.5, weight="bold", y=1.0)
     fig.text(0.125, 0.925, "Simulation: 20,000 kinds of task, 10% one-offs, a habit after 3 identical successes. "
              "Numbers on the right: how concentrated demand is.", fontsize=9.5, color=MUTED, ha="left")
-    _save(fig, 4)
+    _save(fig, 6)
 
 
 # ------------------------------------------------------------------ Figure 5
@@ -240,7 +242,7 @@ def fig05():
     fig.suptitle("Fewer calls, less time, no loss of success", x=0.125, ha="left", fontsize=15.5, weight="bold", y=0.975)
     fig.text(0.125, 0.925, "Simulation, demand concentration 1.0. Averages over windows of 2,000 tasks.",
              fontsize=9.5, color=MUTED, ha="left")
-    _save(fig, 5)
+    _save(fig, 7)
 
 
 # ------------------------------------------------------------------ Figure 6
@@ -271,7 +273,7 @@ def fig06():
     fig.suptitle("A law of the slowest part", x=0.125, ha="left", fontsize=15.5, weight="bold", y=1.0)
     fig.text(0.125, 0.925, f"Cost model: six tool calls, {tl} s per model call. "
              "Every task the model still drives keeps its full cost.", fontsize=9.5, color=MUTED, ha="left")
-    _save(fig, 6)
+    _save(fig, 5)
 
 
 # ------------------------------------------------------------------ Figure 7
@@ -317,7 +319,7 @@ def fig07():
     fig.suptitle("A map of recent work", x=0.125, ha="left", fontsize=15.5, weight="bold", y=0.99)
     fig.text(0.125, 0.905, "Placed by my own reading of each paper. Columns: when a model picks the next tool. "
              "Rows: where the sequence comes from.", fontsize=9.5, color=MUTED, ha="left")
-    _save(fig, 7)
+    _save(fig, 2)
 
 
 if __name__ == "__main__":
