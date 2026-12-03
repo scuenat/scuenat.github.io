@@ -5,9 +5,9 @@ Each figure is written twice: a vector SVG (used in the page) and a 400 dpi PNG 
 Figure numbers follow the order in the paper.
 fig01: one task timed three ways, from the cost model in the paper (assumed latencies).
 fig02: a map of today's answers, placed by my own reading of each paper or post.
-fig03, fig04, fig05: schematics, my own.
-fig06: the cost model, computed here, with the simulation's point marked.
-fig07, fig08: the simulation in sim.py (results.json).
+fig03, fig04: schematics, my own.
+fig05 (made by fig06()): the cost model, computed here, with the simulation's point marked.
+fig06, fig07 (made by fig07(), fig08()): the simulation in sim.py (results.json).
 """
 import json
 import matplotlib
@@ -59,7 +59,7 @@ def fig01():
     habit_total = tm + ts + n * tt
     fig, ax = plt.subplots(figsize=(10.5, 6.0))
     ax.set_xlim(-2.9, 13.6); ax.set_ylim(-1.15, 4.95); ax.axis("off")
-    ax.text(-2.9, 4.7, "Who drives the loop?", fontsize=15.5, weight="bold")
+    ax.text(-2.9, 4.7, "Interpret every step, or compile once?", fontsize=15.5, weight="bold")
     ax.text(-2.9, 4.33, f"One task with six tool calls. Assumed: {tl} s per large-model call, {ty} s per tiny-model call, "
             f"{tt} s per tool call.", fontsize=9.6, color=MUTED)
     h = 0.5
@@ -69,7 +69,7 @@ def fig01():
 
     # large model
     y1 = 3.25
-    row(y1, "A large model\nat the wheel", AMBER)
+    row(y1, "Interpreted by\na large model", AMBER)
     t = 0.0
     for i in range(n):
         ax.add_patch(plt.Rectangle((t, y1), tl, h, fc=AMBER_T, ec=AMBER, lw=1.0)); t += tl
@@ -80,7 +80,7 @@ def fig01():
 
     # tiny model
     y2 = 1.9
-    row(y2, "A tiny model\nat the wheel", TEAL)
+    row(y2, "Interpreted by\na tiny model", TEAL)
     t = 0.0
     for i in range(n):
         ax.add_patch(plt.Rectangle((t, y2), ty, h, fc=TEAL_T, ec=TEAL, lw=1.0)); t += ty
@@ -91,7 +91,7 @@ def fig01():
 
     # habit
     y3 = 0.55
-    row(y3, "A habit", GREEN)
+    row(y3, "Compiled:\na habit", GREEN)
     t = 0.0
     ax.add_patch(plt.Rectangle((t, y3), tm + ts, h, fc=GREEN_T, ec=GREEN, lw=1.0)); t += tm + ts
     for i in range(n):
@@ -117,50 +117,41 @@ def fig01():
 
 # ------------------------------------------------------------------ Figure 2
 def fig02():
-    """Where today's answers sit: who chooses the next tool, and where the sequence comes from."""
-    fig, ax = plt.subplots(figsize=(10.8, 6.9))
-    ax.set_xlim(-0.2, 4.2); ax.set_ylim(-0.25, 3.02)
-    cols = ["a large model,\nevery step", "a large model,\nonce per task", "a small model", "no model"]
-    rows = ["written by people", "written by the\nmodel for this task", "kept from\nearlier runs"]
-    for i, c in enumerate(cols):
-        ax.text(i + 0.5, -0.08, c, ha="center", va="top", fontsize=10, color=INK, linespacing=1.15)
-    for j, r in enumerate(rows):
-        ax.text(-0.15, j + 0.5, r, ha="right", va="center", fontsize=10, color=INK, linespacing=1.15)
-        for i in range(4):
-            ax.add_patch(plt.Rectangle((i + 0.04, j + 0.04), 0.92, 0.92, fc=PANEL, ec="white", lw=2))
-    ax.add_patch(plt.Rectangle((2.04, 2.04), 1.92, 0.92, fc=GREEN_T, ec=GREEN, lw=1.8))
-    items = {
-        (0, 0): [("Agent Skills, 2025", PLUM), ("(procedures in files,", PLUM), ("read by the model)", PLUM)],
-        (0, 1): [("ReAct, 2023", AMBER), ("tool calls over MCP", AMBER)],
-        (1, 1): [("ReWOO, 2023", NAVY), ("LLMCompiler, 2024", NAVY), ("Code Mode, 2025", NAVY),
-                 ("CaMeL, 2025", NAVY)],
-        (2, 1): [("Tiny tool callers:", TEAL), ("TinyAgent, xLAM, 2024", TEAL), ("FunctionGemma, 2025", TEAL),
-                 ("Speculative actions,", TEAL), ("2025 and 2026", TEAL)],
-        (3, 0): [("RPA scripts", MUTED), ("Arazzo workflows, 2024", MUTED), ("Agent workflows", MUTED)],
-        (0, 2): [("Workflow memory,", PLUM), ("ExpeL, 2024", PLUM), ("Skill induction, 2025", PLUM)],
-        (1, 2): [("Plan caching, 2025", PLUM), ("Voyager skills, 2023", PLUM)],
-    }
-    for (i, j), labs in items.items():
-        top = j + 0.5 + (len(labs) - 1) * 0.11
-        for k, (t, c) in enumerate(labs):
-            ax.text(i + 0.5, top - k * 0.22, t, ha="center", va="center", fontsize=8.8, color=c)
-    # the target cell spans "a small model" and "no model" on the "kept" row
-    for k, (t, c, wgt) in enumerate([("Decision models, 2026", TEAL, "normal"),
-                                     ("Process mining to fixed scripts", MUTED, "normal"),
-                                     ("This paper: habits, then tiny specialists,", GREEN, "bold"),
-                                     ("then the large model", GREEN, "bold")]):
-        ax.text(3.0, 2.83 - k * 0.22, t, ha="center", va="center", fontsize=8.8, color=c, weight=wgt)
-    ax.annotate("", xy=(3.9, -0.62), xytext=(0.1, -0.62), xycoords="data",
-                arrowprops=dict(arrowstyle="-|>", color=MUTED, lw=1.2), annotation_clip=False)
-    ax.text(2.0, -0.77, "who chooses the next tool  (to the right: faster, cheaper, more repeatable)",
-            ha="center", va="top", fontsize=9.5, color=MUTED)
-    ax.text(2.0, -1.02, "MCP describes the tools in every cell. It does not say who drives the loop.",
-            ha="center", va="top", fontsize=9.5, color=MUTED)
-    ax.axis("off")
-    fig.subplots_adjust(top=0.82)
-    fig.suptitle("A map of today's answers", x=0.125, ha="left", fontsize=15.5, weight="bold", y=0.99)
-    fig.text(0.125, 0.905, "Placed by my own reading of each paper or post. Columns: who chooses the next tool. "
-             "Rows: where the sequence comes from.", fontsize=9.5, color=MUTED, ha="left")
+    """Today's agent stack, read as the parts of a compiler toolchain."""
+    rows = [
+        ("Instruction set", "what the machine can do", NAVY,
+         "MCP tool descriptions (2025)"),
+        ("Documentation", "what the compiler reads", PLUM,
+         "Agent Skills (2025)"),
+        ("Interpreter", "decides every step, every run", AMBER,
+         "ReAct (2023): a large model before every tool call"),
+        ("Compiler, output thrown away", "one program per request", NAVY,
+         "ReWOO (2023), LLMCompiler (2024), CaMeL and Code Mode (2025)"),
+        ("Code cache", "reuse plans, not guarded runs", PLUM,
+         "Plan caching (2025), workflow memory (2024), skill induction (2025, 2026)"),
+        ("Hot paths compiled, with guards", "and a fallback when a guard fails", GREEN,
+         "missing. This paper: habits.   (RPA and Arazzo: compiled by hand, no guards)"),
+        ("Run-time helpers", "the small choices left", TEAL,
+         "tiny tool callers (2024, 2025), decision models and speculative actions (2025, 2026)"),
+    ]
+    fig, ax = plt.subplots(figsize=(11.2, 6.6))
+    ax.set_xlim(0, 11.2); ax.set_ylim(0, len(rows) * 0.8 + 0.2); ax.axis("off")
+    for k, (part, gloss, c, items) in enumerate(rows):
+        y = (len(rows) - 1 - k) * 0.8 + 0.2
+        hot = c == GREEN
+        _box(ax, 0.05, y, 3.4, 0.66, GREEN_T if hot else PANEL, ec=GREEN if hot else "white", lw=1.6 if hot else 0.5, r=0.08)
+        ax.add_patch(plt.Rectangle((0.05, y), 0.09, 0.66, fc=c, ec=c))
+        ax.text(0.3, y + 0.44, part, fontsize=10.5, weight="bold", color=INK, va="center")
+        ax.text(0.3, y + 0.19, gloss, fontsize=8.8, color=MUTED, va="center")
+        _box(ax, 3.6, y, 7.55, 0.66, GREEN_T if hot else "white", ec=GREEN if hot else RULE, lw=1.6 if hot else 0.8, r=0.08)
+        ax.text(3.8, y + 0.33, items, fontsize=9.6, color=GREEN if hot else INK, va="center",
+                weight="bold" if hot else "normal")
+    ax.text(0.3, len(rows) * 0.8 + 0.08, "PART OF A COMPILER", fontsize=8.5, color=MUTED, weight="bold")
+    ax.text(3.8, len(rows) * 0.8 + 0.08, "WHAT AGENTS HAVE TODAY", fontsize=8.5, color=MUTED, weight="bold")
+    fig.subplots_adjust(top=0.84)
+    fig.suptitle("Today's agent stack, read as a compiler", x=0.125, ha="left", fontsize=15.5, weight="bold", y=0.99)
+    fig.text(0.125, 0.915, "Placed by my own reading of each paper or post. Every part exists except the one that "
+             "fast language runtimes rely on.", fontsize=9.5, color=MUTED, ha="left")
     _save(fig, 2)
 
 
@@ -217,11 +208,11 @@ def fig03():
 
 # ------------------------------------------------------------------ Figure 4
 def fig04():
-    """Three ways to drive the loop, tried in order of cost."""
+    """A compiled agent: three drivers, tried in order of cost."""
     fig, ax = plt.subplots(figsize=(10.8, 6.6))
     ax.set_xlim(0, 10.8); ax.set_ylim(0, 6.7); ax.axis("off")
-    ax.text(0.05, 6.45, "Three drivers, tried in order of cost", fontsize=15.5, weight="bold")
-    ax.text(0.05, 6.08, "Each hands over to the next when it does not fit. The large model also teaches the two others.",
+    ax.text(0.05, 6.45, "A compiled agent", fontsize=15.5, weight="bold")
+    ax.text(0.05, 6.08, "Run compiled code when it fits, fall back when a guard fails. The large model interprets the new and compiles the rest.",
             fontsize=10, color=MUTED)
 
     def card(x, y, w, h, fc, ec, head, body, hc=None):
@@ -231,9 +222,9 @@ def fig04():
 
     card(0.1, 2.45, 1.85, 1.5, PANEL, RULE, "Request", "\"Pay invoice\n4471, as usual\"", hc=INK)
     card(2.45, 2.45, 1.95, 1.5, "white", NAVY, "Recognise", "the kind of task;\nfill its details")
-    lanes = [(4.25, GREEN_T, GREEN, "1  A habit", "fixed tool calls, a guard after each;\nno model   ·   about 2 s"),
-             (2.45, TEAL_T, TEAL, "2  A tiny specialist", "a small model that knows a few tools;\nfamiliar work   ·   about 3 s"),
-             (0.65, AMBER_T, AMBER, "3  The large model", "chooses every step: new work, and\nwhat the others hand over   ·   about 12 s")]
+    lanes = [(4.25, GREEN_T, GREEN, "1  A compiled habit", "fixed tool calls, a guard after each;\nno model   ·   about 2 s"),
+             (2.45, TEAL_T, TEAL, "2  A tiny model", "the small choices left at run time;\nfamiliar work   ·   about 3 s"),
+             (0.65, AMBER_T, AMBER, "3  The large model", "interprets new work and what the\nothers hand over   ·   about 12 s")]
     for y, fc, ec, head, body in lanes:
         card(5.0, y, 3.55, 1.5, fc, ec, head, body)
     card(9.1, 2.45, 1.6, 1.5, PANEL, RULE, "Done", "checked,\nand traced", hc=INK)
@@ -245,70 +236,17 @@ def fig04():
     _arrow(ax, (4.4, 2.85), (5.0, 1.4), color=AMBER, lw=2.0)
     ax.text(4.45, 1.85, "new", fontsize=9, color=AMBER, ha="right")
     _arrow(ax, (6.0, 4.25), (6.0, 3.95), color=RED, ls="--")
-    ax.text(5.6, 4.1, "a guard fails", fontsize=8.8, color=RED, ha="right", va="center")
+    ax.text(6.12, 4.1, "a guard fails: fall back", fontsize=8.8, color=RED, ha="left", va="center")
     _arrow(ax, (6.0, 2.45), (6.0, 2.15), color=RED, ls="--")
-    ax.text(5.6, 2.3, "unsure", fontsize=8.8, color=RED, ha="right", va="center")
+    ax.text(6.12, 2.3, "unsure: fall back", fontsize=8.8, color=RED, ha="left", va="center")
     for y in (5.0, 3.2, 1.4):
         _arrow(ax, (8.55, y), (9.1, 3.2 + (y - 3.2) * 0.25), color=MUTED, lw=1.2)
     # teaching
     _arrow(ax, (7.9, 2.15), (7.9, 2.45), color=PLUM, ls="--")
     _arrow(ax, (8.25, 2.15), (8.25, 4.25), color=PLUM, ls="--", rad=0.0)
-    ax.text(5.0, 0.38, "dashed, purple: the large model teaches. It writes habits and trains the specialists.",
+    ax.text(5.0, 0.38, "dashed, purple: the large model compiles habits and trains the tiny model.",
             fontsize=9, color=PLUM, va="center")
     _save(fig, 4)
-
-
-# ------------------------------------------------------------------ Figure 5
-def fig05():
-    """One oracle that knows every tool, or a swarm where nobody knows every tool."""
-    rng = np.random.default_rng(3)
-    fig, axes = plt.subplots(1, 2, figsize=(11.2, 6.0))
-    nt = 12
-    ang = np.linspace(0, 2 * np.pi, nt, endpoint=False) + np.pi / nt
-    tools = np.c_[np.cos(ang), np.sin(ang)] * 2.3
-    for ax in axes:
-        ax.set_xlim(-3.2, 3.2); ax.set_ylim(-3.75, 3.0); ax.set_aspect("equal"); ax.axis("off")
-        for (x, y) in tools:
-            ax.add_patch(plt.Rectangle((x - 0.2, y - 0.2), 0.4, 0.4, fc=NAVY, ec=NAVY))
-    # left: oracle
-    a = axes[0]
-    for (x, y) in tools:
-        a.plot([0, x], [0, y], color=AMBER, lw=1.0, alpha=0.7, zorder=1)
-    a.add_patch(plt.Circle((0, 0), 0.75, fc=AMBER_T, ec=AMBER, lw=1.6, zorder=2))
-    a.text(0, 0, "large\nmodel", ha="center", va="center", fontsize=10, color=AMBER, weight="bold", zorder=3)
-    a.text(-3.1, 2.75, "One oracle", fontsize=13, weight="bold", color=INK)
-    a.text(0, -3.4, "every step goes through one model\nthat must know every tool", ha="center",
-           fontsize=9.5, color=MUTED, va="center")
-    # right: swarm
-    b = axes[1]
-    b.add_patch(FancyBboxPatch((-0.75, -0.42), 1.5, 0.84, boxstyle="round,pad=0,rounding_size=0.15",
-                               fc=PLUM_T, ec=PLUM, lw=1.4, zorder=2))
-    b.text(0, 0.08, "shared memory", ha="center", va="center", fontsize=9, color=PLUM, weight="bold", zorder=3)
-    b.text(0, -0.2, "habits, traces", ha="center", va="center", fontsize=8.2, color=PLUM, zorder=3)
-    for k in range(6):
-        a0 = ang[2 * k] + (ang[1] - ang[0]) / 2
-        sx, sy = np.cos(a0) * 1.45, np.sin(a0) * 1.45
-        for t in (2 * k, 2 * k + 1, (2 * k + 2) % nt if k % 2 == 0 else 2 * k):
-            b.plot([sx, tools[t, 0]], [sy, tools[t, 1]], color=TEAL, lw=1.1, zorder=1)
-        b.plot([sx * 0.62, sx], [sy * 0.62, sy], color=PLUM, lw=1.0, ls=(0, (2, 2)), zorder=1)
-        b.add_patch(plt.Circle((sx, sy), 0.27, fc=TEAL_T, ec=TEAL, lw=1.3, zorder=2))
-    b.add_patch(plt.Circle((2.72, -2.62), 0.42, fc=AMBER_T, ec=AMBER, lw=1.4, zorder=2))
-    b.text(2.72, -2.62, "large", ha="center", va="center", fontsize=8.5, color=AMBER, weight="bold", zorder=3)
-    b.plot([1.4, 2.45], [-0.95, -2.3], color=AMBER, lw=1.0, ls=(0, (3, 2)), zorder=1)
-    b.text(-3.1, 2.75, "A swarm", fontsize=13, weight="bold", color=INK)
-    b.text(0, -3.4, "each tiny specialist knows two or three tools;\nthey share what worked, not what they know",
-           ha="center", fontsize=9.5, color=MUTED, va="center")
-    house.note(b, 1.2, 2.75, "nobody knows every tool", xy=(0.3, 1.5))
-    house.note(b, 0.75, -2.95, "called on a miss", xy=(2.28, -2.75), fontsize=8.5)
-    # legend
-    fig.text(0.13, 0.06, "■ a tool (an MCP server)", color=NAVY, fontsize=9)
-    fig.text(0.34, 0.06, "● a tiny specialist", color=TEAL, fontsize=9)
-    fig.text(0.50, 0.06, "● the large model", color=AMBER, fontsize=9)
-    fig.subplots_adjust(top=0.84, bottom=0.1, wspace=0.05)
-    fig.suptitle("One oracle, or a swarm", x=0.125, ha="left", fontsize=15.5, weight="bold", y=0.985)
-    fig.text(0.125, 0.915, "Twelve tools. Left: one model at the centre of every loop. Right: specialists that each "
-             "know a few tools and leave traces in a shared memory.", fontsize=9.5, color=MUTED, ha="left")
-    _save(fig, 5)
 
 
 def fig06():
@@ -337,7 +275,7 @@ def fig06():
     fig.suptitle("A law of the slowest part", x=0.125, ha="left", fontsize=15.5, weight="bold", y=1.0)
     fig.text(0.125, 0.925, f"Cost model: six tool calls, {tl} s per model call. "
              "Every task the model still drives keeps its full cost.", fontsize=9.5, color=MUTED, ha="left")
-    _save(fig, 6)
+    _save(fig, 5)
 
 
 
@@ -372,14 +310,14 @@ def fig07():
     fig.suptitle("Fewer calls, less time; with guards, no loss of success", x=0.125, ha="left", fontsize=15.5, weight="bold", y=0.975)
     fig.text(0.125, 0.925, "Simulation, demand concentration 1.0. Averages over windows of 2,000 tasks.",
              fontsize=9.5, color=MUTED, ha="left")
-    _save(fig, 7)
+    _save(fig, 6)
 
 
 # ------------------------------------------------------------------ Figure 8
 def fig08():
     """Who serves the work at the end of the stream, by how much work repeats."""
     T_ = R["by_tier"]
-    titles = [("habits", "Habits, then\nthe large model"), ("tiny", "A tiny model, then\nthe large model"),
+    titles = [("habits", "Compiled habits,\nthen the large model"), ("tiny", "A tiny model, then\nthe large model"),
               ("tiers", "Habits, a tiny model,\nthen the large model")]
     fig, axes = plt.subplots(1, 3, figsize=(10.8, 5.6), sharey=True)
     for ax, (p, ttl) in zip(axes, titles):
@@ -409,9 +347,9 @@ def fig08():
     fig.suptitle("Who does the work", x=0.125, ha="left", fontsize=15.5, weight="bold", y=0.985)
     fig.text(0.125, 0.915, "Simulation, last 10,000 tasks, no interface change. Amber numbers: share left to the "
              "large model (%).", fontsize=9.5, color=MUTED, ha="left")
-    _save(fig, 8)
+    _save(fig, 7)
 
 
 if __name__ == "__main__":
     pathlib.Path("figures").mkdir(exist_ok=True)
-    fig01(); fig02(); fig03(); fig04(); fig05(); fig06(); fig07(); fig08()
+    fig01(); fig02(); fig03(); fig04(); fig06(); fig07(); fig08()
