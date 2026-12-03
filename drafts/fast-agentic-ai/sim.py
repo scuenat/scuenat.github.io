@@ -141,7 +141,7 @@ def windows(x):
 
 
 def main():
-    out = {"assumptions": {k: v for k, v in globals().items() if k.isupper()}}
+    out = {"assumptions": {k: v for k, v in globals().items() if k.isupper() and not k.startswith("_")}}
     rng = np.random.default_rng(SEED)
     w, n = make_world(rng)
     out["steps_mean"] = float((w * n).sum())
@@ -208,6 +208,19 @@ def main():
         tiers[p] = row
     out["by_tier"] = tiers
 
+    # how much the tiny tier depends on how good the tiny model is (all three drivers, last 10,000 tasks)
+    global P_TINY, CONF
+    keep = (P_TINY, CONF)
+    sens = []
+    for pt, cf in [(0.98, 0.8), (0.97, 0.8), (0.95, 0.8), (0.97, 0.6), (0.95, 0.5)]:
+        P_TINY, CONF = pt, cf
+        lat, calls, ok, tier, _, _ = run("tiers", np.random.default_rng(SEED + 1), w, n)
+        e = slice(-10_000, None)
+        sens.append({"p_tiny": pt, "conf": cf, "calls": float(calls[e].mean()),
+                     "latency": float(lat[e].mean()), "success": float(ok[e].mean())})
+    P_TINY, CONF = keep
+    out["tiny_sensitivity"] = sens
+
     # share of demand held by the top kinds, for the text
     for z in zipfs:
         wz = np.arange(1, M + 1, dtype=float) ** -z; wz /= wz.sum()
@@ -222,6 +235,8 @@ def main():
     for k in ks:
         print("k", k, [(c["zipf"], round(c["habit_share_end"], 3), round(c["speedup_end"], 2)) for c in cov[str(k)]])
     print("head", out["head_share"])
+    print("sens", [(c["p_tiny"], c["conf"], round(c["calls"], 2), round(c["latency"], 2), round(c["success"], 3))
+                   for c in out["tiny_sensitivity"]])
     for p, row in out["by_tier"].items():
         print(p, [(c["zipf"], round(c["habit"], 2), round(c["tiny"], 2), round(c["large"], 2),
                    round(c["calls"], 2), round(c["latency"], 2), round(c["success"], 3)) for c in row])
