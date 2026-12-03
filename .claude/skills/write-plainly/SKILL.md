@@ -73,7 +73,7 @@ formula is moved after the plain claim. Nothing was removed from the argument.
 
 ## 4. Check every version
 
-Run the check on the post and fix what it flags before sending the review PDF:
+Run the check on the post and fix what it flags before each push:
 
 ```bash
 python3 .claude/skills/write-plainly/readability.py drafts/<name>/index.qmd

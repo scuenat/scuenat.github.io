@@ -1,13 +1,22 @@
 ---
 name: review-draft
-description: Show the user the complete draft of a post exactly as it will render on the site, while it is still a draft in the review area (/drafts/) and before it is promoted to the home page, without being asked. Renders the page with the site's own theme and sends it here as ONE PDF document at phone width, with the full text, every figure, equations, tables and references. Use automatically whenever a post or its French translation is drafted or revised (new-post, write-essay, write-analysis, write-note, write-position-paper, translate-fr), and whenever the user asks to see, read, review or preview a draft.
+description: How the user reviews a draft of a post before it is promoted to the home page. By default the review happens on the site itself, at https://scuenat.github.io/drafts/<name>/, after each push to main: give the URL and a short summary, and send no PDF. Only when the user asks to see, read or preview a draft here (or a published post being revised in place, which has no draft URL), render the page with the site's own theme and send it as ONE PDF at phone width. Use after every draft push (new-post, write-essay, write-analysis, write-note, write-position-paper, write-overview, translate-fr), and whenever the user asks to see, read, review or preview a draft.
 ---
 
 # Review a draft
 
-The user reviews every post in full, as it will look on the site, before it goes live. Never make them ask for it. As soon as a draft or a revision is ready, send it here as **one PDF document** of the real rendered page, then stop and wait.
+Drafts are pushed to `main` and published only in the review area, with a "Draft" banner and `noindex` (see **new-post**, step 7a). That page *is* the review copy: the real theme, figures, equations and citations, on the user's own phone. So, by default:
 
-What not to send:
+1. Push the draft (new-post step 7a).
+2. Give the user, in the reply, what is listed under "What to send" (section 3), with the draft's URL.
+3. Stop and wait.
+
+No PDF by default: it duplicates the page the user can already open, and costs a long render. Send one only
+
+- when the user asks for a PDF, or to see the draft here;
+- for a **published post revised in place** (under `posts/`), which has no draft URL, before pushing a change that matters to readers.
+
+When a PDF is wanted, these rules apply. What not to send:
 - an HTML file, which does not load in the user's app;
 - a series of screenshots, because the user wants one document;
 - a separate doc, which does not look like the site (use one only if the user asks for a doc to comment on).
@@ -37,10 +46,10 @@ Read the PDF yourself with the Read tool (`pages`, at most 20 per call) and look
 
 Fix what you find in the post, in `figs.py` or in `pdf.js`, then rerun step 1.
 
-## 3. Send it here
+## 3. What to send
 
-1. Make one **SendUserFile** call with the PDF, `display: "render"` and `status: "normal"`. The caption names the post and says it is the full draft as it will render on a phone.
-2. In the reply, give only:
+1. Only when a PDF is wanted: make one **SendUserFile** call with it, `display: "render"` and `status: "normal"`. The caption names the post and says it is the full draft as it will render on a phone.
+2. In the reply, always give only:
    - kind, title, topic tile(s) and word count of the body;
    - the thesis or main point in two or three sentences;
    - the few points that need the author's judgement, such as unverified sources, strong wording, or a place where a personal example would help;
@@ -48,10 +57,10 @@ Fix what you find in the post, in `figs.py` or in `pdf.js`, then rerun step 1.
    - the draft's address, https://scuenat.github.io/drafts/<name>/ (French: /fr/drafts/<name>/), and the list of all drafts, https://scuenat.github.io/drafts/, once it has been pushed (new-post step 7a);
    - the question: what to change, or approve to publish it on the home page.
 
-Do not paste the text into the chat as well: the PDF is the review copy.
+Do not paste the text into the chat as well: the draft page (or the PDF, when one was asked for) is the review copy.
 
 ## 4. Revise in the drafts area, promote only on approval
 
 - New posts are drafts under `drafts/<name>/` and `fr/drafts/<name>/` (see **new-post**, step 2). They are pushed to `main` from the first version on (new-post step 7a): pushing a draft publishes it only at https://scuenat.github.io/drafts/<name>/, listed on https://scuenat.github.io/drafts/, with a "Draft" banner and `noindex`, and nowhere else on the site.
-- Apply every change the user asks for in the draft, raise `draft-version` by one and set `draft-revised` to today (English and French alike; see **new-post**, step 2), push it to `main` again, then run steps 1 to 3 and send the new PDF. Each revision goes through the same loop. Never commit `_preview/` or `_site/`.
-- Only when the user approves, promote the draft with `promote-draft.py` (new-post step 7b): that is the step that puts it on the home page, the archive and the feed. Send the French version for review the same way, unless the user said the English approval covers it.
+- Apply every change the user asks for in the draft, raise `draft-version` by one and set `draft-revised` to today (English and French alike; see **new-post**, step 2), push it to `main` again, then give the URL and what changed (section 3); a PDF only if asked. Each revision goes through the same loop. Never commit `_preview/` or `_site/`.
+- Only when the user approves, promote the draft with `promote-draft.py` (new-post step 7b): that is the step that puts it on the home page, the archive and the feed. The French version is written after the English is approved (see **new-post**, step 5) and reviewed the same way, at /fr/drafts/<name>/, unless the user said the English approval covers it.

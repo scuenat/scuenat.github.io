@@ -50,3 +50,6 @@ Put the sources in `references.bib` and cite them as `[@key]`. Simulation code g
 - 2 000–5 000 words. Provocative in the thesis, careful in the argument: never overstate the evidence, and label what is modelled versus measured.
 - Each claim in the Claims box must be argued in the body and tied to a prediction.
 - Plain words around the formalism: every symbol is explained in a sentence the first time it appears.
+- **Assumed versus measured.** A simulation gets a table of every assumption (value, and why that value), and the text says which results follow from an assumption rather than from data. Run it across the assumptions that decide the result (a sensitivity sweep), not only at one setting.
+- **Sources checked at the source.** Every number taken from a paper is checked against the paper's own abstract or text, never a blog or a summary site; numbers you could not check are left out. Every arXiv identifier is checked against arXiv's own page (title, authors, year).
+- **Formulas without the Listen trap.** Inline symbols are read aloud as "an equation". Keep the main text in words, and put the symbols and display equations in a folded `::: {.callout-tip collapse="true" appearance="simple" icon="false"}` box titled "For readers who like equations", which the Listen button skips.

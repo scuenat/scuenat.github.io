@@ -7,7 +7,7 @@ description: Translate English posts of this Quarto site into French under fr/, 
 
 English is the source language. Each translation lives at the same path under `fr/` (for example `posts/2026-10-27-slug/index.qmd` → `fr/posts/2026-10-27-slug/index.qmd`). `lang-links.lua` pairs the two pages automatically: hreflang tags, the FR/EN switch and `translationOfWork`. The French listings (`fr/index.qmd`, `fr/archive.qmd`) pick up new files on their own.
 
-**Drafts.** A new post is translated while it is still a draft: `drafts/<name>/index.qmd` → `fr/drafts/<name>/index.qmd` (see **new-post**, step 2). Everything below applies with `drafts/<name>` in place of `posts/<slug>`: the front matter points at `../../../drafts/<name>/figures/fig01.png` and `../../../drafts/<name>/references.bib`, the post's own files at `../../../drafts/<name>/<file>`, the original at `../../../drafts/<name>/index.qmd`, French posts at `../../posts/<slug>/index.qmd` and English-only posts at `../../../posts/<slug>/index.qmd` (en anglais). `fr/drafts/_metadata.yml` sets the author, license and draft settings. Copy `draft-version` and `draft-revised` from the English draft: both languages always show the same version. `promote-draft.py` rewrites all these paths when the draft is published, so do not fix them by hand.
+**Drafts.** By default a new post is translated once, when the user approves the English draft (see **new-post**, step 5), so revisions are not translated twice. The translation goes in while it is still a draft, or in the same push as the promotion: `drafts/<name>/index.qmd` → `fr/drafts/<name>/index.qmd` (see **new-post**, step 2). Everything below applies with `drafts/<name>` in place of `posts/<slug>`: the front matter points at `../../../drafts/<name>/figures/fig01.png` and `../../../drafts/<name>/references.bib`, the post's own files at `../../../drafts/<name>/<file>`, the original at `../../../drafts/<name>/index.qmd`, French posts at `../../posts/<slug>/index.qmd` and English-only posts at `../../../posts/<slug>/index.qmd` (en anglais). `fr/drafts/_metadata.yml` sets the author, license and draft settings. Copy `draft-version` and `draft-revised` from the English draft: both languages always show the same version. `promote-draft.py` rewrites all these paths when the draft is published, so do not fix them by hand.
 
 **Wording.** Follow **write-plainly** in French too: phrases courtes, mots de tous les jours, « je », l'idée en une phrase simple. A plain English original gives a plain French version; do not make it more academic in translation. The French version is read aloud too: follow **write-for-listening** (a French voice reads the page; "la figure 1", file names and symbols are as bad as in English) and run its check on `fr/...`.
 
@@ -87,7 +87,7 @@ Before writing, read one existing translation next to its original (for example 
 
 ## 5. Verify, then publish
 
-Before publishing, send the French version as one rendered PDF with the **review-draft** skill (`preview.sh fr/drafts/<name>` for a draft, `preview.sh fr/posts/<slug>` for a published post), unless the user approved the English version and said that covers the translation.
+Before publishing, give the user the French draft's URL (`https://scuenat.github.io/fr/drafts/<name>/`) after pushing it, unless the user approved the English version and said that covers the translation. Send a PDF (**review-draft**) only if the user asks for one.
 
 Render the whole site; it must finish with no warnings:
 

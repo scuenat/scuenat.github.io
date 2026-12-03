@@ -30,7 +30,7 @@ Before writing anything, ask with the AskUserQuestion tool, even if the request 
 
 AskUserQuestion takes at most four options: offer the four most plausible kinds for the request (recommended first) and drop the least likely one; the user can still type it under "Other", and the question text names all five.
 
-In the same call, if they are not already clear, also ask for the topic tile(s) (`agentic-coding`, `fast-ai`, `human`, `dashboards`, `physics`, or none) and whether to publish a French translation in the same commit (recommended: yes).
+In the same call, if they are not already clear, also ask for the topic tile(s) (`agentic-coding`, `fast-ai`, `human`, `dashboards`, `physics`, or none) and when to translate into French: after the English draft is approved (recommended: one translation instead of one per revision) or in the same commit as v1.
 
 Then load and follow the matching skill: **write-essay**, **write-analysis**, **write-note**, **write-position-paper** or **write-overview**. It gives the structure; the steps below are shared.
 
@@ -58,6 +58,7 @@ Every new post starts as a **draft**, published on `main` but only in the review
 - The list pages are `drafts/index.qmd` and `fr/drafts/index.qmd` (template `drafts-list.ejs`). Their `placeholder.yml` keeps the listing non-empty, because Quarto warns on an empty listing; the template never shows it and prints "No drafts at the moment" instead. Never delete these files.
 - Do **not** add the draft to series pages (`agentic-coding.qmd`), `about.qmd` or other posts' read-next boxes yet: those links go in at promotion.
 - `index.qmd`, plus `figs.py` and `figures/` when there are figures (copy the palette and helpers from the newest post's `figs.py`; write each figure as SVG for the page and 400 dpi PNG for the share image; every `figs.py` switches on the site's house figure style right after `import matplotlib.pyplot as plt`, with the three lines that load `_figstyle/house.py`, and takes its colours from `house` (`NAVY`, `AMBER`, …); give each figure one to three handwritten notes for the remarks that carry the point: italic remarks, `house.NOTES`, `house.note()` or `ax.annotate` with an arrow, see **site-design** §7).
+- **Order of work.** Write the text first (claims, sections, the argument), then the figures that serve it, so the figures do not shape the argument. Push v1 as soon as the text renders cleanly, rather than polishing everything first: the user reads the draft online and redirects early. Tell the user in a line what you are working on when a step takes long (research, simulation, figures).
 - Read the newest post of the same kind first and match its tone and structure:
   `grep -l '^kind: <kind>' posts/*/index.qmd | tail -1`
 
@@ -90,8 +91,8 @@ resources:
 ## 4. House style (all kinds)
 
 - Plain, short sentences, first person, no hype. Say what is claimed and what is not.
-- **Follow the write-plainly skill** for the wording, on every draft version: Stéphane's own voice (`.claude/skills/write-plainly/voice-sample.md`), everyday words, the plain sentence before any formula, and `python3 .claude/skills/write-plainly/readability.py <file>` before each review PDF.
-- **Follow the write-for-listening skill** too: the post must sound right through the Listen button (no "see Figure 1", no file names, symbols or abbreviations in the read text). Run `node .claude/skills/write-for-listening/listen-check.js drafts/<name> fr/drafts/<name>` after rendering, before each review PDF, and fix every ✗.
+- **Follow the write-plainly skill** for the wording, on every draft version: Stéphane's own voice (`.claude/skills/write-plainly/voice-sample.md`), everyday words, the plain sentence before any formula, and `python3 .claude/skills/write-plainly/readability.py <file>` before each push.
+- **Follow the write-for-listening skill** too: the post must sound right through the Listen button (no "see Figure 1", no file names, symbols or abbreviations in the read text). Run `node .claude/skills/write-for-listening/listen-check.js drafts/<name> fr/drafts/<name>` after rendering, before each push, and fix every ✗.
 - Open with a `::: {.callout-note appearance="simple"}` that starts with the kind and month in bold (**Essay, November 2026.** / **Analysis, …** / **Note …** / **Position paper, …** / **Overview, …**), says what the post is and where figures come from.
 - Then `**In short.**` — one paragraph a busy reader can stop after.
 - Numbered `##` sections (`## 1. …`) for essays and notes; plain headings are fine for analyses.
@@ -115,9 +116,9 @@ updates:
 
 ## 5. French version
 
-If the user agreed, follow the **translate-fr** skill for the new post (it carries `kind:` over unchanged; the French badge labels come from `fr/index.qmd` and `fr/archive.qmd`).
+By default the English draft is revised alone, and the French version is written once, when the user approves the English (before or together with the promotion in step 7b). Translate with v1 only if the user asked for it. Follow the **translate-fr** skill (it carries `kind:` over unchanged; the French badge labels come from `fr/index.qmd` and `fr/archive.qmd`).
 
-## 6. Verify and review
+## 6. Verify
 
 ```bash
 quarto render 2>&1 | grep -iE "warn|error"   # must print nothing
@@ -127,7 +128,7 @@ grep -o 'href="[^"]*<name>[^"]*"' _site/drafts/index.html   # listed on the draf
 
 If Quarto is missing, download `https://github.com/quarto-dev/quarto-cli/releases/download/v1.6.42/quarto-1.6.42-linux-amd64.tar.gz` into the scratchpad and run `quarto-1.6.42/bin/quarto`. Also check the page for unresolved citations (`grep -c '?@' _site/drafts/<name>/index.html` → 0) and that every figure file exists.
 
-Then follow the **review-draft** skill without being asked: send the full draft here as one PDF of the page exactly as the site will render it, with every figure, and give the draft's URL, `https://scuenat.github.io/drafts/<name>/`. Repeat after every revision. Skip the review only if the user asked to publish without it.
+Before pushing, look at every figure yourself (a contact sheet of the PNGs is quickest). The review happens on the site: after each push (step 7a), give the user the draft's URL, `https://scuenat.github.io/drafts/<name>/`, with a short summary (see **review-draft**, "What to send"). Do not send a PDF unless the user asks for one.
 
 ## 7. Publish: the draft first, then the post
 
@@ -139,11 +140,11 @@ Commit only sources (never `_site/` or `_preview/`), and push straight to `main`
 git checkout main 2>/dev/null || git checkout -B main origin/main
 git pull --rebase origin main
 git add drafts/<name> fr/drafts/<name>
-git commit -m "Draft v1: <Title> (<kind>, English and French)"
+git commit -m "Draft v1: <Title> (<kind>)"
 git push -u origin main
 ```
 
-Each revision goes the same way: raise `draft-version` by one and set `draft-revised` to today in both languages, then `git commit -m "Draft v<N>: <Title> (<what changed>)"`, followed by a new review PDF. Drafts are not announced: no newsletter, no series page, no `updates:` entries.
+Each revision goes the same way: raise `draft-version` by one and set `draft-revised` to today in both languages, then `git commit -m "Draft v<N>: <Title> (<what changed>)"`, and give the user the URL and what changed. Drafts are not announced: no newsletter, no series page, no `updates:` entries.
 
 **7b. Promote it**, only when the user says the draft is approved (for example "publish it", "promote it", "approved"):
 
