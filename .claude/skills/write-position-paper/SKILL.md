@@ -47,7 +47,10 @@ Put the sources in `references.bib` and cite them as `[@key]`. Simulation code g
 
 ## Style
 
-- 2 000–5 000 words. Provocative in the thesis, careful in the argument: never overstate the evidence, and label what is modelled versus measured.
+- **One place per idea** (see **tighten-draft**). The thesis appears in the abstract, as claim 1 and as the quoted provocation, and in one line of the conclusion; nowhere else. Each argument is developed once, in the section with its model or evidence; section 4 holds only arguments not made elsewhere, and objections only those not answered in the body. Abstract at most 140 words, claims one line each with no reasons, background as one sentence per work grouped under bold leads.
+- Budget about 3,500 words read aloud; the first draft is usually a third too long.
+
+- 2 000–3 500 words read aloud. Provocative in the thesis, careful in the argument: never overstate the evidence, and label what is modelled versus measured.
 - Each claim in the Claims box must be argued in the body and tied to a prediction.
 - Plain words around the formalism: every symbol is explained in a sentence the first time it appears.
 - **Assumed versus measured.** A simulation gets a table of every assumption (value, and why that value), and the text says which results follow from an assumption rather than from data. Run it across the assumptions that decide the result (a sensitivity sweep), not only at one setting.

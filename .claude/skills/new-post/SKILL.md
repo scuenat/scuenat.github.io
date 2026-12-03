@@ -12,7 +12,7 @@ Every post on the site is one of five kinds. The kind sets the post's shape and 
 | `essay` | amber **ESSAY** / ESSAI | An argument or a reflection in the first person: one idea, carried through. Personal or speculative is fine. | 1 000–4 000 words |
 | `analysis` | blue **ANALYSIS** / ANALYSE | A close reading of a source (paper, post, system), or a working paper that tests an idea with a model, a simulation or data. | 2 000–6 000 words |
 | `note` | green **NOTE** / NOTE | Short and practical: assembles existing ideas into something you could ship, with a recipe and a way to test it. | 1 000–3 000 words |
-| `position` | plum **POSITION PAPER** / ARTICLE DE POSITION | A deliberately provocative claim, stated precisely (often formally), defended with arguments and a model, with predictions that could prove it wrong. | 2 000–5 000 words |
+| `position` | plum **POSITION PAPER** / ARTICLE DE POSITION | A deliberately provocative claim, stated precisely (often formally), defended with arguments and a model, with predictions that could prove it wrong. | 2 000–3 500 words |
 | `overview` | teal **OVERVIEW** / PANORAMA | A map of a research area from many openly accessible sources: the main lines of work, how they relate, what is established and what is open. | 2 500–6 000 words |
 
 ## 1. Ask the kind — always
@@ -91,6 +91,7 @@ resources:
 ## 4. House style (all kinds)
 
 - Plain, short sentences, first person, no hype. Say what is claimed and what is not.
+- **Follow the tighten-draft skill** before the wording pass: each idea in one place, the word budget for the kind, and `python3 .claude/skills/tighten-draft/repeats.py <file>` before each push.
 - **Follow the write-plainly skill** for the wording, on every draft version: Stéphane's own voice (`.claude/skills/write-plainly/voice-sample.md`), everyday words, the plain sentence before any formula, and `python3 .claude/skills/write-plainly/readability.py <file>` before each push.
 - **Follow the write-for-listening skill** too: the post must sound right through the Listen button (no "see Figure 1", no file names, symbols or abbreviations in the read text). Run `node .claude/skills/write-for-listening/listen-check.js drafts/<name> fr/drafts/<name>` after rendering, before each push, and fix every ✗.
 - Open with a `::: {.callout-note appearance="simple"}` that starts with the kind and month in bold (**Essay, November 2026.** / **Analysis, …** / **Note …** / **Position paper, …** / **Overview, …**), says what the post is and where figures come from.
@@ -128,7 +129,7 @@ grep -o 'href="[^"]*<name>[^"]*"' _site/drafts/index.html   # listed on the draf
 
 If Quarto is missing, download `https://github.com/quarto-dev/quarto-cli/releases/download/v1.6.42/quarto-1.6.42-linux-amd64.tar.gz` into the scratchpad and run `quarto-1.6.42/bin/quarto`. Also check the page for unresolved citations (`grep -c '?@' _site/drafts/<name>/index.html` → 0) and that every figure file exists.
 
-Before pushing, look at every figure yourself (a contact sheet of the PNGs is quickest). The review happens on the site: after each push (step 7a), give the user the draft's URL, `https://scuenat.github.io/drafts/<name>/`, with a short summary (see **review-draft**, "What to send"). Do not send a PDF unless the user asks for one.
+Before pushing, run the **review-post** skill: the checks, then the `post-reviewer` agent (and the `source-checker` agent on v1, when sources change, and before promotion) in the background; apply what is clearly right and keep the rest for the user. Look at every figure yourself too (a contact sheet of the PNGs is quickest). The review happens on the site: after each push (step 7a), give the user the draft's URL, `https://scuenat.github.io/drafts/<name>/`, with a short summary (see **review-draft**, "What to send"). Do not send a PDF unless the user asks for one.
 
 ## 7. Publish: the draft first, then the post
 
@@ -155,6 +156,7 @@ python3 .claude/skills/new-post/promote-draft.py <name> [YYYY-MM-DD]   # default
 The script moves `drafts/<name>/` to `posts/<date>-<name>/` and `fr/drafts/<name>/` to `fr/posts/<date>-<name>/` with `git mv`, sets `date:` to the publication date, rewrites the links listed in step 2, and points any page that linked the draft at the new folder. Then:
 
 - add the post where it belongs: series page (`agentic-coding.qmd` and `fr/agentic-coding.qmd`), the `::: {.series-note}`, read-next boxes of earlier posts if the series calls for it;
+- before promoting, run **review-post** with both agents on the final version (the source check is not optional at this step);
 - render and check that the post now appears first on the home strip, in the archive and in the feed (`grep -o 'kind-badge kind-[a-z]*' _site/index.html | head -3`), that `_site/drafts/` no longer lists it, and that `grep -rn 'drafts/<name>' --include=*.qmd .` prints nothing;
 - commit and push:
 

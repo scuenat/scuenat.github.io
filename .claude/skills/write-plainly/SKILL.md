@@ -73,6 +73,8 @@ formula is moved after the plain claim. Nothing was removed from the argument.
 
 ## 4. Check every version
 
+Cut before you polish: run **tighten-draft** first (repetition and length), then this check.
+
 Run the check on the post and fix what it flags before each push:
 
 ```bash
