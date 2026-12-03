@@ -222,7 +222,7 @@ def fig04():
 
     card(0.1, 2.45, 1.85, 1.5, PANEL, RULE, "Request", "\"Pay invoice\n4471, as usual\"", hc=INK)
     card(2.45, 2.45, 1.95, 1.5, "white", NAVY, "Recognise", "the kind of task;\nfill its details")
-    lanes = [(4.25, GREEN_T, GREEN, "1  A compiled habit", "fixed tool calls, a guard after each;\nno model   ·   about 2 s"),
+    lanes = [(4.25, GREEN_T, GREEN, "1  A compiled habit", "fixed tool calls, a guard on each;\nno model chooses   ·   about 2 s"),
              (2.45, TEAL_T, TEAL, "2  A tiny model", "the small choices left at run time;\nfamiliar work   ·   about 3 s"),
              (0.65, AMBER_T, AMBER, "3  The large model", "interprets new work and what the\nothers hand over   ·   about 12 s")]
     for y, fc, ec, head, body in lanes:
@@ -232,7 +232,7 @@ def fig04():
     _arrow(ax, (4.4, 3.55), (5.0, 5.0), color=GREEN, lw=2.0)
     ax.text(4.45, 4.55, "fits", fontsize=9, color=GREEN, ha="right")
     _arrow(ax, (4.4, 3.2), (5.0, 3.2), color=TEAL, lw=2.0)
-    ax.text(4.7, 3.42, "familiar", fontsize=8.6, color=TEAL, ha="center")
+    ax.text(4.68, 3.33, "familiar", fontsize=8.4, color=TEAL, ha="center")
     _arrow(ax, (4.4, 2.85), (5.0, 1.4), color=AMBER, lw=2.0)
     ax.text(4.45, 1.85, "new", fontsize=9, color=AMBER, ha="right")
     _arrow(ax, (6.0, 4.25), (6.0, 3.95), color=RED, ls="--")
