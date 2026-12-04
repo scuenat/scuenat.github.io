@@ -2,9 +2,7 @@
 title: "Fast Agentic AI"
 subtitle: "A provocative position paper: the language model should be the agent's compiler, not its interpreter"
 description: "A deliberately provocative position paper: for repeated work, the language model should compile what worked into guarded programs that run without it, fall back to it when a guard fails, and leave the small choices at run time to a tiny model."
-date: 2026-12-03
-draft-version: 4
-draft-revised: 2026-12-03
+date: 2026-12-04
 citation: true
 google-scholar: true
 toc-depth: 2
@@ -21,7 +19,7 @@ resources:
 ---
 
 ::: {.callout-warning appearance="simple"}
-**Position paper, December 2026. Provocative on purpose.** I state the thesis more sharply than the evidence can prove today; section 9 says where it is weakest. It follows my essay [Fast AI](../../posts/2026-10-11-fast-ai/index.qmd) and my analysis [The Junior Colleague](../../posts/2026-10-18-the-junior-colleague/index.qmd). The simulation is a toy: its timings and probabilities are my assumptions, not measurements. The code is linked under each figure.
+**Position paper, December 2026. Provocative on purpose.** I state the thesis more sharply than the evidence can prove today; section 9 says where it is weakest. It follows my essay [Fast AI](../2026-10-11-fast-ai/index.qmd) and my analysis [The Junior Colleague](../2026-10-18-the-junior-colleague/index.qmd). The simulation is a toy: its timings and probabilities are my assumptions, not measurements. The code is linked under each figure.
 :::
 
 **Abstract.** Today's agents are interpreters. A large language model decides the next tool call at every step of every run, even for a task it has done a thousand times. For repeated work, this is the wrong job for the model. It should be a compiler. It should turn what worked into a program, a *habit*: fixed tool calls, each guarded, with no model choosing the steps. When a guard fails, the agent falls back to the model, as a just-in-time compiler falls back to its interpreter. The small choices left at run time go to a tiny model. Today's agent stack has every other part of a compiler; Code Mode even compiles, then throws the program away. I call this Fast Agentic AI. A cost model, a toy and six predictions test it.
@@ -42,7 +40,7 @@ resources:
 
 Think of the road you take to work. The first week, you planned every turn. Now you think again only when the road is closed. You compiled the route.
 
-In [Fast AI](../../posts/2026-10-11-fast-ai/index.qmd) I argued: learn slowly, once, and act fast, every time. Agents do the opposite. The standard pattern, ReAct, puts a thought before every action [@yao2023react]. The model reads the situation, chooses a tool, reads the result, and chooses again. That is what an interpreter does with a program: it reads each line and decides what to do, every time the program runs. It is the right design for code you run once. It is the wrong design for code you run a thousand times, and much agent work is run a thousand times: the same invoice route, the same refund, the same report.
+In [Fast AI](../2026-10-11-fast-ai/index.qmd) I argued: learn slowly, once, and act fast, every time. Agents do the opposite. The standard pattern, ReAct, puts a thought before every action [@yao2023react]. The model reads the situation, chooses a tool, reads the result, and chooses again. That is what an interpreter does with a program: it reads each line and decides what to do, every time the program runs. It is the right design for code you run once. It is the wrong design for code you run a thousand times, and much agent work is run a thousand times: the same invoice route, the same refund, the same report.
 
 The cost is not only time. On realistic customer-service tasks, the best agents of mid-2024 succeeded less than half the time. Run eight times, fewer than a quarter of the retail tasks succeeded every time [@yao2024taubench]. Unlike a real interpreter, the model also decides differently on some runs.
 
@@ -56,7 +54,7 @@ Read today's agent stack as a compiler toolchain, and almost every part is alrea
 
 ![**Figure 2.** Today's agent stack, read as the parts of a compiler. My own placing; code in [figs.py](figs.py).](figures/fig02.svg){fig-alt="A two-column table titled Today's agent stack, read as a compiler. Left column, part of a compiler; right column, what agents have today. Instruction set, what the machine can do: MCP tool descriptions, 2025. Documentation, what the compiler reads: Agent Skills, 2025. Interpreter, decides every step, every run: ReAct, 2023, a large model before every tool call. Compiler, output thrown away, one program per request: ReWOO 2023, LLMCompiler 2024, CaMeL and Code Mode 2025. Code cache, reuse plans, not guarded runs: plan caching 2025, workflow memory 2024, skill induction 2025 and 2026. Highlighted in green, hot paths compiled with guards and a fallback when a guard fails: missing; this paper, habits; RPA and Arazzo are compiled by hand, without guards. Run-time helpers, the small choices left: tiny tool callers 2024 and 2025, decision models and speculative actions 2025 and 2026."}
 
-**The instruction set.** With the Model Context Protocol, any service describes its functions for an agent to call [@mcpspec2025]. MCP says what the machine can do, as I wrote in [The Interface Is Data](../../posts/2026-10-20-the-interface-is-data/index.qmd). It says nothing about who decides which call comes next.
+**The instruction set.** With the Model Context Protocol, any service describes its functions for an agent to call [@mcpspec2025]. MCP says what the machine can do, as I wrote in [The Interface Is Data](../2026-10-20-the-interface-is-data/index.qmd). It says nothing about who decides which call comes next.
 
 **The documentation.** Agent Skills package a procedure as a folder of instructions and scripts, loaded only when a task needs it [@anthropic2025skills]. A skill is written for the model to read, like a manual. The model still decides every step.
 
@@ -64,7 +62,7 @@ Read today's agent stack as a compiler toolchain, and almost every part is alrea
 
 **A code cache.** Some work keeps what was compiled. Agentic plan caching adapts plans from earlier runs, cutting cost by about half and latency by about a quarter [@zhang2025plancaching]. Voyager and ExpeL kept libraries of skills and lessons [@wang2023voyager; @zhao2024expel]. Agent Workflow Memory and skill induction turn traces into reusable workflows and checked programs [@wang2024awm; @wang2025asi]. In 2026, one method learned skills with explicit branches [@shao2026nsi], and SPACE cut decision rounds by up to 78.9% [@yang2026space]. But none of these runs a kept plan without a model at each step, and none checks that the plan still fits before it runs.
 
-**Run-time helpers.** Speculative actions let a fast model guess the next step, kept only if the slow model agrees [@ye2025speculative; @li2026speculate]. Small decision models, used only when confident, made a simulated customer-service agent 86.3% cheaper and 2.5 times faster, losing less than 3 points of success [@zhu2026jev]. I analysed them in [The Junior Colleague](../../posts/2026-10-18-the-junior-colleague/index.qmd).
+**Run-time helpers.** Speculative actions let a fast model guess the next step, kept only if the slow model agrees [@ye2025speculative; @li2026speculate]. Small decision models, used only when confident, made a simulated customer-service agent 86.3% cheaper and 2.5 times faster, losing less than 3 points of success [@zhu2026jev]. I analysed them in [The Junior Colleague](../2026-10-18-the-junior-colleague/index.qmd).
 
 **What is missing.** Robotic process automation, RPA, has run fixed scripts against business screens for years [@vanderaalst2018rpa], and Arazzo writes API workflows down as data [@arazzo2024]. That is compiled code, written by hand, with no guards and no interpreter to fall back to. It breaks silently when a screen changes. What agents lack is automatic compilation of the paths they repeat, with checks, and a way back when a check fails.
 
@@ -72,7 +70,9 @@ Read today's agent stack as a compiler toolchain, and almost every part is alrea
 
 Fast language runtimes, from Self in the 1990s to today's JavaScript engines, solved this problem long ago. They start by interpreting. They count which paths run often. They compile those hot paths, specialised to what they saw: this variable was always a number, this branch was always taken. Each assumption gets a *guard*, a cheap check in the compiled code. When a guard fails, the runtime leaves the compiled code and returns to the interpreter [@gal2009tracemonkey]. The way back, deoptimisation, was built for Self in 1992, first to debug optimised code [@holzle1992deopt]; later runtimes use it whenever a guard fails. Guards are what make compiling correct. When a bug removes one, browsers get some of their worst security holes, which is why a habit's guards must be reviewed like code.
 
-An agent can do the same. On anything new, the large model interprets, as today, and each run leaves a trace of its tool calls. When the same kind of request is solved the same way three times, and each run is checked, the agent compiles the sequence into a habit. A habit has a *trigger* that says when it applies, and a *fill* step that takes the details from the request. Then come fixed tool calls, each with a *guard*, and a *provenance* that records where the habit came from. A guard checks a step's assumptions before it runs, and its result after. When one fails, the large model takes over at that step, with the results so far, as a runtime resumes its interpreter in the middle of a function. Steps already done stay done. The guards come from the runs themselves: each checks that a result has the shape and values it had in every run the habit was learned from. The large model can add checks; a person adds them where money moves. People do the same: a habit is a chain of actions that once needed control and now runs as one unit, triggered by context [@dezfouli2012habits; @wood2016habit].
+An agent can do the same. On anything new, the large model interprets, as today, and each run leaves a trace of its tool calls. When the same kind of request is solved the same way three times, and each run is checked, the agent compiles the sequence into a habit. A habit has a *trigger* that says when it applies, and a *fill* step that takes the details from the request. Then come fixed tool calls, each with a *guard*, and a *provenance* that records where the habit came from.
+
+A guard checks a step's assumptions before it runs, and its result after. When one fails, the large model takes over at that step, with the results so far, as a runtime resumes its interpreter in the middle of a function. Steps already done stay done. The guards come from the runs themselves: each checks that a result has the shape and values it had in every run the habit was learned from. The large model can add checks; a person adds them where money moves. People do the same: a habit is a chain of actions that once needed control and now runs as one unit, triggered by context [@dezfouli2012habits; @wood2016habit].
 
 ![**Figure 3.** A compiled habit, on an example of mine: paying a supplier invoice as last month. Six fixed calls, each followed by a guard or, at the step that cannot be undone, a person's approval. Schematic, my own; code in [figs.py](figs.py).](figures/fig03.svg){fig-alt="A card titled What a habit is, with the subtitle a small program the agent wrote for itself, from what worked. The green-bordered card is labelled HABIT: Pay a supplier invoice, as last month. Two lines of code: when intent is pay_invoice and supplier paid before; fill invoice_id, amount, currency with a small model. Six numbered steps in monospace: find_invoice, get_supplier, convert, pay, post_ledger, send_message. Beside each step is a green guard box: invoice exists and is approved; bank details unchanged; rate under one hour old; entry balances; message delivered. Step 4, pay, has a red gate box: over the limit, ask a person. A footer reads learned from 14 successful runs, last checked 2 days ago, version 3. On the right, four short explanations: Trigger, Steps, Guards and Provenance."}
 
@@ -82,7 +82,7 @@ An agent can do the same. On anything new, the large model interprets, as today,
 
 A compiled habit cannot cover everything. Between a fixed sequence and an open problem lies work that is familiar but not identical. The tools are the same few; one small choice remains, such as which of two suppliers to use. Sending that back to the large model wastes most of what compiling saved. A tiny model can make it.
 
-The evidence is consistent. TinyAgent fine-tuned a model of 1.1 billion parameters to drive a laptop's apps; it succeeded on 80% of its test tasks, against 79% for GPT-4-Turbo, and ran on the laptop [@erdogan2024tinyagent]. Before fine-tuning, it succeeded on 13%. Salesforce trained a family of models for function calling, from one billion parameters up [@zhang2024xlam]. FunctionGemma has 270 million parameters. On a task of phone actions, fine-tuning raised its accuracy from 58% to 85%, and it is designed to hand harder requests to a larger model [@google2025functiongemma]. The pattern holds each time: a tiny model is poor at everything, and good at its own few tools once trained on them. Others argue that small models should be the default for agents [@belcak2025slm]. Several such specialists, each for one service, fit the shape I described in [An Ecosystem, Not an Oracle](../../posts/2026-10-17-an-ecosystem-not-an-oracle/index.qmd).
+The evidence is consistent. TinyAgent fine-tuned a model of 1.1 billion parameters to drive a laptop's apps; it succeeded on 80% of its test tasks, against 79% for GPT-4-Turbo, and ran on the laptop [@erdogan2024tinyagent]. Before fine-tuning, it succeeded on 13%. Salesforce trained a family of models for function calling, from one billion parameters up [@zhang2024xlam]. FunctionGemma has 270 million parameters. On a task of phone actions, fine-tuning raised its accuracy from 58% to 85%, and it is designed to hand harder requests to a larger model [@google2025functiongemma]. The pattern holds each time: a tiny model is poor at everything, and good at its own few tools once trained on them. Others argue that small models should be the default for agents [@belcak2025slm]. Several such specialists, each for one service, fit the shape I described in [An Ecosystem, Not an Oracle](../2026-10-17-an-ecosystem-not-an-oracle/index.qmd).
 
 The tiny model follows the same rule as the habit: when it is not sure, it falls back. Its training data comes from the large model's own checked runs. The large model compiles twice: into habits, and into the tiny model's weights.
 
@@ -116,9 +116,9 @@ If the model chooses each step right with probability $p$, a run is fully right 
 
 ## 6. Two more arguments
 
-**Security by design.** Prompt injection is text inside an email or a web page that tells the model to do something else. A strong defence is to fix the plan of tool calls *before* any untrusted data is read: injected text can then change values, but not the order of actions. CaMeL is built on that separation [@debenedetti2025camel], and a 2025 catalogue of defences lists plan-then-execute as a pattern [@beurerkellner2025patterns]. A habit run is that pattern by construction. A run that falls back is not, so the fallback needs the same defences as any agent. The fill step also reads untrusted text, so its outputs need care, as in [The Context Is the Wire](../../posts/2026-11-01-the-context-is-the-wire/index.qmd).
+**Security by design.** Prompt injection is text inside an email or a web page that tells the model to do something else. A strong defence is to fix the plan of tool calls *before* any untrusted data is read: injected text can then change values, but not the order of actions. CaMeL is built on that separation [@debenedetti2025camel], and a 2025 catalogue of defences lists plan-then-execute as a pattern [@beurerkellner2025patterns]. A habit run is that pattern by construction. A run that falls back is not, so the fallback needs the same defences as any agent. The fill step also reads untrusted text, so its outputs need care, as in [The Context Is the Wire](../2026-11-01-the-context-is-the-wire/index.qmd).
 
-**Compiled code can be owned.** A habit is a short program with a history: it can be reviewed, tested, versioned, signed and retired. The model's private reasoning becomes a shared asset, like the "habits of specific tools" I proposed to publish in [A Grammar for Tools](../../posts/2026-10-30-a-grammar-for-tools/index.qmd).
+**Compiled code can be owned.** A habit is a short program with a history: it can be reviewed, tested, versioned, signed and retired. The model's private reasoning becomes a shared asset, like the "habits of specific tools" I proposed to publish in [A Grammar for Tools](../2026-10-30-a-grammar-for-tools/index.qmd).
 
 ## 7. A toy simulation
 
@@ -169,7 +169,7 @@ I built the toy to show a picture, so it only shows that the picture is coherent
 - **"A wrong habit, or an overconfident tiny model, does damage."** That is the real risk. Triggers must be conservative, and a tiny model must act only above a confidence threshold fitted on its own runs, as the decision models do [@zhu2026jev]. Irreversible steps keep a person at the gate.
 - **"How do you know a run succeeded?"** My strongest assumption. Compile only from checked runs: the tool's own result, a test, a person, or no complaint after some time. Where success cannot be checked, nothing should be compiled.
 - **"Someone could poison the compiled habits."** A habit is code that runs without a model watching. Treat it as code: review it where it touches money or data, and sign it.
-- **"Large models will get fast and cheap enough."** The bitter lesson warns against hand-built structure [@sutton2019]. But nothing here is built by hand: habits and the tiny model are learned from the large model's own runs.
+- **"Large models will get fast and cheap enough."** The bitter lesson warns against hand-built structure [@sutton2019]. But nothing here is built by hand: habits and the tiny model are learned from the large model's own runs. And a cheaper interpreter is still an interpreter: its errors still add up over the steps of a long task.
 
 ## 10. Conclusion
 
@@ -178,7 +178,7 @@ We already have the instruction set, the documentation, the interpreter, a compi
 **Compile the routine. Interpret the new.**
 
 ::: {.read-next}
-**Read next** · [Fast AI](../../posts/2026-10-11-fast-ai/index.qmd)
+**Read next** · [Fast AI](../2026-10-11-fast-ai/index.qmd)
 The principle behind this paper: learn slowly, once, and act fast, every time.
 :::
 

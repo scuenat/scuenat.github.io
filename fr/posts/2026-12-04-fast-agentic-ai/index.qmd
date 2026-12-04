@@ -1,0 +1,186 @@
+---
+title: "L'IA agentique rapide"
+subtitle: "Un article de position provocateur : le modèle de langage devrait être le compilateur de l'agent, pas son interpréteur"
+description: "Un article de position volontairement provocateur : pour le travail répété, le modèle de langage devrait compiler ce qui a marché en programmes gardés, et ne servir que quand une garde échoue."
+date: 2026-12-04
+citation: true
+toc-depth: 2
+bibliography: ../../../posts/2026-12-04-fast-agentic-ai/references.bib
+categories: [article, position, ia, agents, automatisation]
+kind: position   # card marker: essay | analysis | note | position | overview
+topics: [fast-ai]   # home-page theme tiles (index.qmd)
+image: ../../../posts/2026-12-04-fast-agentic-ai/figures/fig01.png
+---
+
+::: {.callout-warning appearance="simple"}
+**Article de position, décembre 2026. Provocateur, à dessein.** J'énonce la thèse plus nettement que les preuves ne le permettent aujourd'hui ; la section 9 dit où elle est la plus faible. Il fait suite à mon essai [L'IA rapide](../2026-10-11-fast-ai/index.qmd) et à mon analyse [Le collègue junior](../2026-10-18-the-junior-colleague/index.qmd). La simulation est un jouet : ses durées et ses probabilités sont mes hypothèses, pas des mesures. Le code est lié sous chaque figure. Les figures sont en anglais. *Traduit automatiquement de l'anglais ; quelques erreurs sont possibles. [Version originale](../../../posts/2026-12-04-fast-agentic-ai/index.qmd).*
+:::
+
+**Résumé.** Les agents d'aujourd'hui sont des interpréteurs. Un grand modèle de langage décide du prochain appel d'outil à chaque étape de chaque exécution, même pour une tâche qu'il a faite mille fois. Pour le travail répété, ce n'est pas le bon rôle pour le modèle. Il devrait être un compilateur. Il devrait transformer ce qui a marché en programme, une *habitude* : des appels d'outils fixes, chacun gardé, sans modèle pour choisir les étapes. Quand une garde échoue, l'agent revient au modèle, comme un compilateur à la volée revient à son interpréteur. Les petits choix qui restent à l'exécution vont à un tout petit modèle. La pile agentique actuelle a toutes les autres parties d'un compilateur ; Code Mode compile même, puis jette le programme. J'appelle cela l'IA agentique rapide. Un modèle de coût, une simulation jouet et six prédictions la mettent à l'épreuve.
+
+::: {.callout-tip appearance="simple" icon="false"}
+## Thèses
+
+1. **Provocation.** Pour le travail répété, le modèle de langage devrait compiler la boucle de l'agent, pas l'interpréter.
+2. **Le programme compilé est une habitude.** Un déclencheur, des appels d'outils fixes, une garde sur chaque étape, et une trace de son origine.
+3. **Les gardes la rendent sûre.** Quand une hypothèse casse, l'agent revient au modèle, comme le font les environnements d'exécution rapides depuis trente ans.
+4. **Ce qui reste à l'exécution est petit.** Un tout petit modèle, entraîné sur ses quelques outils, peut faire ces choix.
+5. **La vitesse suit la partie la plus lente.** À la fin, ce sont les outils qui fixent la limite.
+6. **Sécurité.** L'ordre des appels d'outils est fixé avant l'arrivée de tout texte non fiable.
+7. **Limites.** Le travail nouveau et ouvert reste interprété.
+:::
+
+## 1. Les agents sont des interpréteurs
+
+Pensez à la route que vous prenez pour aller au travail. La première semaine, vous avez prévu chaque virage. Maintenant, vous ne réfléchissez à nouveau que quand la route est fermée. Vous avez compilé le trajet.
+
+Dans [L'IA rapide](../2026-10-11-fast-ai/index.qmd), je défendais ceci : apprendre lentement, une fois, et agir vite, à chaque fois. Les agents font l'inverse. Le schéma standard, ReAct, place une réflexion avant chaque action [@yao2023react]. Le modèle lit la situation, choisit un outil, lit le résultat, et choisit à nouveau. C'est ce que fait un interpréteur avec un programme : il lit chaque ligne et décide quoi faire, à chaque exécution. C'est le bon choix pour du code qu'on exécute une fois. C'est le mauvais pour du code qu'on exécute mille fois, et une grande partie du travail des agents s'exécute mille fois : le même circuit de facture, le même remboursement, le même rapport.
+
+Le coût n'est pas seulement le temps. Sur des tâches réalistes de service client, les meilleurs agents de mi-2024 réussissaient moins d'une fois sur deux. Exécutées huit fois, moins d'un quart des tâches de vente au détail réussissaient à chaque fois [@yao2024taubench]. Contrairement à un vrai interpréteur, le modèle décide aussi différemment d'une exécution à l'autre.
+
+> **Pour le travail répété, le modèle de langage devrait être le compilateur de l'agent, pas son interpréteur.**
+
+![**Figure 1.** Une tâche de six appels d'outils, exécutée de trois façons. Interprétée par un grand modèle, un appel au modèle précède chaque appel d'outil. Interprétée par un tout petit modèle, ces appels sont dix fois plus courts. Compilée en habitude, les outils s'enchaînent. Durées supposées ; code dans [figs.py](../../../posts/2026-12-04-fast-agentic-ai/figs.py).](../../../posts/2026-12-04-fast-agentic-ai/figures/fig01.svg){fig-alt="Une frise intitulée Interpret every step, or compile once? Ligne du haut, Interpreted by a large model : sept larges blocs ambre clair pour les appels au modèle alternent avec six fins blocs bleu marine pour les appels d'outils, jusqu'à 12,3 secondes ; une note dit the large model thinks before every step. Ligne du milieu, Interpreted by a tiny model : sept blocs sarcelle très fins alternent avec six blocs d'outils, jusqu'à 2,8 secondes ; une note dit a tiny model thinks too, but fast. Ligne du bas, Compiled, a habit : un court bloc vert pour reconnaître la tâche, puis six blocs d'outils à la suite, jusqu'à 1,9 seconde ; une note dit only the tools are left. Une légende explique les quatre couleurs, et un axe du temps va de 0 à 12 secondes."}
+
+## 2. Un compilateur auquel il manque une pièce
+
+Lisez la pile agentique actuelle comme une chaîne de compilation, et presque toutes les pièces sont déjà là.
+
+![**Figure 2.** La pile agentique actuelle, lue comme les parties d'un compilateur. Placement de moi ; code dans [figs.py](../../../posts/2026-12-04-fast-agentic-ai/figs.py).](../../../posts/2026-12-04-fast-agentic-ai/figures/fig02.svg){fig-alt="Un tableau à deux colonnes intitulé Today's agent stack, read as a compiler. À gauche, la partie d'un compilateur ; à droite, ce que les agents ont aujourd'hui. Instruction set : les descriptions d'outils MCP, 2025. Documentation : Agent Skills, 2025. Interpreter : ReAct, 2023, un grand modèle avant chaque appel d'outil. Compiler, output thrown away : ReWOO 2023, LLMCompiler 2024, CaMeL et Code Mode 2025. Code cache : mise en cache de plans 2025, mémoire de workflows 2024, induction de compétences 2025 et 2026. Surlignée en vert, Hot paths compiled, with guards : manquant ; cet article, les habitudes ; la RPA et Arazzo sont compilés à la main, sans gardes. Run-time helpers : petits modèles d'appel d'outils 2024 et 2025, modèles de décision et actions spéculatives 2025 et 2026."}
+
+**Le jeu d'instructions.** Avec le Model Context Protocol, tout service décrit ses fonctions pour qu'un agent les appelle [@mcpspec2025]. MCP dit ce que la machine sait faire, comme je l'écrivais dans [L'interface est une donnée](../2026-10-20-the-interface-is-data/index.qmd). Il ne dit rien de qui décide quel appel vient ensuite.
+
+**La documentation.** Les Agent Skills rangent une procédure dans un dossier d'instructions et de scripts, chargé seulement quand une tâche en a besoin [@anthropic2025skills]. Une compétence est écrite pour que le modèle la lise, comme un manuel. Le modèle décide toujours de chaque étape.
+
+**Un compilateur dont on jette le résultat.** ReWOO planifiait toute la tâche avant de lire le moindre résultat [@xu2023rewoo]. LLMCompiler, fidèle à son nom, transformait une requête en graphe d'appels et les exécutait en parallèle, jusqu'à 3,7 fois plus vite que ReAct [@kim2024llmcompiler]. Code Mode va le plus loin : il transforme les outils MCP en interface de programmation, et le modèle écrit un programme contre elle, parce que les modèles ont vu bien plus de code que d'appels d'outils [@varda2025codemode]. Anthropic a fait de même ; dans un exemple, l'usage de jetons est passé de 150 000 à 2 000 [@jones2025codeexec]. Chacun de ces systèmes compile. Chacun jette le résultat quand la requête est terminée. La requête identique suivante paie à nouveau la même compilation.
+
+**Un cache de code.** Certains travaux gardent ce qui a été compilé. La mise en cache de plans agentiques adapte des plans d'exécutions précédentes, divisant le coût par deux environ et réduisant la latence d'un quart environ [@zhang2025plancaching]. Voyager et ExpeL gardaient des bibliothèques de compétences et de leçons [@wang2023voyager; @zhao2024expel]. Agent Workflow Memory et l'induction de compétences transforment des traces en workflows réutilisables et en programmes vérifiés [@wang2024awm; @wang2025asi]. En 2026, une méthode a appris des compétences avec des branches explicites [@shao2026nsi], et SPACE a réduit jusqu'à 78,9 % les tours de décision [@yang2026space]. Mais aucun n'exécute un plan gardé sans modèle à chaque étape, et aucun ne vérifie que le plan convient encore avant de l'exécuter.
+
+**Des aides à l'exécution.** Les actions spéculatives laissent un modèle rapide deviner l'étape suivante, conservée seulement si le modèle lent est d'accord [@ye2025speculative; @li2026speculate]. De petits modèles de décision, utilisés seulement quand ils sont confiants, ont rendu un agent de service client simulé 86,3 % moins cher et 2,5 fois plus rapide, en perdant moins de 3 points de réussite [@zhu2026jev]. Je les ai analysés dans [Le collègue junior](../2026-10-18-the-junior-colleague/index.qmd).
+
+**Ce qui manque.** L'automatisation robotisée des processus, la RPA, exécute depuis des années des scripts fixes sur des écrans de gestion [@vanderaalst2018rpa], et Arazzo écrit des workflows d'API sous forme de données [@arazzo2024]. C'est du code compilé, écrit à la main, sans gardes et sans interpréteur vers lequel revenir. Il casse en silence quand un écran change. Ce qui manque aux agents, c'est la compilation automatique des chemins qu'ils répètent, avec des vérifications, et un chemin de retour quand une vérification échoue.
+
+## 3. Compiler les chemins chauds, les garder, revenir en arrière
+
+Les environnements d'exécution rapides, de Self dans les années 1990 aux moteurs JavaScript d'aujourd'hui, ont résolu ce problème il y a longtemps. Ils commencent par interpréter. Ils comptent les chemins qui reviennent souvent. Ils compilent ces chemins chauds, spécialisés selon ce qu'ils ont vu : cette variable était toujours un nombre, cette branche était toujours prise. Chaque hypothèse reçoit une *garde*, une vérification peu coûteuse dans le code compilé. Quand une garde échoue, l'environnement quitte le code compilé et revient à l'interpréteur [@gal2009tracemonkey]. Ce retour, la désoptimisation, a été construit pour Self en 1992, d'abord pour déboguer du code optimisé [@holzle1992deopt] ; les environnements plus récents l'utilisent dès qu'une garde échoue. Ce sont les gardes qui rendent la compilation correcte. Quand un bogue en supprime une, les navigateurs ont certaines de leurs pires failles de sécurité, et c'est pourquoi les gardes d'une habitude doivent être relues comme du code.
+
+Un agent peut faire de même. Sur tout ce qui est nouveau, le grand modèle interprète, comme aujourd'hui, et chaque exécution laisse une trace de ses appels d'outils. Quand le même genre de demande est résolu de la même façon trois fois, et que chaque exécution est vérifiée, l'agent compile la séquence en habitude. Une habitude a un *déclencheur* qui dit quand elle s'applique, et une étape de *remplissage* qui tire les détails de la demande. Viennent ensuite des appels d'outils fixes, chacun avec une *garde*, et une *provenance* qui note d'où vient l'habitude.
+
+Une garde vérifie les hypothèses d'une étape avant qu'elle s'exécute, et son résultat après. Quand l'une échoue, le grand modèle reprend à cette étape, avec les résultats déjà obtenus, comme un environnement d'exécution reprend son interpréteur au milieu d'une fonction. Les étapes déjà faites restent faites. Les gardes viennent des exécutions elles-mêmes : chacune vérifie qu'un résultat a la forme et les valeurs qu'il avait dans toutes les exécutions dont l'habitude est issue. Le grand modèle peut ajouter des vérifications ; une personne en ajoute là où l'argent circule. Les gens font de même : une habitude est une chaîne d'actions qui demandait autrefois de l'attention et qui s'exécute maintenant d'un seul bloc, déclenchée par le contexte [@dezfouli2012habits; @wood2016habit].
+
+![**Figure 3.** Une habitude compilée, sur un exemple à moi : payer une facture fournisseur comme le mois dernier. Six appels fixes, chacun suivi d'une garde ou, à l'étape irréversible, de l'accord d'une personne. Schéma, de moi ; code dans [figs.py](../../../posts/2026-12-04-fast-agentic-ai/figs.py).](../../../posts/2026-12-04-fast-agentic-ai/figures/fig03.svg){fig-alt="Une fiche intitulée What a habit is, avec le sous-titre a small program the agent wrote for itself, from what worked. La fiche à bord vert porte HABIT : Pay a supplier invoice, as last month. Deux lignes de code : quand l'intention est pay_invoice et que le fournisseur a déjà été payé ; remplir invoice_id, amount, currency avec un petit modèle. Six étapes numérotées : find_invoice, get_supplier, convert, pay, post_ledger, send_message. À côté de chaque étape, une garde verte : la facture existe et est approuvée ; coordonnées bancaires inchangées ; taux de moins d'une heure ; écriture équilibrée ; message remis. L'étape 4, pay, a une porte rouge : au-delà du plafond, demander à une personne. Un pied de fiche indique appris de 14 exécutions réussies, vérifié il y a 2 jours, version 3. À droite, quatre courtes explications : Trigger, Steps, Guards et Provenance."}
+
+![**Figure 4.** Un agent compilé. Flèches rouges : un retour quand une vérification échoue. Flèches violettes : le grand modèle qui compile les habitudes et entraîne le tout petit modèle. Schéma, de moi ; code dans [figs.py](../../../posts/2026-12-04-fast-agentic-ai/figs.py).](../../../posts/2026-12-04-fast-agentic-ai/figures/fig04.svg){fig-alt="Un schéma de flux intitulé A compiled agent. À gauche, Request, Pay invoice 4471 as usual, flèche vers Recognise, le genre de tâche et ses détails. De Recognise partent trois flèches : fits, vers une boîte verte 1 A compiled habit, appels d'outils fixes avec une garde sur chacun, aucun modèle ne choisit, environ 2 secondes ; familiar, vers une boîte sarcelle 2 A tiny model, les petits choix qui restent à l'exécution, environ 3 secondes ; new, vers une boîte ambre 3 The large model, qui interprète le travail nouveau et ce que les autres lui renvoient, environ 12 secondes. Des flèches rouges en pointillé descendent de l'habitude vers le tout petit modèle, a guard fails: fall back, et du tout petit modèle vers le grand, unsure: fall back. Les trois boîtes mènent à Done, checked and traced. Des flèches violettes en pointillé montent du grand modèle vers les deux autres ; une légende dit que le grand modèle compile les habitudes et entraîne le tout petit modèle."}
+
+## 4. Ce qui reste à l'exécution
+
+Une habitude compilée ne couvre pas tout. Entre une séquence fixe et un problème ouvert, il y a du travail familier mais pas identique. Les outils sont les mêmes ; il reste un petit choix, par exemple lequel de deux fournisseurs utiliser. Renvoyer ce choix au grand modèle gaspille l'essentiel de ce que la compilation a fait gagner. Un tout petit modèle peut le faire.
+
+Les éléments vont dans le même sens. TinyAgent a affiné un modèle de 1,1 milliard de paramètres pour piloter les applications d'un ordinateur portable ; il réussissait 80 % de ses tâches de test, contre 79 % pour GPT-4-Turbo, et tournait sur le portable [@erdogan2024tinyagent]. Avant l'affinage, il en réussissait 13 %. Salesforce a entraîné une famille de modèles pour l'appel de fonctions, à partir d'un milliard de paramètres [@zhang2024xlam]. FunctionGemma a 270 millions de paramètres. Sur une tâche d'actions sur téléphone, l'affinage a fait passer sa précision de 58 % à 85 %, et il est conçu pour confier les demandes plus difficiles à un modèle plus grand [@google2025functiongemma]. Le même schéma revient à chaque fois : un tout petit modèle est mauvais en tout, et bon sur ses quelques outils une fois entraîné dessus. D'autres soutiennent que les petits modèles devraient être le choix par défaut des agents [@belcak2025slm]. Plusieurs de ces spécialistes, un par service, correspondent à la forme que je décrivais dans [Un écosystème, pas un oracle](../2026-10-17-an-ecosystem-not-an-oracle/index.qmd).
+
+Le tout petit modèle suit la même règle que l'habitude : quand il n'est pas sûr, il revient en arrière. Ses données d'entraînement viennent des exécutions vérifiées du grand modèle. Le grand modèle compile deux fois : en habitudes, et dans les poids du tout petit modèle.
+
+## 5. Vitesse et fiabilité
+
+**Vitesse.** Une étape interprétée paie un appel au modèle et un appel d'outil. Une habitude paie la reconnaissance de la tâche, le remplissage de ses détails, et les appels d'outils. Mais seules les tâches qu'elle sert vont plus vite. C'est la loi d'Amdahl : la partie qu'on n'accélère pas fixe la limite. Quand la moitié des tâches est servie, le gain est inférieur à deux. Quand presque toutes le sont, il ne reste que le temps des outils. Le plafond est alors d'environ six fois avec mes hypothèses, quinze avec des outils qui répondent en un dixième de seconde, et moins de trois avec des outils qui prennent une seconde. Le gain arrive donc tard, et à la fin ce sont les outils qui fixent la limite. L'IA agentique rapide a besoin d'interfaces rapides.
+
+![**Figure 5.** Une loi de la partie la plus lente : le gain de vitesse selon la part des tâches servies par une habitude, pour trois vitesses d'outils. Le point est la simulation avec habitudes. Modèle de coût, de moi ; code dans [figs.py](../../../posts/2026-12-04-fast-agentic-ai/figs.py).](../../../posts/2026-12-04-fast-agentic-ai/figures/fig05.svg){fig-alt="Un graphique en courbes intitulé A law of the slowest part. L'axe horizontal est la part des tâches servies par une habitude, de 0 à 100 % ; l'axe vertical est le gain de vitesse par rapport à l'agent seul, de 1 à 16. Trois courbes partent de 1 et restent sous 2 jusqu'à 50 %, marqué par une ligne verticale half the tasks: under twice as fast. Puis elles montent fortement : outils rapides, 0,1 seconde, en sarcelle, jusqu'à environ 15 ; 0,3 seconde, en bleu marine, jusqu'à environ 6,4 ; outils lents, 1 seconde, en prune, jusqu'à environ 2,7. Un point bleu marine pour la simulation se trouve sur la courbe du milieu vers 73 % et 2,7. Des notes disent the gain comes late et the tools are now the bottleneck."}
+
+**Fiabilité.** Les erreurs d'un interpréteur se multiplient : à 98,5 % par étape, une tâche de sept étapes est entièrement juste environ 90 % du temps. Pire, un modèle qui a fait une erreur a plus de chances d'en faire une autre [@sinha2025illusion]. Le code compilé rejoue une séquence qui a déjà marché, donc son risque est par exécution, pas par étape : être appliqué là où il ne convient pas. Il n'a tort en silence que s'il ne convient pas *et* qu'aucune garde ne le remarque. Sinon, il a raison, ou il revient en arrière. C'est aussi ce que veulent les auditeurs : la même entrée donne le même chemin, et le chemin se lit.
+
+::: {.callout-tip collapse="true" appearance="simple" icon="false"}
+## Pour qui aime les équations
+
+Notons $n$ le nombre d'appels d'outils d'une tâche, $t_L$ un appel au grand modèle qui choisit une étape, $t_s$ un appel au tout petit modèle, $t_T$ un appel d'outil, $t_m$ la reconnaissance de la tâche et $t_f$ le remplissage de ses détails. Une tâche coûte
+
+$$
+T_{\text{grand}} = n\,(t_L + t_T) + t_L, \qquad T_{\text{petit}} = n\,(t_s + t_T) + t_s, \qquad T_{\text{habitude}} = t_m + t_f + n\,t_T .
+$$
+
+Si une habitude sert une part $h$ des tâches et le grand modèle le reste, le temps moyen par tâche et le gain sont
+
+$$
+\bar T = h\,T_{\text{habitude}} + (1-h)\,(T_{\text{grand}} + t_m), \qquad S(h) = \frac{T_{\text{grand}}}{\bar T},
+$$
+
+et pour $n$ grand, le plafond $S(1)$ tend vers $(t_L + t_T)/t_T$.
+
+Si le modèle choisit chaque étape correctement avec la probabilité $p$, une exécution est entièrement juste avec la probabilité $p^n$. Si une habitude est appliquée là où elle ne convient pas avec la probabilité $\varepsilon$, et qu'une garde détecte l'erreur avec la probabilité $g$, une exécution d'habitude a tort en silence avec la probabilité $\varepsilon(1-g)$.
+:::
+
+## 6. Deux arguments de plus
+
+**La sécurité par construction.** L'injection de prompt, c'est du texte dans un courriel ou une page web qui dit au modèle de faire autre chose. Une défense solide consiste à fixer le plan des appels d'outils *avant* de lire toute donnée non fiable : le texte injecté peut alors changer des valeurs, mais pas l'ordre des actions. CaMeL repose sur cette séparation [@debenedetti2025camel], et un catalogue de défenses de 2025 range « planifier puis exécuter » parmi ses modèles [@beurerkellner2025patterns]. Une exécution d'habitude suit ce modèle par construction. Une exécution qui revient en arrière ne le suit pas, donc ce retour a besoin des mêmes défenses que tout agent. L'étape de remplissage lit aussi du texte non fiable, donc ses sorties demandent de la prudence, comme dans [Le contexte est le fil](../2026-11-01-the-context-is-the-wire/index.qmd).
+
+**Le code compilé peut avoir un propriétaire.** Une habitude est un petit programme avec un historique : on peut la relire, la tester, la versionner, la signer et la retirer. Le raisonnement privé du modèle devient un bien partagé, comme les « habitudes d'outils précis » que je proposais de publier dans [Une grammaire pour les outils](../2026-10-30-a-grammar-for-tools/index.qmd).
+
+## 7. Une simulation jouet
+
+J'ai simulé 100 000 tâches d'agent de 20 000 genres. La fréquence de retour de chaque genre suit une loi de puissance, la forme habituelle de la demande : quelques genres sont courants, la plupart sont rares. Une tâche sur dix est unique et ne revient jamais. Chaque genre demande de trois à dix appels d'outils. À mi-parcours, un quart des cent genres les plus fréquents changent d'interface. J'ai fait tourner le flux de cinq façons : interprété par le grand modèle seul ; avec des habitudes compilées devant lui, avec et sans gardes ; avec un tout petit modèle devant lui ; et avec les trois. Chaque hypothèse est dans le tableau ; aucune n'est mesurée.
+
+| Hypothèse | Valeur | Pourquoi cette valeur |
+|---|---|---|
+| Appel au grand modèle qui choisit une étape | 1,5 s | Ordre de grandeur d'un appel à un modèle hébergé, réponse courte |
+| Appel au tout petit modèle qui choisit une étape | 0,15 s | Un modèle de moins d'un milliard de paramètres, sur la même machine |
+| Appel d'outil | 0,3 s | Un service web typique ; de 0,1 à 1 s dans le modèle de coût |
+| Reconnaître la tâche ; remplir ses détails | 0,02 s ; 0,1 s | Une recherche ; un appel à un petit modèle |
+| Le grand modèle choisit une étape juste | 98,5 % | Donne environ 90 % de réussite, un bon agent actuel |
+| Le tout petit modèle choisit une étape juste | 98 %, travail familier seulement | Abaissé jusqu'à 95 % |
+| Le tout petit modèle remarque son erreur | 80 % | Abaissé jusqu'à 50 % ; il revient alors en arrière |
+| Mauvaise habitude choisie ; la garde la détecte | 1 % ; 97 % | Un bon déclencheur ; des vérifications peu coûteuses |
+| Réussites avant de compiler une habitude | 3 | De 1 à 10 |
+| Après une garde échouée | le grand modèle refait toute la tâche | Prudent : un vrai retour reprend à l'étape échouée |
+| La réussite est connue après chaque exécution | oui | Une hypothèse forte ; voir la section 9 |
+
+: **Tableau 1.** Hypothèses de la simulation. Toutes se changent dans sim.py. {tbl-colwidths="[38,22,40]"}
+
+**Les habitudes compilées.** Sur les dix mille dernières tâches, les habitudes en ont servi 73 %. Le grand modèle a été appelé 2,1 fois par tâche au lieu de 8,1, et la tâche moyenne a été 2,7 fois plus rapide : 5,3 secondes contre 14,2. 97 % des tâches ont été bien faites, contre 90 % pour l'interpréteur seul. Ce gain repose sur deux hypothèses ensemble : les habitudes ne sont compilées qu'à partir d'exécutions vérifiées, et les erreurs de l'interpréteur s'accumulent. La couverture dépend de la répétition : de 65 % avec une demande plate à 85 % avec une demande concentrée.
+
+**Les gardes décident de ce qui se passe quand le monde change.** Quand les interfaces ont changé, les gardes ont détecté les anciennes habitudes, sont revenues en arrière et ont recompilé : la réussite a tenu. Sans gardes, les anciennes habitudes ont continué à se tromper, et la réussite est tombée à environ 84 %. C'est le vieil échec de la RPA, reproduit : du code compilé rapide qui ne sait pas qu'il est cassé.
+
+![**Figure 6.** Le flux exécuté de quatre façons : appels au grand modèle par tâche, secondes par tâche, et tâches bien faites, par fenêtres de 2 000 tâches. La ligne pointillée marque le changement d'interfaces. Simulation ; code dans [sim.py](../../../posts/2026-12-04-fast-agentic-ai/sim.py) et [figs.py](../../../posts/2026-12-04-fast-agentic-ai/figs.py).](../../../posts/2026-12-04-fast-agentic-ai/figures/fig06.svg){fig-alt="Trois graphiques en courbes superposés, avec en abscisse les tâches vues, de 0 à 100 mille, intitulés Fewer calls, less time; with guards, no loss of success. Une ligne verticale pointillée à 50 mille porte a quarter of the busiest interfaces change. En haut, appels au grand modèle par tâche : la courbe ambre, grand modèle à chaque étape, reste vers 8 ; les habitudes avec gardes en vert et sans gardes en rouge pointillé descendent d'environ 5 à environ 2 ; la courbe sarcelle, habitudes puis tout petit modèle puis grand modèle, descend d'environ 4 à environ 1,3. Au milieu, secondes par tâche : ambre vers 14 ; vert et rouge descendent d'environ 10 à environ 5,3 ; sarcelle d'environ 8,5 à environ 4,4. En bas, tâches bien faites : ambre vers 90 % ; vert et sarcelle montent d'environ 93 et 95 à 97 et 98 %, avec une note guards catch the change ; rouge vers 96 % jusqu'au changement, puis tombe vers 84 et reste sous 87, avec une note without guards, errors stay."}
+
+**Le tout petit modèle.** Avec les trois, le grand modèle a été appelé 1,3 fois par tâche, la tâche moyenne a pris 4,4 secondes, et 98 % ont été bien faites. Le tout petit modèle compte surtout là où la compilation peine : avec une demande plate, les habitudes laissaient 35 % des tâches au grand modèle, et le tout petit modèle a ramené cette part à 15 %. Ces chiffres dépendent de la qualité du tout petit modèle, donc je l'ai fait varier. Avec un tout petit modèle juste sur 95 % des étapes, qui ne remarque que la moitié de ses erreurs, le grand modèle n'était appelé que 1,4 fois par tâche. Mais la réussite est tombée à 96,4 %, sous celle des habitudes seules. Un tout petit modèle qui ne sait pas quand il se trompe coûte de la précision ; la règle de retour compte autant que le modèle.
+
+![**Figure 7.** Qui fait le travail à la fin du flux, selon la concentration de la demande, pour trois conceptions. Chiffres ambre : la part laissée au grand modèle. Simulation ; code dans [sim.py](../../../posts/2026-12-04-fast-agentic-ai/sim.py) et [figs.py](../../../posts/2026-12-04-fast-agentic-ai/figs.py).](../../../posts/2026-12-04-fast-agentic-ai/figures/fig07.svg){fig-alt="Trois panneaux de barres empilées intitulés Who does the work. Chacun a cinq barres pour une concentration de la demande de 0,6, 0,8, 1,0, 1,2 et 1,4, et un axe vertical des tâches servies à la fin du flux, de 0 à 100 %. Panneau de gauche, Compiled habits, then the large model : la part verte des habitudes monte d'environ 65 à 85 % ; la part ambre laissée au grand modèle, indiquée en haut, baisse : 35, 33, 27, 19, 15. Panneau du milieu, A tiny model, then the large model : la part sarcelle claire du tout petit modèle est vers 75 à 78 % à chaque niveau ; chiffres ambre 22, 24, 25, 23, 22. Panneau de droite, Habits, a tiny model, then the large model : habitudes en vert de 67 à 85 %, une bande sarcelle claire au-dessus, plus large à gauche ; chiffres ambre 15, 17, 17, 15, 12. Une note dit the tiny model fills the gap. Une légende en bas : a habit, a tiny model, the large model."}
+
+J'ai construit ce jouet pour montrer une image ; il montre seulement que l'image est cohérente. Savoir si le vrai travail se répète autant, si de vraies gardes détectent autant, et si de vrais tout petits modèles savent quand ils se trompent, c'est l'affaire des prédictions.
+
+## 8. Prédictions et protocole de test
+
+- **P1. Couverture.** Dans un agent déployé sur des processus métier, les habitudes compilées à partir des exécutions précédentes servent au moins la moitié des exécutions suivantes. *Réfutée si* la couverture reste sous un tiers après dix mille exécutions d'un processus stable.
+- **P2. Vitesse.** Avec des outils qui répondent en 0,3 seconde environ ou moins, les exécutions d'habitudes sont au moins cinq fois plus rapides que les mêmes exécutions interprétées par un grand modèle. *Réfutée si* le gain est inférieur à deux.
+- **P3. Fiabilité.** Les exécutions d'habitudes réussissent au moins aussi souvent que les exécutions interprétées sur les mêmes genres de tâches, et de façon plus constante quand une tâche se répète. *Réfutée si* elles échouent plus souvent, ou plus silencieusement.
+- **P4. Gardes.** Après un changement d'interface, les habitudes gardées perdent brièvement de la couverture mais pas de réussite ; les habitudes sans gardes perdent de la réussite durablement. *Réfutée si* les gardes ne changent rien.
+- **P5. Un tout petit modèle suffit pour le reste.** Affiné sur les exécutions vérifiées d'un déploiement, un modèle de moins d'un milliard de paramètres, qui revient en arrière quand il n'est pas sûr, réussit les genres de tâches familiers aussi souvent que le grand modèle. *Réfutée si* il est en retrait de plus de cinq points, ou revient en arrière sur la plupart de ses tâches.
+- **P6. Sécurité.** Sur un banc d'essai d'injection de prompt, les attaques réussissent moins souvent contre les exécutions d'habitudes que contre les exécutions interprétées. *Réfutée si* le taux de réussite des attaques n'est pas plus bas.
+
+**Protocole.** Prendre les journaux d'un vrai déploiement d'agent, par exemple en service client ou en opérations financières. Les rejouer dans l'ordre chronologique, en compilant des habitudes et en entraînant un tout petit modèle à partir des premières exécutions. Sur les exécutions suivantes, mesurer la part servie par chaque partie, le temps, le coût et la réussite, comparés aux exécutions d'origine. Répéter chaque tâche plusieurs fois, comme dans le banc d'essai de service client [@yao2024taubench], mesure la constance. Pour P4, changer une interface exprès dans un bac à sable. La mesure du progrès est la part des exécutions qui ont encore besoin de l'interpréteur.
+
+## 9. Objections et limites
+
+- **« Le vrai travail est surtout une longue traîne. »** Alors il y a peu de chemins chauds, peu de choses sont compilées, et le grand modèle continue à interpréter, à juste titre. Les compilateurs à traces l'ont vécu : Firefox a abandonné TraceMonkey quand le code bifurquait trop pour ses traces. Les habitudes auront peut-être besoin de branches, comme dans l'induction de compétences [@shao2026nsi]. P1 le mesure ; je parie que la plupart des organisations sont plus répétitives que leurs logiciels ne le laissent croire.
+- **« Une mauvaise habitude, ou un tout petit modèle trop sûr de lui, fait des dégâts. »** C'est le vrai risque. Les déclencheurs doivent être prudents, et un tout petit modèle ne doit agir qu'au-dessus d'un seuil de confiance ajusté sur ses propres exécutions, comme le font les modèles de décision [@zhu2026jev]. Les étapes irréversibles gardent une personne à la porte.
+- **« Comment savoir qu'une exécution a réussi ? »** C'est mon hypothèse la plus forte. Ne compiler qu'à partir d'exécutions vérifiées : le résultat de l'outil lui-même, un test, une personne, ou l'absence de plainte après un certain temps. Là où la réussite ne peut pas être vérifiée, rien ne devrait être compilé.
+- **« Quelqu'un pourrait empoisonner les habitudes compilées. »** Une habitude est du code qui s'exécute sans modèle pour la surveiller. Il faut la traiter comme du code : la relire là où elle touche à l'argent ou aux données, et la signer.
+- **« Les grands modèles deviendront assez rapides et bon marché. »** La « leçon amère » met en garde contre les structures construites à la main [@sutton2019]. Mais rien ici n'est construit à la main : les habitudes et le tout petit modèle sont appris à partir des exécutions du grand modèle. Et un interpréteur moins cher reste un interpréteur : ses erreurs s'additionnent toujours au fil des étapes d'une longue tâche.
+
+## 10. Conclusion
+
+Nous avons déjà le jeu d'instructions, la documentation, l'interpréteur, un compilateur et un cache de code. Nous jetons la plupart de ce que produit le compilateur, gardons le reste sans gardes, et laissons l'interpréteur tourner sur des chemins qu'il a parcourus mille fois. Chaque environnement d'exécution rapide a trouvé la solution il y a longtemps : compiler les chemins chauds, les garder, et revenir en arrière quand une garde échoue. Les agents devraient faire de même.
+
+**Compiler la routine. Interpréter le nouveau.**
+
+::: {.read-next}
+**À lire ensuite** · [L'IA rapide](../2026-10-11-fast-ai/index.qmd)
+Le principe derrière cet article : apprendre lentement, une fois, et agir vite, à chaque fois.
+:::
+
+::: {.small}
+*Les opinions exprimées dans cet article sont les miennes et ne décrivent aucun produit ni aucun projet de mon employeur.*
+:::
+
+## Références
+
+::: {#refs}
+:::
