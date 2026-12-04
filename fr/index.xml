@@ -17,7 +17,394 @@
 <width>144</width>
 </image>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Tue, 24 Nov 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Fri, 04 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>L’IA agentique rapide</title>
+  <dc:creator>Stéphane Cuenat</dc:creator>
+  <link>https://scuenat.github.io/fr/posts/2026-12-04-fast-agentic-ai/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<div class="callout callout-style-simple callout-warning">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Article de position, décembre 2026. Provocateur, à dessein.</strong> J’énonce la thèse plus nettement que les preuves ne le permettent aujourd’hui ; la section 9 dit où elle est la plus faible. Il fait suite à mon essai <a href="../../../fr/posts/2026-10-11-fast-ai/index.html">L’IA rapide</a> et à mon analyse <a href="../../../fr/posts/2026-10-18-the-junior-colleague/index.html">Le collègue junior</a>. La simulation est un jouet : ses durées et ses probabilités sont mes hypothèses, pas des mesures. Le code est lié sous chaque figure. Les figures sont en anglais. <em>Traduit automatiquement de l’anglais ; quelques erreurs sont possibles. <a href="../../../posts/2026-12-04-fast-agentic-ai/index.html">Version originale</a>.</em></p>
+</div>
+</div>
+</div>
+<p><strong>Résumé.</strong> Les agents d’aujourd’hui sont des interpréteurs. Un grand modèle de langage décide du prochain appel d’outil à chaque étape de chaque exécution, même pour une tâche qu’il a faite mille fois. Pour le travail répété, ce n’est pas le bon rôle pour le modèle. Il devrait être un compilateur. Il devrait transformer ce qui a marché en programme, une <em>habitude</em> : des appels d’outils fixes, chacun gardé, sans modèle pour choisir les étapes. Quand une garde échoue, l’agent revient au modèle, comme un compilateur à la volée revient à son interpréteur. Les petits choix qui restent à l’exécution vont à un tout petit modèle. La pile agentique actuelle a toutes les autres parties d’un compilateur ; Code Mode compile même, puis jette le programme. J’appelle cela l’IA agentique rapide. Un modèle de coût, une simulation jouet et six prédictions la mettent à l’épreuve.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Thèses
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>Provocation.</strong> Pour le travail répété, le modèle de langage devrait compiler la boucle de l’agent, pas l’interpréter.</li>
+<li><strong>Le programme compilé est une habitude.</strong> Un déclencheur, des appels d’outils fixes, une garde sur chaque étape, et une trace de son origine.</li>
+<li><strong>Les gardes la rendent sûre.</strong> Quand une hypothèse casse, l’agent revient au modèle, comme le font les environnements d’exécution rapides depuis trente ans.</li>
+<li><strong>Ce qui reste à l’exécution est petit.</strong> Un tout petit modèle, entraîné sur ses quelques outils, peut faire ces choix.</li>
+<li><strong>La vitesse suit la partie la plus lente.</strong> À la fin, ce sont les outils qui fixent la limite.</li>
+<li><strong>Sécurité.</strong> L’ordre des appels d’outils est fixé avant l’arrivée de tout texte non fiable.</li>
+<li><strong>Limites.</strong> Le travail nouveau et ouvert reste interprété.</li>
+</ol>
+</div>
+</div>
+<section id="les-agents-sont-des-interpréteurs" class="level2">
+<h2 class="anchored" data-anchor-id="les-agents-sont-des-interpréteurs">1. Les agents sont des interpréteurs</h2>
+<p>Pensez à la route que vous prenez pour aller au travail. La première semaine, vous avez prévu chaque virage. Maintenant, vous ne réfléchissez à nouveau que quand la route est fermée. Vous avez compilé le trajet.</p>
+<p>Dans <a href="../../../fr/posts/2026-10-11-fast-ai/index.html">L’IA rapide</a>, je défendais ceci : apprendre lentement, une fois, et agir vite, à chaque fois. Les agents font l’inverse. Le schéma standard, ReAct, place une réflexion avant chaque action <span class="citation" data-cites="yao2023react">(Yao et al. 2023)</span>. Le modèle lit la situation, choisit un outil, lit le résultat, et choisit à nouveau. C’est ce que fait un interpréteur avec un programme : il lit chaque ligne et décide quoi faire, à chaque exécution. C’est le bon choix pour du code qu’on exécute une fois. C’est le mauvais pour du code qu’on exécute mille fois, et une grande partie du travail des agents s’exécute mille fois : le même circuit de facture, le même remboursement, le même rapport.</p>
+<p>Le coût n’est pas seulement le temps. Sur des tâches réalistes de service client, les meilleurs agents de mi-2024 réussissaient moins d’une fois sur deux. Exécutées huit fois, moins d’un quart des tâches de vente au détail réussissaient à chaque fois <span class="citation" data-cites="yao2024taubench">(Yao et al. 2024)</span>. Contrairement à un vrai interpréteur, le modèle décide aussi différemment d’une exécution à l’autre.</p>
+<blockquote class="blockquote">
+<p><strong>Pour le travail répété, le modèle de langage devrait être le compilateur de l’agent, pas son interpréteur.</strong></p>
+</blockquote>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../../../posts/2026-12-04-fast-agentic-ai/figures/fig01.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure 1. Une tâche de six appels d’outils, exécutée de trois façons. Interprétée par un grand modèle, un appel au modèle précède chaque appel d’outil. Interprétée par un tout petit modèle, ces appels sont dix fois plus courts. Compilée en habitude, les outils s’enchaînent. Durées supposées ; code dans figs.py."><img src="https://scuenat.github.io/posts/2026-12-04-fast-agentic-ai/figures/fig01.svg" class="img-fluid figure-img" alt="Une frise intitulée Interpret every step, or compile once? Ligne du haut, Interpreted by a large model : sept larges blocs ambre clair pour les appels au modèle alternent avec six fins blocs bleu marine pour les appels d'outils, jusqu'à 12,3 secondes ; une note dit the large model thinks before every step. Ligne du milieu, Interpreted by a tiny model : sept blocs sarcelle très fins alternent avec six blocs d'outils, jusqu'à 2,8 secondes ; une note dit a tiny model thinks too, but fast. Ligne du bas, Compiled, a habit : un court bloc vert pour reconnaître la tâche, puis six blocs d'outils à la suite, jusqu'à 1,9 seconde ; une note dit only the tools are left. Une légende explique les quatre couleurs, et un axe du temps va de 0 à 12 secondes."></a></p>
+<figcaption><strong>Figure 1.</strong> Une tâche de six appels d’outils, exécutée de trois façons. Interprétée par un grand modèle, un appel au modèle précède chaque appel d’outil. Interprétée par un tout petit modèle, ces appels sont dix fois plus courts. Compilée en habitude, les outils s’enchaînent. Durées supposées ; code dans <a href="../../../posts/2026-12-04-fast-agentic-ai/figs.py">figs.py</a>.</figcaption>
+</figure>
+</div>
+</section>
+<section id="un-compilateur-auquel-il-manque-une-pièce" class="level2">
+<h2 class="anchored" data-anchor-id="un-compilateur-auquel-il-manque-une-pièce">2. Un compilateur auquel il manque une pièce</h2>
+<p>Lisez la pile agentique actuelle comme une chaîne de compilation, et presque toutes les pièces sont déjà là.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../../../posts/2026-12-04-fast-agentic-ai/figures/fig02.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure 2. La pile agentique actuelle, lue comme les parties d’un compilateur. Placement de moi ; code dans figs.py."><img src="https://scuenat.github.io/posts/2026-12-04-fast-agentic-ai/figures/fig02.svg" class="img-fluid figure-img" alt="Un tableau à deux colonnes intitulé Today's agent stack, read as a compiler. À gauche, la partie d'un compilateur ; à droite, ce que les agents ont aujourd'hui. Instruction set : les descriptions d'outils MCP, 2025. Documentation : Agent Skills, 2025. Interpreter : ReAct, 2023, un grand modèle avant chaque appel d'outil. Compiler, output thrown away : ReWOO 2023, LLMCompiler 2024, CaMeL et Code Mode 2025. Code cache : mise en cache de plans 2025, mémoire de workflows 2024, induction de compétences 2025 et 2026. Surlignée en vert, Hot paths compiled, with guards : manquant ; cet article, les habitudes ; la RPA et Arazzo sont compilés à la main, sans gardes. Run-time helpers : petits modèles d'appel d'outils 2024 et 2025, modèles de décision et actions spéculatives 2025 et 2026."></a></p>
+<figcaption><strong>Figure 2.</strong> La pile agentique actuelle, lue comme les parties d’un compilateur. Placement de moi ; code dans <a href="../../../posts/2026-12-04-fast-agentic-ai/figs.py">figs.py</a>.</figcaption>
+</figure>
+</div>
+<p><strong>Le jeu d’instructions.</strong> Avec le Model Context Protocol, tout service décrit ses fonctions pour qu’un agent les appelle <span class="citation" data-cites="mcpspec2025">(Model Context Protocol 2025)</span>. MCP dit ce que la machine sait faire, comme je l’écrivais dans <a href="../../../fr/posts/2026-10-20-the-interface-is-data/index.html">L’interface est une donnée</a>. Il ne dit rien de qui décide quel appel vient ensuite.</p>
+<p><strong>La documentation.</strong> Les Agent Skills rangent une procédure dans un dossier d’instructions et de scripts, chargé seulement quand une tâche en a besoin <span class="citation" data-cites="anthropic2025skills">(B. Zhang et al. 2025)</span>. Une compétence est écrite pour que le modèle la lise, comme un manuel. Le modèle décide toujours de chaque étape.</p>
+<p><strong>Un compilateur dont on jette le résultat.</strong> ReWOO planifiait toute la tâche avant de lire le moindre résultat <span class="citation" data-cites="xu2023rewoo">(Xu et al. 2023)</span>. LLMCompiler, fidèle à son nom, transformait une requête en graphe d’appels et les exécutait en parallèle, jusqu’à 3,7 fois plus vite que ReAct <span class="citation" data-cites="kim2024llmcompiler">(Kim et al. 2024)</span>. Code Mode va le plus loin : il transforme les outils MCP en interface de programmation, et le modèle écrit un programme contre elle, parce que les modèles ont vu bien plus de code que d’appels d’outils <span class="citation" data-cites="varda2025codemode">(Varda et Pai 2025)</span>. Anthropic a fait de même ; dans un exemple, l’usage de jetons est passé de 150 000 à 2 000 <span class="citation" data-cites="jones2025codeexec">(Jones et Kelly 2025)</span>. Chacun de ces systèmes compile. Chacun jette le résultat quand la requête est terminée. La requête identique suivante paie à nouveau la même compilation.</p>
+<p><strong>Un cache de code.</strong> Certains travaux gardent ce qui a été compilé. La mise en cache de plans agentiques adapte des plans d’exécutions précédentes, divisant le coût par deux environ et réduisant la latence d’un quart environ <span class="citation" data-cites="zhang2025plancaching">(Q. Zhang et al. 2025)</span>. Voyager et ExpeL gardaient des bibliothèques de compétences et de leçons <span class="citation" data-cites="wang2023voyager zhao2024expel">(G. Wang et al. 2024; Zhao et al. 2024)</span>. Agent Workflow Memory et l’induction de compétences transforment des traces en workflows réutilisables et en programmes vérifiés <span class="citation" data-cites="wang2024awm wang2025asi">(Z. Z. Wang et al. 2024; Wang et al. 2025)</span>. En 2026, une méthode a appris des compétences avec des branches explicites <span class="citation" data-cites="shao2026nsi">(Shao et al. 2026)</span>, et SPACE a réduit jusqu’à 78,9 % les tours de décision <span class="citation" data-cites="yang2026space">(Yang et al. 2026)</span>. Mais aucun n’exécute un plan gardé sans modèle à chaque étape, et aucun ne vérifie que le plan convient encore avant de l’exécuter.</p>
+<p><strong>Des aides à l’exécution.</strong> Les actions spéculatives laissent un modèle rapide deviner l’étape suivante, conservée seulement si le modèle lent est d’accord <span class="citation" data-cites="ye2025speculative li2026speculate">(Ye et al. 2026; Li et al. 2026)</span>. De petits modèles de décision, utilisés seulement quand ils sont confiants, ont rendu un agent de service client simulé 86,3 % moins cher et 2,5 fois plus rapide, en perdant moins de 3 points de réussite <span class="citation" data-cites="zhu2026jev">(Zhu et al. 2026)</span>. Je les ai analysés dans <a href="../../../fr/posts/2026-10-18-the-junior-colleague/index.html">Le collègue junior</a>.</p>
+<p><strong>Ce qui manque.</strong> L’automatisation robotisée des processus, la RPA, exécute depuis des années des scripts fixes sur des écrans de gestion <span class="citation" data-cites="vanderaalst2018rpa">(Aalst et al. 2018)</span>, et Arazzo écrit des workflows d’API sous forme de données <span class="citation" data-cites="arazzo2024">(OpenAPI Initiative 2024)</span>. C’est du code compilé, écrit à la main, sans gardes et sans interpréteur vers lequel revenir. Il casse en silence quand un écran change. Ce qui manque aux agents, c’est la compilation automatique des chemins qu’ils répètent, avec des vérifications, et un chemin de retour quand une vérification échoue.</p>
+</section>
+<section id="compiler-les-chemins-chauds-les-garder-revenir-en-arrière" class="level2">
+<h2 class="anchored" data-anchor-id="compiler-les-chemins-chauds-les-garder-revenir-en-arrière">3. Compiler les chemins chauds, les garder, revenir en arrière</h2>
+<p>Les environnements d’exécution rapides, de Self dans les années 1990 aux moteurs JavaScript d’aujourd’hui, ont résolu ce problème il y a longtemps. Ils commencent par interpréter. Ils comptent les chemins qui reviennent souvent. Ils compilent ces chemins chauds, spécialisés selon ce qu’ils ont vu : cette variable était toujours un nombre, cette branche était toujours prise. Chaque hypothèse reçoit une <em>garde</em>, une vérification peu coûteuse dans le code compilé. Quand une garde échoue, l’environnement quitte le code compilé et revient à l’interpréteur <span class="citation" data-cites="gal2009tracemonkey">(Gal et al. 2009)</span>. Ce retour, la désoptimisation, a été construit pour Self en 1992, d’abord pour déboguer du code optimisé <span class="citation" data-cites="holzle1992deopt">(Hölzle et al. 1992)</span> ; les environnements plus récents l’utilisent dès qu’une garde échoue. Ce sont les gardes qui rendent la compilation correcte. Quand un bogue en supprime une, les navigateurs ont certaines de leurs pires failles de sécurité, et c’est pourquoi les gardes d’une habitude doivent être relues comme du code.</p>
+<p>Un agent peut faire de même. Sur tout ce qui est nouveau, le grand modèle interprète, comme aujourd’hui, et chaque exécution laisse une trace de ses appels d’outils. Quand le même genre de demande est résolu de la même façon trois fois, et que chaque exécution est vérifiée, l’agent compile la séquence en habitude. Une habitude a un <em>déclencheur</em> qui dit quand elle s’applique, et une étape de <em>remplissage</em> qui tire les détails de la demande. Viennent ensuite des appels d’outils fixes, chacun avec une <em>garde</em>, et une <em>provenance</em> qui note d’où vient l’habitude.</p>
+<p>Une garde vérifie les hypothèses d’une étape avant qu’elle s’exécute, et son résultat après. Quand l’une échoue, le grand modèle reprend à cette étape, avec les résultats déjà obtenus, comme un environnement d’exécution reprend son interpréteur au milieu d’une fonction. Les étapes déjà faites restent faites. Les gardes viennent des exécutions elles-mêmes : chacune vérifie qu’un résultat a la forme et les valeurs qu’il avait dans toutes les exécutions dont l’habitude est issue. Le grand modèle peut ajouter des vérifications ; une personne en ajoute là où l’argent circule. Les gens font de même : une habitude est une chaîne d’actions qui demandait autrefois de l’attention et qui s’exécute maintenant d’un seul bloc, déclenchée par le contexte <span class="citation" data-cites="dezfouli2012habits wood2016habit">(Dezfouli et Balleine 2012; Wood et Rünger 2016)</span>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../../../posts/2026-12-04-fast-agentic-ai/figures/fig03.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure 3. Une habitude compilée, sur un exemple à moi : payer une facture fournisseur comme le mois dernier. Six appels fixes, chacun suivi d’une garde ou, à l’étape irréversible, de l’accord d’une personne. Schéma, de moi ; code dans figs.py."><img src="https://scuenat.github.io/posts/2026-12-04-fast-agentic-ai/figures/fig03.svg" class="img-fluid figure-img" alt="Une fiche intitulée What a habit is, avec le sous-titre a small program the agent wrote for itself, from what worked. La fiche à bord vert porte HABIT : Pay a supplier invoice, as last month. Deux lignes de code : quand l'intention est pay_invoice et que le fournisseur a déjà été payé ; remplir invoice_id, amount, currency avec un petit modèle. Six étapes numérotées : find_invoice, get_supplier, convert, pay, post_ledger, send_message. À côté de chaque étape, une garde verte : la facture existe et est approuvée ; coordonnées bancaires inchangées ; taux de moins d'une heure ; écriture équilibrée ; message remis. L'étape 4, pay, a une porte rouge : au-delà du plafond, demander à une personne. Un pied de fiche indique appris de 14 exécutions réussies, vérifié il y a 2 jours, version 3. À droite, quatre courtes explications : Trigger, Steps, Guards et Provenance."></a></p>
+<figcaption><strong>Figure 3.</strong> Une habitude compilée, sur un exemple à moi : payer une facture fournisseur comme le mois dernier. Six appels fixes, chacun suivi d’une garde ou, à l’étape irréversible, de l’accord d’une personne. Schéma, de moi ; code dans <a href="../../../posts/2026-12-04-fast-agentic-ai/figs.py">figs.py</a>.</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../../../posts/2026-12-04-fast-agentic-ai/figures/fig04.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure 4. Un agent compilé. Flèches rouges : un retour quand une vérification échoue. Flèches violettes : le grand modèle qui compile les habitudes et entraîne le tout petit modèle. Schéma, de moi ; code dans figs.py."><img src="https://scuenat.github.io/posts/2026-12-04-fast-agentic-ai/figures/fig04.svg" class="img-fluid figure-img" alt="Un schéma de flux intitulé A compiled agent. À gauche, Request, Pay invoice 4471 as usual, flèche vers Recognise, le genre de tâche et ses détails. De Recognise partent trois flèches : fits, vers une boîte verte 1 A compiled habit, appels d'outils fixes avec une garde sur chacun, aucun modèle ne choisit, environ 2 secondes ; familiar, vers une boîte sarcelle 2 A tiny model, les petits choix qui restent à l'exécution, environ 3 secondes ; new, vers une boîte ambre 3 The large model, qui interprète le travail nouveau et ce que les autres lui renvoient, environ 12 secondes. Des flèches rouges en pointillé descendent de l'habitude vers le tout petit modèle, a guard fails: fall back, et du tout petit modèle vers le grand, unsure: fall back. Les trois boîtes mènent à Done, checked and traced. Des flèches violettes en pointillé montent du grand modèle vers les deux autres ; une légende dit que le grand modèle compile les habitudes et entraîne le tout petit modèle."></a></p>
+<figcaption><strong>Figure 4.</strong> Un agent compilé. Flèches rouges : un retour quand une vérification échoue. Flèches violettes : le grand modèle qui compile les habitudes et entraîne le tout petit modèle. Schéma, de moi ; code dans <a href="../../../posts/2026-12-04-fast-agentic-ai/figs.py">figs.py</a>.</figcaption>
+</figure>
+</div>
+</section>
+<section id="ce-qui-reste-à-lexécution" class="level2">
+<h2 class="anchored" data-anchor-id="ce-qui-reste-à-lexécution">4. Ce qui reste à l’exécution</h2>
+<p>Une habitude compilée ne couvre pas tout. Entre une séquence fixe et un problème ouvert, il y a du travail familier mais pas identique. Les outils sont les mêmes ; il reste un petit choix, par exemple lequel de deux fournisseurs utiliser. Renvoyer ce choix au grand modèle gaspille l’essentiel de ce que la compilation a fait gagner. Un tout petit modèle peut le faire.</p>
+<p>Les éléments vont dans le même sens. TinyAgent a affiné un modèle de 1,1 milliard de paramètres pour piloter les applications d’un ordinateur portable ; il réussissait 80 % de ses tâches de test, contre 79 % pour GPT-4-Turbo, et tournait sur le portable <span class="citation" data-cites="erdogan2024tinyagent">(Erdogan et al. 2024)</span>. Avant l’affinage, il en réussissait 13 %. Salesforce a entraîné une famille de modèles pour l’appel de fonctions, à partir d’un milliard de paramètres <span class="citation" data-cites="zhang2024xlam">(J. Zhang et al. 2025)</span>. FunctionGemma a 270 millions de paramètres. Sur une tâche d’actions sur téléphone, l’affinage a fait passer sa précision de 58 % à 85 %, et il est conçu pour confier les demandes plus difficiles à un modèle plus grand <span class="citation" data-cites="google2025functiongemma">(Google 2025)</span>. Le même schéma revient à chaque fois : un tout petit modèle est mauvais en tout, et bon sur ses quelques outils une fois entraîné dessus. D’autres soutiennent que les petits modèles devraient être le choix par défaut des agents <span class="citation" data-cites="belcak2025slm">(Belcak et al. 2025)</span>. Plusieurs de ces spécialistes, un par service, correspondent à la forme que je décrivais dans <a href="../../../fr/posts/2026-10-17-an-ecosystem-not-an-oracle/index.html">Un écosystème, pas un oracle</a>.</p>
+<p>Le tout petit modèle suit la même règle que l’habitude : quand il n’est pas sûr, il revient en arrière. Ses données d’entraînement viennent des exécutions vérifiées du grand modèle. Le grand modèle compile deux fois : en habitudes, et dans les poids du tout petit modèle.</p>
+</section>
+<section id="vitesse-et-fiabilité" class="level2">
+<h2 class="anchored" data-anchor-id="vitesse-et-fiabilité">5. Vitesse et fiabilité</h2>
+<p><strong>Vitesse.</strong> Une étape interprétée paie un appel au modèle et un appel d’outil. Une habitude paie la reconnaissance de la tâche, le remplissage de ses détails, et les appels d’outils. Mais seules les tâches qu’elle sert vont plus vite. C’est la loi d’Amdahl : la partie qu’on n’accélère pas fixe la limite. Quand la moitié des tâches est servie, le gain est inférieur à deux. Quand presque toutes le sont, il ne reste que le temps des outils. Le plafond est alors d’environ six fois avec mes hypothèses, quinze avec des outils qui répondent en un dixième de seconde, et moins de trois avec des outils qui prennent une seconde. Le gain arrive donc tard, et à la fin ce sont les outils qui fixent la limite. L’IA agentique rapide a besoin d’interfaces rapides.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../../../posts/2026-12-04-fast-agentic-ai/figures/fig05.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure 5. Une loi de la partie la plus lente : le gain de vitesse selon la part des tâches servies par une habitude, pour trois vitesses d’outils. Le point est la simulation avec habitudes. Modèle de coût, de moi ; code dans figs.py."><img src="https://scuenat.github.io/posts/2026-12-04-fast-agentic-ai/figures/fig05.svg" class="img-fluid figure-img" alt="Un graphique en courbes intitulé A law of the slowest part. L'axe horizontal est la part des tâches servies par une habitude, de 0 à 100 % ; l'axe vertical est le gain de vitesse par rapport à l'agent seul, de 1 à 16. Trois courbes partent de 1 et restent sous 2 jusqu'à 50 %, marqué par une ligne verticale half the tasks: under twice as fast. Puis elles montent fortement : outils rapides, 0,1 seconde, en sarcelle, jusqu'à environ 15 ; 0,3 seconde, en bleu marine, jusqu'à environ 6,4 ; outils lents, 1 seconde, en prune, jusqu'à environ 2,7. Un point bleu marine pour la simulation se trouve sur la courbe du milieu vers 73 % et 2,7. Des notes disent the gain comes late et the tools are now the bottleneck."></a></p>
+<figcaption><strong>Figure 5.</strong> Une loi de la partie la plus lente : le gain de vitesse selon la part des tâches servies par une habitude, pour trois vitesses d’outils. Le point est la simulation avec habitudes. Modèle de coût, de moi ; code dans <a href="../../../posts/2026-12-04-fast-agentic-ai/figs.py">figs.py</a>.</figcaption>
+</figure>
+</div>
+<p><strong>Fiabilité.</strong> Les erreurs d’un interpréteur se multiplient : à 98,5 % par étape, une tâche de sept étapes est entièrement juste environ 90 % du temps. Pire, un modèle qui a fait une erreur a plus de chances d’en faire une autre <span class="citation" data-cites="sinha2025illusion">(Sinha et al. 2026)</span>. Le code compilé rejoue une séquence qui a déjà marché, donc son risque est par exécution, pas par étape : être appliqué là où il ne convient pas. Il n’a tort en silence que s’il ne convient pas <em>et</em> qu’aucune garde ne le remarque. Sinon, il a raison, ou il revient en arrière. C’est aussi ce que veulent les auditeurs : la même entrée donne le même chemin, et le chemin se lit.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Pour qui aime les équations
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Notons <img src="https://latex.codecogs.com/png.latex?n"> le nombre d’appels d’outils d’une tâche, <img src="https://latex.codecogs.com/png.latex?t_L"> un appel au grand modèle qui choisit une étape, <img src="https://latex.codecogs.com/png.latex?t_s"> un appel au tout petit modèle, <img src="https://latex.codecogs.com/png.latex?t_T"> un appel d’outil, <img src="https://latex.codecogs.com/png.latex?t_m"> la reconnaissance de la tâche et <img src="https://latex.codecogs.com/png.latex?t_f"> le remplissage de ses détails. Une tâche coûte</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AT_%7B%5Ctext%7Bgrand%7D%7D%20=%20n%5C,(t_L%20+%20t_T)%20+%20t_L,%20%5Cqquad%20T_%7B%5Ctext%7Bpetit%7D%7D%20=%20n%5C,(t_s%20+%20t_T)%20+%20t_s,%20%5Cqquad%20T_%7B%5Ctext%7Bhabitude%7D%7D%20=%20t_m%20+%20t_f%20+%20n%5C,t_T%20.%0A"></p>
+<p>Si une habitude sert une part <img src="https://latex.codecogs.com/png.latex?h"> des tâches et le grand modèle le reste, le temps moyen par tâche et le gain sont</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbar%20T%20=%20h%5C,T_%7B%5Ctext%7Bhabitude%7D%7D%20+%20(1-h)%5C,(T_%7B%5Ctext%7Bgrand%7D%7D%20+%20t_m),%20%5Cqquad%20S(h)%20=%20%5Cfrac%7BT_%7B%5Ctext%7Bgrand%7D%7D%7D%7B%5Cbar%20T%7D,%0A"></p>
+<p>et pour <img src="https://latex.codecogs.com/png.latex?n"> grand, le plafond <img src="https://latex.codecogs.com/png.latex?S(1)"> tend vers <img src="https://latex.codecogs.com/png.latex?(t_L%20+%20t_T)/t_T">.</p>
+<p>Si le modèle choisit chaque étape correctement avec la probabilité <img src="https://latex.codecogs.com/png.latex?p">, une exécution est entièrement juste avec la probabilité <img src="https://latex.codecogs.com/png.latex?p%5En">. Si une habitude est appliquée là où elle ne convient pas avec la probabilité <img src="https://latex.codecogs.com/png.latex?%5Cvarepsilon">, et qu’une garde détecte l’erreur avec la probabilité <img src="https://latex.codecogs.com/png.latex?g">, une exécution d’habitude a tort en silence avec la probabilité <img src="https://latex.codecogs.com/png.latex?%5Cvarepsilon(1-g)">.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="deux-arguments-de-plus" class="level2">
+<h2 class="anchored" data-anchor-id="deux-arguments-de-plus">6. Deux arguments de plus</h2>
+<p><strong>La sécurité par construction.</strong> L’injection de prompt, c’est du texte dans un courriel ou une page web qui dit au modèle de faire autre chose. Une défense solide consiste à fixer le plan des appels d’outils <em>avant</em> de lire toute donnée non fiable : le texte injecté peut alors changer des valeurs, mais pas l’ordre des actions. CaMeL repose sur cette séparation <span class="citation" data-cites="debenedetti2025camel">(Debenedetti et al. 2025)</span>, et un catalogue de défenses de 2025 range « planifier puis exécuter » parmi ses modèles <span class="citation" data-cites="beurerkellner2025patterns">(Beurer-Kellner et al. 2025)</span>. Une exécution d’habitude suit ce modèle par construction. Une exécution qui revient en arrière ne le suit pas, donc ce retour a besoin des mêmes défenses que tout agent. L’étape de remplissage lit aussi du texte non fiable, donc ses sorties demandent de la prudence, comme dans <a href="../../../fr/posts/2026-11-01-the-context-is-the-wire/index.html">Le contexte est le fil</a>.</p>
+<p><strong>Le code compilé peut avoir un propriétaire.</strong> Une habitude est un petit programme avec un historique : on peut la relire, la tester, la versionner, la signer et la retirer. Le raisonnement privé du modèle devient un bien partagé, comme les « habitudes d’outils précis » que je proposais de publier dans <a href="../../../fr/posts/2026-10-30-a-grammar-for-tools/index.html">Une grammaire pour les outils</a>.</p>
+</section>
+<section id="une-simulation-jouet" class="level2">
+<h2 class="anchored" data-anchor-id="une-simulation-jouet">7. Une simulation jouet</h2>
+<p>J’ai simulé 100 000 tâches d’agent de 20 000 genres. La fréquence de retour de chaque genre suit une loi de puissance, la forme habituelle de la demande : quelques genres sont courants, la plupart sont rares. Une tâche sur dix est unique et ne revient jamais. Chaque genre demande de trois à dix appels d’outils. À mi-parcours, un quart des cent genres les plus fréquents changent d’interface. J’ai fait tourner le flux de cinq façons : interprété par le grand modèle seul ; avec des habitudes compilées devant lui, avec et sans gardes ; avec un tout petit modèle devant lui ; et avec les trois. Chaque hypothèse est dans le tableau ; aucune n’est mesurée.</p>
+<table class="caption-top table">
+<caption><strong>Tableau 1.</strong> Hypothèses de la simulation. Toutes se changent dans sim.py.</caption>
+<colgroup>
+<col style="width: 38%">
+<col style="width: 22%">
+<col style="width: 40%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Hypothèse</th>
+<th>Valeur</th>
+<th>Pourquoi cette valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Appel au grand modèle qui choisit une étape</td>
+<td>1,5 s</td>
+<td>Ordre de grandeur d’un appel à un modèle hébergé, réponse courte</td>
+</tr>
+<tr class="even">
+<td>Appel au tout petit modèle qui choisit une étape</td>
+<td>0,15 s</td>
+<td>Un modèle de moins d’un milliard de paramètres, sur la même machine</td>
+</tr>
+<tr class="odd">
+<td>Appel d’outil</td>
+<td>0,3 s</td>
+<td>Un service web typique ; de 0,1 à 1 s dans le modèle de coût</td>
+</tr>
+<tr class="even">
+<td>Reconnaître la tâche ; remplir ses détails</td>
+<td>0,02 s ; 0,1 s</td>
+<td>Une recherche ; un appel à un petit modèle</td>
+</tr>
+<tr class="odd">
+<td>Le grand modèle choisit une étape juste</td>
+<td>98,5 %</td>
+<td>Donne environ 90 % de réussite, un bon agent actuel</td>
+</tr>
+<tr class="even">
+<td>Le tout petit modèle choisit une étape juste</td>
+<td>98 %, travail familier seulement</td>
+<td>Abaissé jusqu’à 95 %</td>
+</tr>
+<tr class="odd">
+<td>Le tout petit modèle remarque son erreur</td>
+<td>80 %</td>
+<td>Abaissé jusqu’à 50 % ; il revient alors en arrière</td>
+</tr>
+<tr class="even">
+<td>Mauvaise habitude choisie ; la garde la détecte</td>
+<td>1 % ; 97 %</td>
+<td>Un bon déclencheur ; des vérifications peu coûteuses</td>
+</tr>
+<tr class="odd">
+<td>Réussites avant de compiler une habitude</td>
+<td>3</td>
+<td>De 1 à 10</td>
+</tr>
+<tr class="even">
+<td>Après une garde échouée</td>
+<td>le grand modèle refait toute la tâche</td>
+<td>Prudent : un vrai retour reprend à l’étape échouée</td>
+</tr>
+<tr class="odd">
+<td>La réussite est connue après chaque exécution</td>
+<td>oui</td>
+<td>Une hypothèse forte ; voir la section 9</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Les habitudes compilées.</strong> Sur les dix mille dernières tâches, les habitudes en ont servi 73 %. Le grand modèle a été appelé 2,1 fois par tâche au lieu de 8,1, et la tâche moyenne a été 2,7 fois plus rapide : 5,3 secondes contre 14,2. 97 % des tâches ont été bien faites, contre 90 % pour l’interpréteur seul. Ce gain repose sur deux hypothèses ensemble : les habitudes ne sont compilées qu’à partir d’exécutions vérifiées, et les erreurs de l’interpréteur s’accumulent. La couverture dépend de la répétition : de 65 % avec une demande plate à 85 % avec une demande concentrée.</p>
+<p><strong>Les gardes décident de ce qui se passe quand le monde change.</strong> Quand les interfaces ont changé, les gardes ont détecté les anciennes habitudes, sont revenues en arrière et ont recompilé : la réussite a tenu. Sans gardes, les anciennes habitudes ont continué à se tromper, et la réussite est tombée à environ 84 %. C’est le vieil échec de la RPA, reproduit : du code compilé rapide qui ne sait pas qu’il est cassé.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../../../posts/2026-12-04-fast-agentic-ai/figures/fig06.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure 6. Le flux exécuté de quatre façons : appels au grand modèle par tâche, secondes par tâche, et tâches bien faites, par fenêtres de 2 000 tâches. La ligne pointillée marque le changement d’interfaces. Simulation ; code dans sim.py et figs.py."><img src="https://scuenat.github.io/posts/2026-12-04-fast-agentic-ai/figures/fig06.svg" class="img-fluid figure-img" alt="Trois graphiques en courbes superposés, avec en abscisse les tâches vues, de 0 à 100 mille, intitulés Fewer calls, less time; with guards, no loss of success. Une ligne verticale pointillée à 50 mille porte a quarter of the busiest interfaces change. En haut, appels au grand modèle par tâche : la courbe ambre, grand modèle à chaque étape, reste vers 8 ; les habitudes avec gardes en vert et sans gardes en rouge pointillé descendent d'environ 5 à environ 2 ; la courbe sarcelle, habitudes puis tout petit modèle puis grand modèle, descend d'environ 4 à environ 1,3. Au milieu, secondes par tâche : ambre vers 14 ; vert et rouge descendent d'environ 10 à environ 5,3 ; sarcelle d'environ 8,5 à environ 4,4. En bas, tâches bien faites : ambre vers 90 % ; vert et sarcelle montent d'environ 93 et 95 à 97 et 98 %, avec une note guards catch the change ; rouge vers 96 % jusqu'au changement, puis tombe vers 84 et reste sous 87, avec une note without guards, errors stay."></a></p>
+<figcaption><strong>Figure 6.</strong> Le flux exécuté de quatre façons : appels au grand modèle par tâche, secondes par tâche, et tâches bien faites, par fenêtres de 2 000 tâches. La ligne pointillée marque le changement d’interfaces. Simulation ; code dans <a href="../../../posts/2026-12-04-fast-agentic-ai/sim.py">sim.py</a> et <a href="../../../posts/2026-12-04-fast-agentic-ai/figs.py">figs.py</a>.</figcaption>
+</figure>
+</div>
+<p><strong>Le tout petit modèle.</strong> Avec les trois, le grand modèle a été appelé 1,3 fois par tâche, la tâche moyenne a pris 4,4 secondes, et 98 % ont été bien faites. Le tout petit modèle compte surtout là où la compilation peine : avec une demande plate, les habitudes laissaient 35 % des tâches au grand modèle, et le tout petit modèle a ramené cette part à 15 %. Ces chiffres dépendent de la qualité du tout petit modèle, donc je l’ai fait varier. Avec un tout petit modèle juste sur 95 % des étapes, qui ne remarque que la moitié de ses erreurs, le grand modèle n’était appelé que 1,4 fois par tâche. Mais la réussite est tombée à 96,4 %, sous celle des habitudes seules. Un tout petit modèle qui ne sait pas quand il se trompe coûte de la précision ; la règle de retour compte autant que le modèle.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../../../posts/2026-12-04-fast-agentic-ai/figures/fig07.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure 7. Qui fait le travail à la fin du flux, selon la concentration de la demande, pour trois conceptions. Chiffres ambre : la part laissée au grand modèle. Simulation ; code dans sim.py et figs.py."><img src="https://scuenat.github.io/posts/2026-12-04-fast-agentic-ai/figures/fig07.svg" class="img-fluid figure-img" alt="Trois panneaux de barres empilées intitulés Who does the work. Chacun a cinq barres pour une concentration de la demande de 0,6, 0,8, 1,0, 1,2 et 1,4, et un axe vertical des tâches servies à la fin du flux, de 0 à 100 %. Panneau de gauche, Compiled habits, then the large model : la part verte des habitudes monte d'environ 65 à 85 % ; la part ambre laissée au grand modèle, indiquée en haut, baisse : 35, 33, 27, 19, 15. Panneau du milieu, A tiny model, then the large model : la part sarcelle claire du tout petit modèle est vers 75 à 78 % à chaque niveau ; chiffres ambre 22, 24, 25, 23, 22. Panneau de droite, Habits, a tiny model, then the large model : habitudes en vert de 67 à 85 %, une bande sarcelle claire au-dessus, plus large à gauche ; chiffres ambre 15, 17, 17, 15, 12. Une note dit the tiny model fills the gap. Une légende en bas : a habit, a tiny model, the large model."></a></p>
+<figcaption><strong>Figure 7.</strong> Qui fait le travail à la fin du flux, selon la concentration de la demande, pour trois conceptions. Chiffres ambre : la part laissée au grand modèle. Simulation ; code dans <a href="../../../posts/2026-12-04-fast-agentic-ai/sim.py">sim.py</a> et <a href="../../../posts/2026-12-04-fast-agentic-ai/figs.py">figs.py</a>.</figcaption>
+</figure>
+</div>
+<p>J’ai construit ce jouet pour montrer une image ; il montre seulement que l’image est cohérente. Savoir si le vrai travail se répète autant, si de vraies gardes détectent autant, et si de vrais tout petits modèles savent quand ils se trompent, c’est l’affaire des prédictions.</p>
+</section>
+<section id="prédictions-et-protocole-de-test" class="level2">
+<h2 class="anchored" data-anchor-id="prédictions-et-protocole-de-test">8. Prédictions et protocole de test</h2>
+<ul>
+<li><strong>P1. Couverture.</strong> Dans un agent déployé sur des processus métier, les habitudes compilées à partir des exécutions précédentes servent au moins la moitié des exécutions suivantes. <em>Réfutée si</em> la couverture reste sous un tiers après dix mille exécutions d’un processus stable.</li>
+<li><strong>P2. Vitesse.</strong> Avec des outils qui répondent en 0,3 seconde environ ou moins, les exécutions d’habitudes sont au moins cinq fois plus rapides que les mêmes exécutions interprétées par un grand modèle. <em>Réfutée si</em> le gain est inférieur à deux.</li>
+<li><strong>P3. Fiabilité.</strong> Les exécutions d’habitudes réussissent au moins aussi souvent que les exécutions interprétées sur les mêmes genres de tâches, et de façon plus constante quand une tâche se répète. <em>Réfutée si</em> elles échouent plus souvent, ou plus silencieusement.</li>
+<li><strong>P4. Gardes.</strong> Après un changement d’interface, les habitudes gardées perdent brièvement de la couverture mais pas de réussite ; les habitudes sans gardes perdent de la réussite durablement. <em>Réfutée si</em> les gardes ne changent rien.</li>
+<li><strong>P5. Un tout petit modèle suffit pour le reste.</strong> Affiné sur les exécutions vérifiées d’un déploiement, un modèle de moins d’un milliard de paramètres, qui revient en arrière quand il n’est pas sûr, réussit les genres de tâches familiers aussi souvent que le grand modèle. <em>Réfutée si</em> il est en retrait de plus de cinq points, ou revient en arrière sur la plupart de ses tâches.</li>
+<li><strong>P6. Sécurité.</strong> Sur un banc d’essai d’injection de prompt, les attaques réussissent moins souvent contre les exécutions d’habitudes que contre les exécutions interprétées. <em>Réfutée si</em> le taux de réussite des attaques n’est pas plus bas.</li>
+</ul>
+<p><strong>Protocole.</strong> Prendre les journaux d’un vrai déploiement d’agent, par exemple en service client ou en opérations financières. Les rejouer dans l’ordre chronologique, en compilant des habitudes et en entraînant un tout petit modèle à partir des premières exécutions. Sur les exécutions suivantes, mesurer la part servie par chaque partie, le temps, le coût et la réussite, comparés aux exécutions d’origine. Répéter chaque tâche plusieurs fois, comme dans le banc d’essai de service client <span class="citation" data-cites="yao2024taubench">(Yao et al. 2024)</span>, mesure la constance. Pour P4, changer une interface exprès dans un bac à sable. La mesure du progrès est la part des exécutions qui ont encore besoin de l’interpréteur.</p>
+</section>
+<section id="objections-et-limites" class="level2">
+<h2 class="anchored" data-anchor-id="objections-et-limites">9. Objections et limites</h2>
+<ul>
+<li><strong>« Le vrai travail est surtout une longue traîne. »</strong> Alors il y a peu de chemins chauds, peu de choses sont compilées, et le grand modèle continue à interpréter, à juste titre. Les compilateurs à traces l’ont vécu : Firefox a abandonné TraceMonkey quand le code bifurquait trop pour ses traces. Les habitudes auront peut-être besoin de branches, comme dans l’induction de compétences <span class="citation" data-cites="shao2026nsi">(Shao et al. 2026)</span>. P1 le mesure ; je parie que la plupart des organisations sont plus répétitives que leurs logiciels ne le laissent croire.</li>
+<li><strong>« Une mauvaise habitude, ou un tout petit modèle trop sûr de lui, fait des dégâts. »</strong> C’est le vrai risque. Les déclencheurs doivent être prudents, et un tout petit modèle ne doit agir qu’au-dessus d’un seuil de confiance ajusté sur ses propres exécutions, comme le font les modèles de décision <span class="citation" data-cites="zhu2026jev">(Zhu et al. 2026)</span>. Les étapes irréversibles gardent une personne à la porte.</li>
+<li><strong>« Comment savoir qu’une exécution a réussi ? »</strong> C’est mon hypothèse la plus forte. Ne compiler qu’à partir d’exécutions vérifiées : le résultat de l’outil lui-même, un test, une personne, ou l’absence de plainte après un certain temps. Là où la réussite ne peut pas être vérifiée, rien ne devrait être compilé.</li>
+<li><strong>« Quelqu’un pourrait empoisonner les habitudes compilées. »</strong> Une habitude est du code qui s’exécute sans modèle pour la surveiller. Il faut la traiter comme du code : la relire là où elle touche à l’argent ou aux données, et la signer.</li>
+<li><strong>« Les grands modèles deviendront assez rapides et bon marché. »</strong> La « leçon amère » met en garde contre les structures construites à la main <span class="citation" data-cites="sutton2019">(Sutton 2019)</span>. Mais rien ici n’est construit à la main : les habitudes et le tout petit modèle sont appris à partir des exécutions du grand modèle. Et un interpréteur moins cher reste un interpréteur : ses erreurs s’additionnent toujours au fil des étapes d’une longue tâche.</li>
+</ul>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">10. Conclusion</h2>
+<p>Nous avons déjà le jeu d’instructions, la documentation, l’interpréteur, un compilateur et un cache de code. Nous jetons la plupart de ce que produit le compilateur, gardons le reste sans gardes, et laissons l’interpréteur tourner sur des chemins qu’il a parcourus mille fois. Chaque environnement d’exécution rapide a trouvé la solution il y a longtemps : compiler les chemins chauds, les garder, et revenir en arrière quand une garde échoue. Les agents devraient faire de même.</p>
+<p><strong>Compiler la routine. Interpréter le nouveau.</strong></p>
+<div class="discuss">
+<p><strong>Des questions ou des objections ?</strong> Répondez sous l’<a href="https://www.linkedin.com/newsletters/ai-honestly-7484605558868844544">édition de la newsletter</a> sur LinkedIn (en anglais), ou <a href="https://www.linkedin.com/in/st%C3%A9phane-cuenat-87116b5/">envoyez-moi un message</a>. Les bonnes questions deviennent souvent l’essai suivant.</p>
+<p><strong>Suivre les nouveaux textes.</strong> Abonnez-vous à la <a href="https://www.linkedin.com/newsletters/ai-honestly-7484605558868844544">newsletter</a> sur LinkedIn (en anglais) ou au <a href="../../../fr/index.xml">flux RSS</a>. La page <a href="../../../fr/archive.html">Tous les textes</a> liste les derniers changements.</p>
+</div>
+<div class="read-next">
+<p><strong>À lire ensuite</strong> · <a href="../../../fr/posts/2026-10-11-fast-ai/index.html">L’IA rapide</a> Le principe derrière cet article : apprendre lentement, une fois, et agir vite, à chaque fois.</p>
+</div>
+<div class="small">
+<p><em>Les opinions exprimées dans cet article sont les miennes et ne décrivent aucun produit ni aucun projet de mon employeur.</em></p>
+</div>
+</section>
+<section id="références" class="level2">
+<h2 class="anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-vanderaalst2018rpa" class="csl-entry">
+Aalst, Wil M. P. van der, Martin Bichler, et Armin Heinzl. 2018. <span>«&nbsp;Robotic process automation&nbsp;»</span>. <em>Business &amp; Information Systems Engineering</em> 60 (4): 269‑72. <a href="https://doi.org/10.1007/s12599-018-0542-4">https://doi.org/10.1007/s12599-018-0542-4</a>.
+</div>
+<div id="ref-belcak2025slm" class="csl-entry">
+Belcak, Peter, Greg Heinrich, Shizhe Diao, et al. 2025. <em>Small language models are the future of agentic <span>AI</span></em>. <a href="https://arxiv.org/abs/2506.02153">https://arxiv.org/abs/2506.02153</a>.
+</div>
+<div id="ref-beurerkellner2025patterns" class="csl-entry">
+Beurer-Kellner, Luca, Beat Buesser, Ana-Maria Creţu, et al. 2025. <em>Design patterns for securing <span>LLM</span> agents against prompt injections</em>. <a href="https://arxiv.org/abs/2506.08837">https://arxiv.org/abs/2506.08837</a>.
+</div>
+<div id="ref-debenedetti2025camel" class="csl-entry">
+Debenedetti, Edoardo, Ilia Shumailov, Tianqi Fan, et al. 2025. <em>Defeating prompt injections by design</em>. <a href="https://arxiv.org/abs/2503.18813">https://arxiv.org/abs/2503.18813</a>.
+</div>
+<div id="ref-dezfouli2012habits" class="csl-entry">
+Dezfouli, Amir, et Bernard W. Balleine. 2012. <span>«&nbsp;Habits, action sequences and reinforcement learning&nbsp;»</span>. <em>European Journal of Neuroscience</em> 35 (7): 1036‑51. <a href="https://doi.org/10.1111/j.1460-9568.2012.08050.x">https://doi.org/10.1111/j.1460-9568.2012.08050.x</a>.
+</div>
+<div id="ref-erdogan2024tinyagent" class="csl-entry">
+Erdogan, Lutfi Eren, Nicholas Lee, Siddharth Jha, et al. 2024. <span>«&nbsp;<span>TinyAgent</span>: Function calling at the edge&nbsp;»</span>. <em>Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing: System Demonstrations</em>. <a href="https://arxiv.org/abs/2409.00608">https://arxiv.org/abs/2409.00608</a>.
+</div>
+<div id="ref-gal2009tracemonkey" class="csl-entry">
+Gal, Andreas, Brendan Eich, Mike Shaver, et al. 2009. <span>«&nbsp;Trace-based just-in-time type specialization for dynamic languages&nbsp;»</span>. <em>Proceedings of the 30th ACM SIGPLAN Conference on Programming Language Design and Implementation (PLDI)</em>, 465‑78. <a href="https://doi.org/10.1145/1542476.1542528">https://doi.org/10.1145/1542476.1542528</a>.
+</div>
+<div id="ref-google2025functiongemma" class="csl-entry">
+Google. 2025. <em><span>FunctionGemma</span> model card</em>. Google AI for Developers. <a href="https://ai.google.dev/gemma/docs/functiongemma/model_card">https://ai.google.dev/gemma/docs/functiongemma/model_card</a>.
+</div>
+<div id="ref-holzle1992deopt" class="csl-entry">
+Hölzle, Urs, Craig Chambers, et David Ungar. 1992. <span>«&nbsp;Debugging optimized code with dynamic deoptimization&nbsp;»</span>. <em>Proceedings of the ACM SIGPLAN 1992 Conference on Programming Language Design and Implementation (PLDI)</em>, 32‑43. <a href="https://doi.org/10.1145/143095.143114">https://doi.org/10.1145/143095.143114</a>.
+</div>
+<div id="ref-jones2025codeexec" class="csl-entry">
+Jones, Adam, et Conor Kelly. 2025. <em>Code execution with <span>MCP</span>: Building more efficient agents</em>. Anthropic Engineering. <a href="https://www.anthropic.com/engineering/code-execution-with-mcp">https://www.anthropic.com/engineering/code-execution-with-mcp</a>.
+</div>
+<div id="ref-kim2024llmcompiler" class="csl-entry">
+Kim, Sehoon, Suhong Moon, Ryan Tabrizi, et al. 2024. <span>«&nbsp;An <span>LLM</span> compiler for parallel function calling&nbsp;»</span>. <em>Proceedings of the 41st International Conference on Machine Learning (ICML)</em>. <a href="https://arxiv.org/abs/2312.04511">https://arxiv.org/abs/2312.04511</a>.
+</div>
+<div id="ref-li2026speculate" class="csl-entry">
+Li, Yu, Qinyuan Ye, Prafulla Kumar Choubey, Jiaxin Zhang, et Chien-Sheng Wu. 2026. <em>Speculate with memory: Lossless acceleration for <span>LLM</span> agents</em>. <a href="https://arxiv.org/abs/2607.12236">https://arxiv.org/abs/2607.12236</a>.
+</div>
+<div id="ref-mcpspec2025" class="csl-entry">
+Model Context Protocol. 2025. <em>Model Context Protocol Specification, version 2025-06-18</em>. <a href="https://modelcontextprotocol.io/specification/2025-06-18">https://modelcontextprotocol.io/specification/2025-06-18</a>.
+</div>
+<div id="ref-arazzo2024" class="csl-entry">
+OpenAPI Initiative. 2024. <em>The Arazzo Specification, version 1.0.0</em>. <a href="https://spec.openapis.org/arazzo/v1.0.0.html">https://spec.openapis.org/arazzo/v1.0.0.html</a>.
+</div>
+<div id="ref-shao2026nsi" class="csl-entry">
+Shao, Jie-Jing, Haiyan Yin, Yueming Lyu, et al. 2026. <span>«&nbsp;Lifting traces to logic: Programmatic skill induction with neuro-symbolic learning for long-horizon agentic tasks&nbsp;»</span>. <em>Proceedings of the 43rd International Conference on Machine Learning (ICML)</em>. <a href="https://arxiv.org/abs/2605.01293">https://arxiv.org/abs/2605.01293</a>.
+</div>
+<div id="ref-sinha2025illusion" class="csl-entry">
+Sinha, Akshit, Arvindh Arun, Shashwat Goel, Steffen Staab, et Jonas Geiping. 2026. <span>«&nbsp;The illusion of diminishing returns: Measuring long horizon execution in <span>LLMs</span>&nbsp;»</span>. <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/2509.09677">https://arxiv.org/abs/2509.09677</a>.
+</div>
+<div id="ref-sutton2019" class="csl-entry">
+Sutton, Richard. 2019. <em>The Bitter Lesson</em>. <a href="http://www.incompleteideas.net/IncIdeas/BitterLesson.html">http://www.incompleteideas.net/IncIdeas/BitterLesson.html</a>.
+</div>
+<div id="ref-varda2025codemode" class="csl-entry">
+Varda, Kenton, et Sunil Pai. 2025. <em>Code Mode: the better way to use <span>MCP</span></em>. The Cloudflare Blog. <a href="https://blog.cloudflare.com/code-mode/">https://blog.cloudflare.com/code-mode/</a>.
+</div>
+<div id="ref-wang2023voyager" class="csl-entry">
+Wang, Guanzhi, Yuqi Xie, Yunfan Jiang, et al. 2024. <span>«&nbsp;Voyager: An open-ended embodied agent with large language models&nbsp;»</span>. <em>Transactions on Machine Learning Research</em>. <a href="https://arxiv.org/abs/2305.16291">https://arxiv.org/abs/2305.16291</a>.
+</div>
+<div id="ref-wang2025asi" class="csl-entry">
+Wang, Zora Zhiruo, Apurva Gandhi, Graham Neubig, et Daniel Fried. 2025. <span>«&nbsp;Inducing programmatic skills for agentic tasks&nbsp;»</span>. <em>Conference on Language Modeling (COLM)</em>. <a href="https://arxiv.org/abs/2504.06821">https://arxiv.org/abs/2504.06821</a>.
+</div>
+<div id="ref-wang2024awm" class="csl-entry">
+Wang, Zora Zhiruo, Jiayuan Mao, Daniel Fried, et Graham Neubig. 2024. <em>Agent workflow memory</em>. <a href="https://arxiv.org/abs/2409.07429">https://arxiv.org/abs/2409.07429</a>.
+</div>
+<div id="ref-wood2016habit" class="csl-entry">
+Wood, Wendy, et Dennis Rünger. 2016. <span>«&nbsp;Psychology of habit&nbsp;»</span>. <em>Annual Review of Psychology</em> 67: 289‑314. <a href="https://doi.org/10.1146/annurev-psych-122414-033417">https://doi.org/10.1146/annurev-psych-122414-033417</a>.
+</div>
+<div id="ref-xu2023rewoo" class="csl-entry">
+Xu, Binfeng, Zhiyuan Peng, Bowen Lei, Subhabrata Mukherjee, Yuchen Liu, et Dongkuan Xu. 2023. <em><span>ReWOO</span>: Decoupling reasoning from observations for efficient augmented language models</em>. <a href="https://arxiv.org/abs/2305.18323">https://arxiv.org/abs/2305.18323</a>.
+</div>
+<div id="ref-yang2026space" class="csl-entry">
+Yang, Yanting, Can Jin, Jinman Zhao, et al. 2026. <span>«&nbsp;Act more, decide less: Skill-guided adaptive action chunking for long-horizon <span>LLM</span> agents&nbsp;»</span>. <em>Conference on Empirical Methods in Natural Language Processing (EMNLP)</em>. <a href="https://arxiv.org/abs/2609.02042">https://arxiv.org/abs/2609.02042</a>.
+</div>
+<div id="ref-yao2024taubench" class="csl-entry">
+Yao, Shunyu, Noah Shinn, Pedram Razavi, et Karthik Narasimhan. 2024. <em><img src="https://latex.codecogs.com/png.latex?%5Ctau">-bench: A benchmark for tool-agent-user interaction in real-world domains</em>. <a href="https://arxiv.org/abs/2406.12045">https://arxiv.org/abs/2406.12045</a>.
+</div>
+<div id="ref-yao2023react" class="csl-entry">
+Yao, Shunyu, Jeffrey Zhao, Dian Yu, et al. 2023. <span>«&nbsp;<span>ReAct</span>: Synergizing reasoning and acting in language models&nbsp;»</span>. <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/2210.03629">https://arxiv.org/abs/2210.03629</a>.
+</div>
+<div id="ref-ye2025speculative" class="csl-entry">
+Ye, Naimeng, Arnav Ahuja, Georgios Liargkovas, Yunan Lu, Kostis Kaffes, et Tianyi Peng. 2026. <span>«&nbsp;Speculative actions: A lossless framework for faster agentic systems&nbsp;»</span>. <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/2510.04371">https://arxiv.org/abs/2510.04371</a>.
+</div>
+<div id="ref-anthropic2025skills" class="csl-entry">
+Zhang, Barry, Keith Lazuka, et Mahesh Murag. 2025. <em>Equipping agents for the real world with Agent Skills</em>. Anthropic Engineering. <a href="https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills">https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills</a>.
+</div>
+<div id="ref-zhang2024xlam" class="csl-entry">
+Zhang, Jianguo, Tian Lan, Ming Zhu, et al. 2025. <span>«&nbsp;<span>xLAM</span>: A family of large action models to empower <span>AI</span> agent systems&nbsp;»</span>. <em>Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics (NAACL), Long Papers</em>, 11583‑97. <a href="https://doi.org/10.18653/v1/2025.naacl-long.578">https://doi.org/10.18653/v1/2025.naacl-long.578</a>.
+</div>
+<div id="ref-zhang2025plancaching" class="csl-entry">
+Zhang, Qizheng, Michael Wornow, Gerry Wan, et Kunle Olukotun. 2025. <span>«&nbsp;Agentic plan caching: Test-time memory for fast and cost-efficient <span>LLM</span> agents&nbsp;»</span>. <em>Advances in Neural Information Processing Systems 38 (NeurIPS 2025)</em>. <a href="https://arxiv.org/abs/2506.14852">https://arxiv.org/abs/2506.14852</a>.
+</div>
+<div id="ref-zhao2024expel" class="csl-entry">
+Zhao, Andrew, Daniel Huang, Quentin Xu, Matthieu Lin, Yong-Jin Liu, et Gao Huang. 2024. <span>«&nbsp;<span>ExpeL</span>: <span>LLM</span> agents are experiential learners&nbsp;»</span>. <em>Proceedings of the AAAI Conference on Artificial Intelligence</em> 38. <a href="https://arxiv.org/abs/2308.10144">https://arxiv.org/abs/2308.10144</a>.
+</div>
+<div id="ref-zhu2026jev" class="csl-entry">
+Zhu, Kunlun, Tao Feng, Xu Han, et al. 2026. <em><span>JevAgentHarness</span>: Benchmarking, deploying and training decision models that share control with <span>LLMs</span></em>. <a href="https://arxiv.org/abs/2610.21412">https://arxiv.org/abs/2610.21412</a>.
+</div>
+</div>
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Réutilisation</h2><div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a></div></div></section><section class="quarto-appendix-contents" id="quarto-citation"><h2 class="anchored quarto-appendix-heading">Citation</h2><div><div class="quarto-appendix-secondary-label">BibTeX</div><div class="code-copy-outer-scaffold"><pre class="sourceCode quarto-appendix-bibtex code-with-copy"><code class="sourceCode bibtex">@online{cuenat2026,
+  author = {Cuenat, Stéphane},
+  title = {L’IA agentique rapide},
+  date = {2026-12-04},
+  url = {https://scuenat.github.io/fr/posts/2026-12-04-fast-agentic-ai/},
+  langid = {fr}
+}
+</code></pre></div><div class="quarto-appendix-secondary-label">Veuillez citer ce travail comme suit&nbsp;:</div><div id="ref-cuenat2026" class="csl-entry quarto-appendix-citeas">
+Cuenat, Stéphane. 2026. <span>“L’IA agentique rapide.”</span> December
+4. <a href="https://scuenat.github.io/fr/posts/2026-12-04-fast-agentic-ai/">https://scuenat.github.io/fr/posts/2026-12-04-fast-agentic-ai/</a>.
+</div></div></section></div> ]]></description>
+  <category>article</category>
+  <category>position</category>
+  <category>ia</category>
+  <category>agents</category>
+  <category>automatisation</category>
+  <guid>https://scuenat.github.io/fr/posts/2026-12-04-fast-agentic-ai/</guid>
+  <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://scuenat.github.io/posts/2026-12-04-fast-agentic-ai/figures/fig01.png" medium="image" type="image/png" height="96" width="144"/>
+</item>
 <item>
   <title>Le temps emprunté</title>
   <dc:creator>Stéphane Cuenat</dc:creator>
@@ -5124,241 +5511,6 @@ Cuenat, Stéphane. 2026. <span>“La joie de la question.”</span> October
   <guid>https://scuenat.github.io/fr/posts/2026-10-27-what-survives-comparison/</guid>
   <pubDate>Tue, 27 Oct 2026 00:00:00 GMT</pubDate>
   <media:content url="https://scuenat.github.io/posts/2026-10-27-what-survives-comparison/figures/fig02.png" medium="image" type="image/png" height="92" width="144"/>
-</item>
-<item>
-  <title>La cohérence se mesure</title>
-  <dc:creator>Stéphane Cuenat</dc:creator>
-  <link>https://scuenat.github.io/fr/posts/2026-10-26-coherence-is-measurable/</link>
-  <description><![CDATA[ 
-
-
-
-
-
-<div class="callout callout-style-simple callout-note">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><strong>Un essai de réflexion, octobre 2026.</strong> C’est un argument, pas un article. Les figures 1, 3, 4 et 5 sont des schémas de ma main. Une petite expérience soutient l’affirmation centrale : <a href="../../../posts/2026-10-26-coherence-is-measurable/sim.py">sim.py</a> entraîne des ensembles de dix petits réseaux de neurones sur les chiffres manuscrits fournis avec scikit-learn, sur dix découpages aléatoires entraînement/test, en une douzaine de minutes sur un processeur cloud à 4 cœurs ; les résultats sont dans <a href="../../../posts/2026-10-26-coherence-is-measurable/results.json">results.json</a> et la figure 2 vient de <a href="../../../posts/2026-10-26-coherence-is-measurable/figs.py">figs.py</a>. Les réseaux sont minuscules et la tâche est facile : l’expérience teste la forme d’un argument, pas un modèle de langage. Toutes les autres affirmations sont sourcées. Les figures sont en anglais. <em>Traduit automatiquement de l’anglais ; quelques erreurs sont possibles. <a href="../../../posts/2026-10-26-coherence-is-measurable/index.html">Version originale</a>.</em></p>
-</div>
-</div>
-</div>
-<p><strong>En bref.</strong> Un court passage croisé récemment, non signé, avance une affirmation audacieuse : la prochaine révolution scientifique <em>ne viendra pas de plus de paramètres ni de modèles plus grands ; elle viendra de la compréhension de la cohérence.</em> Je le prends comme une invitation à réfléchir, pas comme une source à citer. En tant qu’énoncé sur la physique, je ne peux pas le tester. En tant qu’énoncé sur l’apprentissage automatique, si, parce qu’en IA la cohérence n’est pas un invariant mystique. C’est une famille de vérifications : les réponses s’accordent-elles, la logique marche-t-elle dans les deux sens, la raison donnée correspond-elle à la vraie, deux vues du monde mènent-elles à un même état. Chaque vérification peut se mesurer, servir à l’exécution, et s’entraîner. Ma conclusion : <strong>la cohérence ne remplacera pas la taille, mais c’est à son aune que nous devrions mesurer la taille, et c’est un signal bon marché qui dit quand un modèle doit s’arrêter et aller vérifier. Elle échoue exactement là où tous les modèles partagent la même erreur.</strong></p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Astuce</span>À retenir
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<ul>
-<li><strong>La cohérence a quatre définitions opérationnelles en IA :</strong> entre échantillons, à travers la logique, entre la pensée et la parole, et entre les vues et dans le temps.</li>
-<li><strong>Le désaccord est un détecteur.</strong> Dans mon expérience, quand les dix réseaux étaient tous d’accord, ils avaient raison dans 99,8 % des cas ; la plupart des erreurs tombaient là où ils divergeaient. Les travaux publiés trouvent la même chose pour les modèles de langage <span class="citation" data-cites="farquhar2024">(Farquhar et al. 2024)</span>.</li>
-<li><strong>La cohérence est un objectif d’entraînement.</strong> Plusieurs modèles récents sont entraînés à s’accorder avec eux-mêmes plutôt qu’à reproduire chaque pixel ou chaque token <span class="citation" data-cites="assran2025 song2023 irpan2025">(<span class="nocase">Assran et al.</span> 2025; Song et al. 2023; Irpan et al. 2025)</span>.</li>
-<li><strong>Cohérent ne veut pas dire vrai.</strong> Quand tous les réseaux apprenaient le même raccourci trompeur, l’accord ne distinguait plus le juste du faux : son score de détection est tombé de 0,92 à 0,51, le niveau du hasard. Retirer le raccourci d’une partie des données d’entraînement l’a maintenu à 0,73.</li>
-<li><strong>Une règle :</strong> sonder, mesurer l’accord, répondre quand c’est cohérent, chercher ou s’abstenir quand ça ne l’est pas, vérifier les réponses cohérentes face au monde, et s’entraîner sur ce que l’on apprend.</li>
-</ul>
-</div>
-</div>
-<section id="laffirmation-lue-en-ingénieur" class="level2">
-<h2 class="anchored" data-anchor-id="laffirmation-lue-en-ingénieur">1. L’affirmation, lue en ingénieur</h2>
-<p>En physique, la « cohérence » a un sens précis, à propos des ondes et des états quantiques. Je n’emprunte que le mot. Dans ce qui suit, il signifie <em>accord</em> : entre des réponses, entre les deux sens d’un fait, entre les raisons d’un modèle et son comportement, entre des vues du monde.</p>
-<p>Lue ainsi, la citation oppose la cohérence à la taille. C’est un faux choix, et les dernières années montrent pourquoi. Les modèles plus grands <em>sont</em> devenus plus cohérents de façon mesurable ; par exemple, les représentations internes de modèles différents se ressemblent de plus en plus à mesure qu’ils grandissent <span class="citation" data-cites="huh2024">(Huh et al. 2024)</span>. La taille a acheté de la cohérence.</p>
-<p>Mais elle l’a achetée sans la mesurer. Nous avons entraîné sur la perte du token suivant et découvert la cohérence après coup, comme un effet secondaire. La meilleure lecture de la citation est celle-ci : <em>la cohérence devrait devenir une grandeur de premier rang, quelque chose que nous mesurons, rapportons et optimisons directement, pas quelque chose dont nous espérons qu’elle émerge.</em></p>
-<p>Pour cela, il faut des définitions. La figure 1 en donne quatre.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><a href="../../../posts/2026-10-26-coherence-is-measurable/figures/fig01.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure 1. Schéma, de moi. Quatre sortes de cohérence qu’un modèle peut avoir, de la moins chère à vérifier (à gauche) à la plus profonde (à droite)."><img src="https://scuenat.github.io/posts/2026-10-26-coherence-is-measurable/figures/fig01.svg" class="img-fluid figure-img" alt="Quatre cartes. Un, la sortie : entre échantillons ; posez plusieurs fois la même question, les réponses s'accordent-elles ; étiquettes auto-cohérence et entropie sémantique. Deux, le raisonnement : à travers la logique ; si A est B, B est-il A, les paraphrases et les négations concordent-elles ; étiquettes malédiction de l'inversion et vérifications de cohérence. Trois, la fidélité : la pensée et la parole ; la raison donnée correspond-elle à ce qui a produit la réponse ; étiquettes fidélité de la chaîne de pensée et connaissance latente. Quatre, la représentation : entre les vues et dans le temps ; deux vues d'une scène, ou deux instants, mènent-elles à un même état ; étiquettes modèles du monde JEPA et géométrie partagée. Une flèche en dessous va de bon marché à vérifier depuis l'extérieur du modèle à demande l'accès à son intérieur ou une nouvelle architecture."></a></p>
-<figcaption><strong>Figure 1.</strong> Schéma, de moi. Quatre sortes de cohérence qu’un modèle peut avoir, de la moins chère à vérifier (à gauche) à la plus profonde (à droite).</figcaption>
-</figure>
-</div>
-</section>
-<section id="quatre-sortes-de-cohérence" class="level2">
-<h2 class="anchored" data-anchor-id="quatre-sortes-de-cohérence">2. Quatre sortes de cohérence</h2>
-<p><strong>Entre échantillons.</strong> Demandez dix fois à un modèle « Qui a écrit <em>Middlemarch</em> ? ». S’il le sait, chaque réponse dit George Eliot, avec d’autres mots. S’il devine, les réponses se dispersent. L’auto-cohérence en fait un vote : échantillonner plusieurs chemins de raisonnement et garder la réponse majoritaire, ce qui a augmenté la précision sur des bancs d’essai de mathématiques jusqu’à 18 points <span class="citation" data-cites="wang2023sc">(Wang et al. 2023)</span>. L’entropie sémantique en fait une alarme : regrouper les réponses par sens et mesurer leur dispersion ; une forte dispersion signale une probable confabulation <span class="citation" data-cites="kuhn2023 farquhar2024">(Kuhn et al. 2023; Farquhar et al. 2024)</span>. SelfCheckGPT fait de même pour les textes longs, phrase par phrase <span class="citation" data-cites="manakul2023">(Manakul et al. 2023)</span>.</p>
-<p><strong>À travers la logique.</strong> Un modèle entraîné sur « La mère de Tom Cruise est Mary Lee Pfeiffer » ne sait souvent pas répondre à « Qui est le fils de Mary Lee Pfeiffer ? ». Cette <em>malédiction de l’inversion</em> vaut même pour les grands modèles <span class="citation" data-cites="berglund2024">(Berglund et al. 2024)</span>. Plus généralement, les croyances d’un modèle devraient obéir à des règles simples : P(X) et P(non X) devraient faire un, et paraphraser une question ne devrait pas changer la réponse. De telles vérifications attrapent des erreurs même quand personne ne connaît la bonne réponse, ce qui les rend utiles pour évaluer des modèles qui pourraient être meilleurs que leurs évaluateurs <span class="citation" data-cites="fluri2024">(Fluri et al. 2024)</span>.</p>
-<p><strong>Entre la pensée et la parole.</strong> Une chaîne de pensée n’est utile que si elle est la vraie raison. Souvent, elle ne l’est pas. Des modèles poussés par un biais caché, comme « la réponse est toujours (A) », suivent le biais puis écrivent une explication plausible qui ne le mentionne jamais <span class="citation" data-cites="turpin2023">(Turpin et al. 2023)</span>. Les modèles de raisonnement font de même : face à un indice placé exprès, ils s’en sont surtout servis sans le dire <span class="citation" data-cites="chen2025cot">(<span class="nocase">Chen et al.</span> 2025)</span>. Peut-on plutôt lire la vérité de l’intérieur ? Une méthode trouve, dans les activations d’un modèle, une direction qui garde cohérentes ses réponses à un énoncé et à sa négation <span class="citation" data-cites="burns2023">(Burns et al. 2023)</span>. Mais des travaux ultérieurs ont montré que de telles sondes peuvent s’accrocher à d’autres traits cohérents, comme l’opinion d’un personnage dans le prompt, plutôt qu’à la connaissance propre du modèle <span class="citation" data-cites="farquhar2023ccs levinstein2024">(Farquhar et al. 2023; Levinstein et Herrmann 2024)</span>. L’interprétabilité retrace désormais plus directement les étapes internes derrière une réponse <span class="citation" data-cites="templeton2024 lindsey2025">(<span class="nocase">Templeton et al.</span> 2024; <span class="nocase">Lindsey et al.</span> 2025)</span>. La fidélité est une cohérence entre l’intérieur et l’extérieur, et c’est la plus difficile des quatre à mesurer.</p>
-<p><strong>Entre les vues et dans le temps.</strong> Un modèle du monde devrait faire correspondre deux vues de la même scène, ou deux instants du même mouvement, à des états qui s’accordent. Il en va peut-être de même entre modèles : des réseaux entraînés sur des données différentes, dans des modalités différentes, mesurent les distances entre concepts de façon de plus en plus semblable à mesure qu’ils grandissent, soutiennent Huh et ses collègues <span class="citation" data-cites="huh2024">(Huh et al. 2024)</span>. C’est là que la cohérence devient de l’architecture (section 4).</p>
-</section>
-<section id="la-cohérence-comme-signal-mesurée" class="level2">
-<h2 class="anchored" data-anchor-id="la-cohérence-comme-signal-mesurée">3. La cohérence comme signal, mesurée</h2>
-<p>Le premier usage de la cohérence ne demande aucun réentraînement : la mesurer à l’exécution et agir en conséquence. J’ai testé l’idée sur le plus petit dispositif que je pouvais rendre honnête.</p>
-<p><strong>Dispositif.</strong> Dix petits réseaux de neurones, chacun entraîné sur un rééchantillonnage différent de 898 chiffres manuscrits, avec un départ aléatoire différent ; 899 autres chiffres sont gardés pour le test. Chaque réseau donne une réponse. Toute l’expérience est répétée sur dix découpages aléatoires entraînement/test, et je rapporte la moyenne, avec la dispersion entre découpages quand elle compte. C’est un ensemble de modèles entraînés indépendamment, pas des échantillons répétés d’un même modèle de langage, mais la question est la même : <em>l’accord prédit-il la justesse ?</em> J’ai testé sur les chiffres propres, et sur les mêmes chiffres avec un fort bruit de pixels que les réseaux n’avaient jamais vu à l’entraînement.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><a href="../../../posts/2026-10-26-coherence-is-measurable/figures/fig02.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure 2. Mesuré, sim.py, moyenne de dix découpages entraînement/test. À gauche : les chiffres reçoivent une réponse dans l’ordre du nombre de réseaux d’accord sur dix, et la ligne montre la précision cumulée de la réponse majoritaire. L’AUROC mesure à quel point l’accord sépare les bonnes réponses des mauvaises (1 est parfait, 0,5 est le hasard). À droite : chaque chiffre d’entraînement porte un indice généralement juste ; au test, l’indice est toujours faux. Trait plein : un indice sur chaque chiffre d’entraînement. Tirets : l’indice retiré sur 20 % des chiffres d’entraînement. Les bandes montrent un écart-type entre découpages."><img src="https://scuenat.github.io/posts/2026-10-26-coherence-is-measurable/figures/fig02.svg" class="img-fluid figure-img" alt="À gauche, la précision du vote majoritaire selon la part de chiffres traités, les plus consensuels d'abord. Chiffres propres : proche de 100 % jusqu'à environ 90 % des chiffres traités, pour finir à 97,2 % quand tout est traité ; AUROC 0,93. Chiffres bruités : près de 99 % jusqu'à environ 50 % traités, puis une chute à 87,7 % ; AUROC 0,88. À droite, selon la fréquence à laquelle l'indice était juste à l'entraînement, 50, 80, 90, 95 et 99 %. Avec un indice sur chaque chiffre d'entraînement, l'accord détecte les erreurs avec une AUROC de 0,92, 0,85, 0,77, 0,68 et 0,51, atteignant la ligne du hasard, et la majorité suit l'indice faux sur 0,02, 0,06, 0,13, 0,21 et 0,41 des chiffres. Avec l'indice retiré sur 20 % des chiffres d'entraînement, l'AUROC ne descend qu'à 0,73 et la majorité suit l'indice faux sur au plus 0,18. Des bandes étroites montrent la dispersion sur dix découpages."></a></p>
-<figcaption><strong>Figure 2.</strong> Mesuré, <a href="../../../posts/2026-10-26-coherence-is-measurable/sim.py">sim.py</a>, moyenne de dix découpages entraînement/test. À gauche : les chiffres reçoivent une réponse dans l’ordre du nombre de réseaux d’accord sur dix, et la ligne montre la précision cumulée de la réponse majoritaire. L’AUROC mesure à quel point l’accord sépare les bonnes réponses des mauvaises (1 est parfait, 0,5 est le hasard). À droite : chaque chiffre d’entraînement porte un indice généralement juste ; au test, l’indice est toujours faux. Trait plein : un indice sur chaque chiffre d’entraînement. Tirets : l’indice retiré sur 20 % des chiffres d’entraînement. Les bandes montrent un écart-type entre découpages.</figcaption>
-</figure>
-</div>
-<p><strong>Résultat.</strong> L’accord a fonctionné comme détecteur (figure 2, à gauche) :</p>
-<ul>
-<li>Sur les chiffres propres, les dix réseaux étaient tous d’accord sur 83 % d’entre eux, et avaient raison sur 99,8 % de ceux-là. Un réseau seul avait raison dans 94,7 % des cas ; la majorité, dans 97,2 %.</li>
-<li>Sur les chiffres bruités, un réseau seul est tombé à 76,7 %. Les réseaux n’étaient plus pleinement d’accord que sur 36 % des chiffres, mais avaient encore raison sur 99,6 % de ceux-là. L’accord a baissé là où la tâche devenait difficile, ce qui est exactement ce qu’un signal d’alerte doit faire.</li>
-<li>L’accord a séparé les bonnes réponses des mauvaises avec une AUROC de 0,93 sur les chiffres propres et de 0,88 sur les bruités (dispersion entre découpages : ±0,03 et ±0,02).</li>
-</ul>
-<p>L’accord classe donc les réponses selon la confiance qu’elles méritent. Celles à faible accord peuvent être envoyées vers une recherche, un outil, ou un honnête « je ne sais pas ». Cela compte parce que l’entraînement actuel récompense le fait de deviner : les bancs d’essai notent une abstention comme une mauvaise réponse, si bien que les modèles apprennent à bluffer <span class="citation" data-cites="kalai2025">(Kalai et al. 2025)</span>. Demander à un modèle à quel point il est sûr peut aussi aider <span class="citation" data-cites="tian2023">(Tian et al. 2023)</span>, mais l’accord ne dépend pas du sentiment de confiance du modèle lui-même.</p>
-<p><strong>Le coût.</strong> L’accord n’est pas gratuit. Dix modèles, ou dix échantillons, coûtent jusqu’à dix fois plus de calcul, et regrouper des réponses en texte libre par leur sens demande un second modèle pour juger quelles réponses disent la même chose <span class="citation" data-cites="farquhar2024">(Farquhar et al. 2024)</span>. Pour un chiffre, le vote est trivial ; pour un paragraphe, il ne l’est pas.</p>
-</section>
-<section id="la-cohérence-comme-objectif-dentraînement" class="level2">
-<h2 class="anchored" data-anchor-id="la-cohérence-comme-objectif-dentraînement">4. La cohérence comme objectif d’entraînement</h2>
-<p>Le second usage va plus loin : entraîner directement à la cohérence.</p>
-<p><strong>Dans la vision et les modèles du monde.</strong> Un modèle génératif apprend en prédisant chaque pixel de l’image suivante, y compris les feuilles, les reflets et les textures que personne ne pourrait prédire. Les architectures prédictives à plongement joint (JEPA) prédisent autre chose : la <em>représentation</em> de la partie manquante, notée selon qu’elle correspond à l’encodage de la vraie <span class="citation" data-cites="assran2023 bardes2024">(Assran et al. 2023; Bardes et al. 2024)</span> (figure 3). V-JEPA 2, entraîné ainsi sur plus d’un million d’heures de vidéo, a été adapté avec moins de 62 heures de vidéo robotique non étiquetée, puis a planifié sans exemple des tâches de saisie et de placement sur des bras robotiques dans deux laboratoires dont il n’avait jamais vu les données <span class="citation" data-cites="assran2025">(<span class="nocase">Assran et al.</span> 2025)</span>. La perte n’est pas « reproduis le monde » ; c’est « reste cohérent avec lui ».</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><a href="../../../posts/2026-10-26-coherence-is-measurable/figures/fig03.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure 3. Schéma, de moi, d’après @assran2023. À gauche : un modèle génératif est noté sur chaque pixel. À droite : une JEPA est notée selon que son état prédit correspond à l’état encodé de la vraie image suivante."><img src="https://scuenat.github.io/posts/2026-10-26-coherence-is-measurable/figures/fig03.svg" class="img-fluid figure-img" alt="Deux schémas côte à côte. À gauche, génératif, prédire chaque détail : l'image de contexte t entre dans un modèle, qui produit les pixels de l'image t+1, chaque feuille ; une flèche rouge marque une perte sur chaque pixel face aux vrais pixels de l'image t+1 ; une note dit qu'il dépense sa capacité sur un bruit imprévisible : feuilles, reflets, textures. À droite, plongement joint, prédire ce qui reste cohérent : l'image de contexte t entre dans un prédicteur, qui produit un état prédit t+1 ; l'image t+1 passe par un encodeur vers un état cible t+1 ; une flèche verte marque une perte sur l'état ; une note dit qu'il garde ce que les vues partagent : objets, positions, mouvement."></a></p>
-<figcaption><strong>Figure 3.</strong> Schéma, de moi, d’après <span class="citation" data-cites="assran2023">Assran et al. (2023)</span>. À gauche : un modèle génératif est noté sur chaque pixel. À droite : une JEPA est notée selon que son état prédit correspond à l’état encodé de la vraie image suivante.</figcaption>
-</figure>
-</div>
-<p><strong>Dans la génération.</strong> Les modèles de cohérence entraînent un réseau pour que chaque point le long d’une trajectoire bruitée mène à la même sortie propre. C’est cette contrainte qui permet de générer en une ou deux étapes au lieu de centaines <span class="citation" data-cites="song2023">(Song et al. 2023)</span>.</p>
-<p><strong>Dans les modèles de langage.</strong> L’entraînement à la cohérence demande à un modèle de se comporter de la même façon avec et sans un indice sans rapport : une question orientée, une opinion exprimée, un emballage de jailbreak. Entraînés ainsi, des modèles ont montré un raisonnement moins biaisé <span class="citation" data-cites="chua2024">(Chua et al. 2024)</span>, moins de complaisance et moins de jailbreaks réussis, que la cohérence soit imposée sur les sorties ou sur les activations internes <span class="citation" data-cites="irpan2025">(Irpan et al. 2025)</span>. Personne n’a eu à écrire la bonne réponse.</p>
-<p><strong>Le piège.</strong> La cohérence seule se contourne facilement. Un modèle qui répond « 42 » à tout est parfaitement cohérent, et inutile ; une JEPA dont l’encodeur sort une constante correspond à sa cible à chaque fois. Chacune des méthodes ci-dessus a donc besoin d’un ancrage. Les JEPA utilisent des astuces d’architecture pour empêcher les représentations de s’effondrer <span class="citation" data-cites="assran2023">(Assran et al. 2023)</span> ; les modèles de cohérence sont rattachés aux données réelles au bout de la trajectoire <span class="citation" data-cites="song2023">(Song et al. 2023)</span> ; l’entraînement à la cohérence utilise comme cible la réponse du modèle lui-même au prompt <em>propre</em> <span class="citation" data-cites="irpan2025">(Irpan et al. 2025)</span>. La cohérence est une contrainte, pas un objectif en soi.</p>
-</section>
-<section id="là-où-la-cohérence-sarrête" class="level2">
-<h2 class="anchored" data-anchor-id="là-où-la-cohérence-sarrête">5. Là où la cohérence s’arrête</h2>
-<p>La cohérence a une limite stricte, et la citation de départ la saute. <strong>Cohérent ne veut pas dire vrai.</strong> Une théorie du complot peut être parfaitement cohérente avec elle-même. Un modèle entraîné sur un corpus périmé ou biaisé aussi. La figure 4 le montre avec une simple grille.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><a href="../../../posts/2026-10-26-coherence-is-measurable/figures/fig04.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure 4. Schéma, de moi. La cohérence et la vérité sont deux axes différents."><img src="https://scuenat.github.io/posts/2026-10-26-coherence-is-measurable/figures/fig04.svg" class="img-fluid figure-img" alt="Une grille deux sur deux. Colonnes : cohérent, incohérent. Lignes : vrai, faux. Cohérent et vrai : connaissance ; stable entre échantillons, paraphrases et raisons ; répondre. Incohérent et vrai : coup de chance ; juste cette fois, faux la prochaine ; traiter comme inconnu. Cohérent et faux : fiction cohérente ; un biais partagé, un fait périmé, un mythe assuré ; seul le monde peut l'attraper. Incohérent et faux : erreur visible ; les échantillons divergent ; facile à détecter, chercher ou s'abstenir."></a></p>
-<figcaption><strong>Figure 4.</strong> Schéma, de moi. La cohérence et la vérité sont deux axes différents.</figcaption>
-</figure>
-</div>
-<p>La seconde moitié de l’expérience mesure la case en bas à gauche (figure 2, à droite). J’ai donné à chaque chiffre d’entraînement un <em>indice</em> à dix cases désignant un chiffre, comme un indice placé dans un prompt. L’indice était juste une part fixe du temps, de 50 % à 99 %, et désignait un chiffre au hasard sinon. Au test, l’indice désignait toujours un mauvais chiffre.</p>
-<ul>
-<li>Avec un indice faible (juste la moitié du temps), les réseaux l’ignoraient surtout : la majorité suivait l’indice faux sur 2 % des chiffres, et l’accord détectait toujours les erreurs (AUROC 0,92).</li>
-<li>À mesure que l’indice devenait plus fiable à l’entraînement, chaque réseau apprenait à s’appuyer dessus. Avec un indice fiable à 99 %, la majorité suivait l’indice faux sur 41 % des chiffres, et l’accord ne savait plus distinguer les bonnes réponses des mauvaises : AUROC 0,51 ± 0,02, le niveau du hasard. Pire, quand les dix réseaux étaient d’accord, ils n’avaient plus raison que dans 31 % des cas, contre 99,7 % avec l’indice faible.</li>
-<li>Un ensemble témoin entraîné sans indice n’était pas affecté : 97,2 % de bonnes réponses en présence des mêmes indices faux. L’échec vient de ce que les réseaux ont appris, pas de l’entrée supplémentaire.</li>
-</ul>
-<p>Dix modèles, dix départs aléatoires, dix rééchantillonnages différents des données, et ils s’accordaient pourtant sur la même erreur, parce qu’ils avaient tous appris le même raccourci dans les mêmes données. La diversité entre modèles protège contre leurs erreurs indépendantes, pas contre ce qu’ils partagent.</p>
-<p>Le raccourci a aussi un coût quand il n’est pas trompeur, seulement inutile. Face à un indice aléatoire, un type d’entrée qu’ils avaient vu à l’entraînement, les réseaux entraînés avec un indice fiable à 90 % ont eu juste sur 74,6 % des chiffres, contre 94,7 % pour le témoin.</p>
-<p>Un changement a aidé. Quand l’indice était retiré sur 20 % des chiffres d’entraînement, pris au hasard, chaque réseau devait aussi apprendre à lire les pixels. Avec le même indice fiable à 99 %, la majorité suivait l’indice faux sur 18 % des chiffres au lieu de 41 %, et l’accord gardait une AUROC de 0,73. C’est une version rudimentaire de l’entraînement à la cohérence de la section 4 : montrer au modèle la même entrée avec et sans l’indice, pour qu’il ne puisse pas compter sur l’indice seul. Cela a réduit l’angle mort ; cela ne l’a pas supprimé.</p>
-<p>Les modèles de langage sont dans une position plus mauvaise que mon ensemble. Des échantillons répétés d’un même modèle de langage partagent non pas une partie de leur entraînement, mais tout. Un raccourci appris à l’entraînement est donc largement invisible aux vérifications d’auto-cohérence de la section 3 : chaque échantillon le porte.</p>
-<p>Demander au modèle de se vérifier lui-même n’y remédie pas. Sans retour extérieur, des modèles de langage invités à revoir leur propre raisonnement changent souvent de bonnes réponses en mauvaises, et font globalement moins bien <span class="citation" data-cites="huang2024selfcorrect">(Huang et al. 2024)</span>.</p>
-<p>La cohérence est donc nécessaire, pas suffisante. À l’intérieur, elle retire le bruit ; à l’extérieur, elle doit être ancrée par la recherche d’information, les outils, les tests et les personnes. C’est la même conclusion que dans <a href="../../../fr/posts/2026-10-17-an-ecosystem-not-an-oracle/index.html">Un écosystème, pas un oracle</a>, atteinte par un autre côté.</p>
-</section>
-<section id="une-règle-de-conception" class="level2">
-<h2 class="anchored" data-anchor-id="une-règle-de-conception">6. Une règle de conception</h2>
-<p>Mises ensemble, les pièces donnent une boucle (figure 5).</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><a href="../../../posts/2026-10-26-coherence-is-measurable/figures/fig05.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure 5. Schéma, de moi. La cohérence comme signal de contrôle et comme signal d’entraînement."><img src="https://scuenat.github.io/posts/2026-10-26-coherence-is-measurable/figures/fig05.svg" class="img-fluid figure-img" alt="Un diagramme de flux. La question mène à sonder : k échantillons, paraphrases, question inverse. Sonder mène à mesurer : accord, fidélité. Mesurer se divise : cohérent, répondre, puis vérifier face au monde ; incohérent, chercher, appeler un outil, ou dire je ne sais pas. Une boîte petit modèle sous sonder l'alimente. Une ligne verte pointillée va de la branche incohérente au modèle, marquée entraîner à la cohérence : même sens en entrée, même comportement en sortie."></a></p>
-<figcaption><strong>Figure 5.</strong> Schéma, de moi. La cohérence comme signal de contrôle et comme signal d’entraînement.</figcaption>
-</figure>
-</div>
-<ol type="1">
-<li><strong>Sonder.</strong> Pour toute réponse qui compte, demander plus d’une fois : plusieurs échantillons, une paraphrase, la question inverse.</li>
-<li><strong>Mesurer.</strong> Noter l’accord sur le sens, pas sur les mots. Là où l’on peut voir à l’intérieur, vérifier que la raison donnée est celle qui a servi.</li>
-<li><strong>Aiguiller.</strong> Incohérent : chercher, appeler un outil, ou s’abstenir. Cohérent : répondre, et quand l’enjeu est élevé, vérifier quand même face au monde, parce que les erreurs partagées ont aussi l’air cohérentes.</li>
-<li><strong>Entraîner.</strong> Réinjecter les incohérences comme signal d’entraînement, ancré sur des exemples propres. Même sens en entrée, même comportement en sortie.</li>
-</ol>
-<p>Pour les petits modèles locaux, la boucle est particulièrement abordable. Générer un token est limité par la lecture des poids en mémoire : environ 620 Mo pour un modèle de 1 milliard de paramètres en 4 bits, et 6 200 Mo pour un modèle de 12 milliards, comme calculé dans <a href="../../../fr/posts/2026-10-26-where-memory-lives/index.html">Là où vit la mémoire</a>. Cinq échantillons du petit modèle lisent deux fois moins d’octets qu’un seul échantillon du grand, et bien moins encore quand les cinq tournent en lot, puisqu’un lot lit les poids une seule fois. Leur accord dit alors quand recourir à la mémoire externe que décrit cet essai.</p>
-</section>
-<section id="conclusion" class="level2">
-<h2 class="anchored" data-anchor-id="conclusion">7. Conclusion</h2>
-<p>La citation a raison sur un point : plus de paramètres, à eux seuls, ne nous diront pas si un modèle comprend. Elle va trop loin sur un autre : la cohérence n’est pas un invariant universel qui attendrait d’unifier la réalité. En IA, c’est quelque chose de plus modeste et de plus utile : un ensemble d’accords mesurables, entre échantillons, entre les deux sens d’un fait, entre la pensée et la parole, entre des vues du monde. Mesurez-les, aiguillez selon eux, entraînez-les, et ancrez-les dans le monde, parce qu’une erreur que tous les modèles partagent est celle que la cohérence ne peut pas voir. C’est un programme de recherche, pas une révolution, et il peut commencer aujourd’hui.</p>
-
-
-<div class="discuss">
-<p><strong>Des questions ou des objections ?</strong> Répondez sous l’<a href="https://www.linkedin.com/newsletters/ai-honestly-7484605558868844544">édition de la newsletter</a> sur LinkedIn (en anglais), ou <a href="https://www.linkedin.com/in/st%C3%A9phane-cuenat-87116b5/">envoyez-moi un message</a>. Les bonnes questions deviennent souvent l’essai suivant.</p>
-<p><strong>Suivre les nouveaux textes.</strong> Abonnez-vous à la <a href="https://www.linkedin.com/newsletters/ai-honestly-7484605558868844544">newsletter</a> sur LinkedIn (en anglais) ou au <a href="../../../fr/index.xml">flux RSS</a>. La page <a href="../../../fr/archive.html">Tous les textes</a> liste les derniers changements.</p>
-</div>
-
-</section>
-
-<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">Les références</h2><div id="refs" class="references csl-bib-body hanging-indent">
-<div id="ref-assran2023" class="csl-entry">
-Assran, Mahmoud, Quentin Duval, Ishan Misra, et al. 2023. <span>«&nbsp;Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture&nbsp;»</span>. <em>IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)</em>. <a href="https://arxiv.org/abs/2301.08243">https://arxiv.org/abs/2301.08243</a>.
-</div>
-<div id="ref-assran2025" class="csl-entry">
-<span class="nocase">Assran, Mido, Adrien Bardes, David Fan, et al.</span> 2025. <span>«&nbsp;<span>V-JEPA</span> 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning&nbsp;»</span>. <em>arXiv preprint arXiv:2506.09985</em>. <a href="https://arxiv.org/abs/2506.09985">https://arxiv.org/abs/2506.09985</a>.
-</div>
-<div id="ref-bardes2024" class="csl-entry">
-Bardes, Adrien, Quentin Garrido, Jean Ponce, et al. 2024. <span>«&nbsp;Revisiting Feature Prediction for Learning Visual Representations from Video&nbsp;»</span>. <em>Transactions on Machine Learning Research (TMLR)</em>. <a href="https://arxiv.org/abs/2404.08471">https://arxiv.org/abs/2404.08471</a>.
-</div>
-<div id="ref-berglund2024" class="csl-entry">
-Berglund, Lukas, Meg Tong, Max Kaufmann, et al. 2024. <span>«&nbsp;The Reversal Curse: <span>LLMs</span> Trained on <span>“<span>A</span> is <span>B</span>”</span> Fail to Learn <span>“<span>B</span> is <span>A</span>”</span>&nbsp;»</span>. <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/2309.12288">https://arxiv.org/abs/2309.12288</a>.
-</div>
-<div id="ref-burns2023" class="csl-entry">
-Burns, Collin, Haotian Ye, Dan Klein, et Jacob Steinhardt. 2023. <span>«&nbsp;Discovering Latent Knowledge in Language Models Without Supervision&nbsp;»</span>. <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/2212.03827">https://arxiv.org/abs/2212.03827</a>.
-</div>
-<div id="ref-chen2025cot" class="csl-entry">
-<span class="nocase">Chen, Yanda, Joe Benton, Ansh Radhakrishnan, others, et Ethan Perez</span>. 2025. <span>«&nbsp;Reasoning Models Don’t Always Say What They Think&nbsp;»</span>. <em>arXiv preprint arXiv:2505.05410</em>. <a href="https://arxiv.org/abs/2505.05410">https://arxiv.org/abs/2505.05410</a>.
-</div>
-<div id="ref-chua2024" class="csl-entry">
-Chua, James, Edward Rees, Hunar Batra, et al. 2024. <span>«&nbsp;Bias-Augmented Consistency Training Reduces Biased Reasoning in Chain-of-Thought&nbsp;»</span>. <em>arXiv preprint arXiv:2403.05518</em>. <a href="https://arxiv.org/abs/2403.05518">https://arxiv.org/abs/2403.05518</a>.
-</div>
-<div id="ref-farquhar2024" class="csl-entry">
-Farquhar, Sebastian, Jannik Kossen, Lorenz Kuhn, et Yarin Gal. 2024. <span>«&nbsp;Detecting Hallucinations in Large Language Models Using Semantic Entropy&nbsp;»</span>. <em>Nature</em> 630: 625‑30. <a href="https://doi.org/10.1038/s41586-024-07421-0">https://doi.org/10.1038/s41586-024-07421-0</a>.
-</div>
-<div id="ref-farquhar2023ccs" class="csl-entry">
-Farquhar, Sebastian, Vikrant Varma, Zachary Kenton, Johannes Gasteiger, Vladimir Mikulik, et Rohin Shah. 2023. <span>«&nbsp;Challenges with Unsupervised <span>LLM</span> Knowledge Discovery&nbsp;»</span>. <em>arXiv preprint arXiv:2312.10029</em>. <a href="https://arxiv.org/abs/2312.10029">https://arxiv.org/abs/2312.10029</a>.
-</div>
-<div id="ref-fluri2024" class="csl-entry">
-Fluri, Lukas, Daniel Paleka, et Florian Tramèr. 2024. <span>«&nbsp;Evaluating Superhuman Models with Consistency Checks&nbsp;»</span>. <em>arXiv preprint arXiv:2306.09983 (v2, 2024); NeurIPS 2023 SoLaR workshop</em>. <a href="https://arxiv.org/abs/2306.09983">https://arxiv.org/abs/2306.09983</a>.
-</div>
-<div id="ref-huang2024selfcorrect" class="csl-entry">
-Huang, Jie, Xinyun Chen, Swaroop Mishra, et al. 2024. <span>«&nbsp;Large Language Models Cannot Self-Correct Reasoning Yet&nbsp;»</span>. <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/2310.01798">https://arxiv.org/abs/2310.01798</a>.
-</div>
-<div id="ref-huh2024" class="csl-entry">
-Huh, Minyoung, Brian Cheung, Tongzhou Wang, et Phillip Isola. 2024. <span>«&nbsp;The Platonic Representation Hypothesis&nbsp;»</span>. <em>International Conference on Machine Learning (ICML)</em>. <a href="https://arxiv.org/abs/2405.07987">https://arxiv.org/abs/2405.07987</a>.
-</div>
-<div id="ref-irpan2025" class="csl-entry">
-Irpan, Alex, Alexander Matt Turner, Mark Kurzeja, David K. Elson, et Rohin Shah. 2025. <span>«&nbsp;Consistency Training Helps Stop Sycophancy and Jailbreaks&nbsp;»</span>. <em>arXiv preprint arXiv:2510.27062</em>. <a href="https://arxiv.org/abs/2510.27062">https://arxiv.org/abs/2510.27062</a>.
-</div>
-<div id="ref-kalai2025" class="csl-entry">
-Kalai, Adam Tauman, Ofir Nachum, Santosh S. Vempala, et Edwin Zhang. 2025. <span>«&nbsp;Why Language Models Hallucinate&nbsp;»</span>. <em>arXiv preprint arXiv:2509.04664</em>. <a href="https://arxiv.org/abs/2509.04664">https://arxiv.org/abs/2509.04664</a>.
-</div>
-<div id="ref-kuhn2023" class="csl-entry">
-Kuhn, Lorenz, Yarin Gal, et Sebastian Farquhar. 2023. <span>«&nbsp;Semantic Uncertainty: Linguistic Invariances for Uncertainty Estimation in Natural Language Generation&nbsp;»</span>. <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/2302.09664">https://arxiv.org/abs/2302.09664</a>.
-</div>
-<div id="ref-levinstein2024" class="csl-entry">
-Levinstein, Benjamin A., et Daniel A. Herrmann. 2024. <span>«&nbsp;Still No Lie Detector for Language Models: Probing Empirical and Conceptual Roadblocks&nbsp;»</span>. <em>Philosophical Studies</em>, publication en ligne anticipée. <a href="https://doi.org/10.1007/s11098-023-02094-3">https://doi.org/10.1007/s11098-023-02094-3</a>.
-</div>
-<div id="ref-lindsey2025" class="csl-entry">
-<span class="nocase">Lindsey, Jack, Wes Gurnee, Emmanuel Ameisen, et al.</span> 2025. <em>On the Biology of a Large Language Model</em>. Transformer Circuits Thread. <a href="https://transformer-circuits.pub/2025/attribution-graphs/biology.html">https://transformer-circuits.pub/2025/attribution-graphs/biology.html</a>.
-</div>
-<div id="ref-manakul2023" class="csl-entry">
-Manakul, Potsawee, Adian Liusie, et Mark J. F. Gales. 2023. <span>«&nbsp;<span>SelfCheckGPT</span>: Zero-Resource Black-Box Hallucination Detection for Generative Large Language Models&nbsp;»</span>. <em>Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing (EMNLP)</em>. <a href="https://arxiv.org/abs/2303.08896">https://arxiv.org/abs/2303.08896</a>.
-</div>
-<div id="ref-song2023" class="csl-entry">
-Song, Yang, Prafulla Dhariwal, Mark Chen, et Ilya Sutskever. 2023. <span>«&nbsp;Consistency Models&nbsp;»</span>. <em>International Conference on Machine Learning (ICML)</em>. <a href="https://arxiv.org/abs/2303.01469">https://arxiv.org/abs/2303.01469</a>.
-</div>
-<div id="ref-templeton2024" class="csl-entry">
-<span class="nocase">Templeton, Adly, Tom Conerly, Jonathan Marcus, et al.</span> 2024. <em>Scaling Monosemanticity: Extracting Interpretable Features from <span>Claude 3 Sonnet</span></em>. Transformer Circuits Thread. <a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/">https://transformer-circuits.pub/2024/scaling-monosemanticity/</a>.
-</div>
-<div id="ref-tian2023" class="csl-entry">
-Tian, Katherine, Eric Mitchell, Allan Zhou, et al. 2023. <span>«&nbsp;Just Ask for Calibration: Strategies for Eliciting Calibrated Confidence Scores from Language Models Fine-Tuned with Human Feedback&nbsp;»</span>. <em>Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing (EMNLP)</em>. <a href="https://arxiv.org/abs/2305.14975">https://arxiv.org/abs/2305.14975</a>.
-</div>
-<div id="ref-turpin2023" class="csl-entry">
-Turpin, Miles, Julian Michael, Ethan Perez, et Samuel R. Bowman. 2023. <span>«&nbsp;Language Models Don’t Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting&nbsp;»</span>. <em>Advances in Neural Information Processing Systems (NeurIPS)</em>. <a href="https://arxiv.org/abs/2305.04388">https://arxiv.org/abs/2305.04388</a>.
-</div>
-<div id="ref-wang2023sc" class="csl-entry">
-Wang, Xuezhi, Jason Wei, Dale Schuurmans, et al. 2023. <span>«&nbsp;Self-Consistency Improves Chain of Thought Reasoning in Language Models&nbsp;»</span>. <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/2203.11171">https://arxiv.org/abs/2203.11171</a>.
-</div>
-</div></section><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Réutilisation</h2><div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a></div></div></section><section class="quarto-appendix-contents" id="quarto-citation"><h2 class="anchored quarto-appendix-heading">Citation</h2><div><div class="quarto-appendix-secondary-label">BibTeX</div><div class="code-copy-outer-scaffold"><pre class="sourceCode quarto-appendix-bibtex code-with-copy"><code class="sourceCode bibtex">@online{cuenat2026,
-  author = {Cuenat, Stéphane},
-  title = {La cohérence se mesure},
-  date = {2026-10-26},
-  url = {https://scuenat.github.io/fr/posts/2026-10-26-coherence-is-measurable/},
-  langid = {fr}
-}
-</code></pre></div><div class="quarto-appendix-secondary-label">Veuillez citer ce travail comme suit&nbsp;:</div><div id="ref-cuenat2026" class="csl-entry quarto-appendix-citeas">
-Cuenat, Stéphane. 2026. <span>“La cohérence se mesure.”</span> October
-26. <a href="https://scuenat.github.io/fr/posts/2026-10-26-coherence-is-measurable/">https://scuenat.github.io/fr/posts/2026-10-26-coherence-is-measurable/</a>.
-</div></div></section></div> ]]></description>
-  <category>essai</category>
-  <category>essai-de-réflexion</category>
-  <category>ia</category>
-  <category>apprentissage-automatique</category>
-  <category>apprentissage-profond</category>
-  <category>fiabilité</category>
-  <guid>https://scuenat.github.io/fr/posts/2026-10-26-coherence-is-measurable/</guid>
-  <pubDate>Mon, 26 Oct 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://scuenat.github.io/posts/2026-10-26-coherence-is-measurable/figures/fig01.png" medium="image" type="image/png" height="69" width="144"/>
 </item>
 </channel>
 </rss>
