@@ -5,7 +5,9 @@ Each figure is written twice: a vector SVG (used in the page) and a 400 dpi PNG 
 fig01: Lisp (1960) and MCP (2026) side by side. Schematic, my own.
 fig02: where the competence lives, one big brain versus a small conductor. Schematic, my own.
 fig03: the chance that a chain of n steps succeeds when each step succeeds with probability p,
-       that is p to the power n. Plain arithmetic; it assumes independent errors.
+       that is p to the power n. Plain arithmetic; it assumes independent errors. Two levers:
+       compose (fewer choices, move left) and remember (surer choices, move up; 99% is an illustration).
+fig04: three ways to wire a workflow: improvise, remember, compile. Schematic, my own.
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -15,7 +17,8 @@ sys.path.insert(0, str(next(p / "_figstyle" for p in pathlib.Path(__file__).reso
 import house; house.apply()
 house.NOTES = ["the interpreter stays small", "most of the knowledge moved here",
                "the big model becomes one more function", "the long chain fails",
-               "fewer, checked steps", "compose and check"]
+               "fewer, checked steps", "compose and check", "compose", "remember",
+               "30 steps at 99%", "the small mind lives here"]
 from house import NAVY, NAVY_T, AMBER, AMBER_T, GREEN, GREEN_T, PLUM, PLUM_T, TEAL, TEAL_T, INK, MUTED, RULE, PANEL
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 import numpy as np
@@ -121,28 +124,67 @@ def fig02():
 
 
 def fig03():
-    """Chance that a chain of n steps all succeed, p ** n."""
+    """Chance that a chain of n steps all succeed, p ** n, and the two levers."""
     n = np.arange(1, 41)
     fig, ax = plt.subplots(figsize=(9.6, 5.6))
     for p, c in [(0.99, GREEN), (0.95, AMBER), (0.90, PLUM)]:
         ax.plot(n, 100 * p ** n, color=c, lw=2.4)
         ax.text(40.6, 100 * p ** 40, f"{int(round(p * 100))}% per step", color=c, fontsize=10.5, va="center")
-    a, b = (30, 100 * 0.95 ** 30), (5, 100 * 0.95 ** 5)
+    a, b, c = (30, 100 * 0.95 ** 30), (5, 100 * 0.95 ** 5), (30, 100 * 0.99 ** 30)
     ax.plot(*a, "o", color=AMBER, ms=8, zorder=4)
     ax.plot(*b, "o", color=AMBER, ms=8, zorder=4)
+    ax.plot(*c, "o", color=GREEN, ms=8, zorder=4)
     ax.annotate("", xy=(b[0] + 0.6, b[1] - 1.5), xytext=(a[0] - 0.6, a[1] + 1.5),
                 arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.4, connectionstyle="arc3,rad=0.25"))
-    ax.text(23.5, 63, "compose and check", fontsize=11, color=INK, rotation=0)
-    ax.annotate(f"the long chain fails\n30 steps: {a[1]:.0f}%", xy=a, xytext=(30.5, 40), fontsize=11, color=MUTED,
+    ax.text(22.5, 62, "compose", fontsize=11.5, color=INK)
+    ax.annotate("", xy=(c[0], c[1] - 2.5), xytext=(a[0], a[1] + 2.5),
+                arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.4))
+    ax.text(26.0, 47, "remember", fontsize=11.5, color=INK)
+    ax.annotate(f"the long chain fails\n30 steps: {a[1]:.0f}%", xy=a, xytext=(32.0, 34), fontsize=11, color=MUTED,
                 arrowprops=dict(arrowstyle="-|>", color=MUTED, lw=1.0))
     ax.annotate(f"fewer, checked steps\n5 steps: {b[1]:.0f}%", xy=b, xytext=(1.2, 10), fontsize=11, color=MUTED,
+                arrowprops=dict(arrowstyle="-|>", color=MUTED, lw=1.0))
+    ax.annotate(f"30 steps at 99%: {c[1]:.0f}%", xy=c, xytext=(27.5, 88), fontsize=11, color=MUTED,
                 arrowprops=dict(arrowstyle="-|>", color=MUTED, lw=1.0))
     ax.set_xlim(0, 40); ax.set_ylim(0, 102)
     ax.set_xlabel("steps the orchestrator must get right")
     ax.set_ylabel("chance the whole task succeeds (%)")
-    ax.set_title("Long chains favour big models, unless you shorten them", loc="left", fontsize=14, weight="bold", pad=14)
+    ax.set_title("Two ways to beat the compounding", loc="left", fontsize=14, weight="bold", pad=14)
     _save(fig, 3)
 
 
+def fig04():
+    """Three ways to wire a workflow: improvise, remember, compile."""
+    fig, ax = plt.subplots(figsize=(11.0, 5.4))
+    ax.set_xlim(0, 11.0); ax.set_ylim(-0.6, 5.6); ax.axis("off")
+    ax.text(0.05, 5.3, "Three ways to wire a workflow", fontsize=15.5, weight="bold")
+    ax.text(0.05, 4.92, "Memory sits between improvising every step and running a frozen program.",
+            fontsize=10.5, color=MUTED)
+    cards = [
+        ("Improvise", PLUM, PLUM_T, ["choose every step, live", "", "flexible", "slow; errors compound", "",
+                                     "the large model, when needed"]),
+        ("Remember", GREEN, GREEN_T, ["recall a past wiring,", "and adapt it", "", "flexible, faster, surer",
+                                      "memory must be checked"]),
+        ("Compile", NAVY, NAVY_T, ["a fixed function", "", "fast and reliable", "brittle when the world changes"]),
+    ]
+    w, h, y0, gap = 3.3, 2.9, 0.75, 0.33
+    for k, (head, ec, fc, lines) in enumerate(cards):
+        x = 0.05 + k * (w + gap)
+        _box(ax, x, y0, w, h, fc, ec=ec, lw=2.2 if head == "Remember" else 1.4)
+        ax.text(x + 0.25, y0 + h - 0.42, head, fontsize=13.5, weight="bold", color=ec)
+        for m, t in enumerate(lines):
+            ax.text(x + 0.25, y0 + h - 0.95 - m * 0.33, t, fontsize=10.3, color=INK)
+    ytop, ybot = y0 + h + 0.32, y0 - 0.3
+    _arrow(ax, (0.6, ytop), (3 * w + 2 * gap - 0.5, ytop), color=GREEN, lw=1.6, head=12)
+    ax.text(0.6, ytop + 0.14, "what works moves right", fontsize=10.5, color=GREEN)
+    _arrow(ax, (3 * w + 2 * gap - 0.5, ybot), (0.6, ybot), color=MUTED, lw=1.4, head=12, ls="--")
+    ax.text(3 * w + 2 * gap - 0.5, ybot - 0.38, "what breaks falls back", fontsize=10.5, color=MUTED, ha="right")
+    xm = 0.05 + w + gap
+    ax.annotate("the small mind lives here", xy=(xm + w * 0.62, y0 + 0.08), xytext=(xm - 0.1, -0.55),
+                fontsize=11, color=MUTED,
+                arrowprops=dict(arrowstyle="-|>", color=MUTED, lw=1.0, connectionstyle="arc3,rad=-0.25"))
+    _save(fig, 4)
+
+
 if __name__ == "__main__":
-    fig01(); fig02(); fig03()
+    fig01(); fig02(); fig03(); fig04()

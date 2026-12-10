@@ -10,6 +10,9 @@ categories: [essay, ai, agents, mcp, local-ai]
 kind: essay   # card marker: essay | analysis | note | position | overview
 topics: [fast-ai]   # home-page theme tiles (index.qmd)
 image: figures/fig02.png
+updates:
+  - date: 2026-12-10
+    note: "Composition is now challenged: frozen programs are brittle. A new section 6 adds memory, the wiring remembered from past runs, as a second lever, with its own risks. Figure 3 shows both levers; Figure 4 is new."
 resources:
   - figs.py
   - figures/*.png
@@ -19,7 +22,7 @@ resources:
 **Essay, December 2026.** A short essay on how big the brain of an agent needs to be. It follows [An Ecosystem, Not an Oracle](../2026-10-17-an-ecosystem-not-an-oracle/index.qmd) and [Fast Agentic AI](../2026-12-04-fast-agentic-ai/index.qmd). It leans on papers from the last few months, which I place and question rather than repeat. The figures are drawings of my own; the third one is simple arithmetic, not a measurement. The code that draws them is linked under each one.
 :::
 
-**In short.** I don't believe most of us need a very large language model to automate most of what we do. In 1960, Lisp got an interpreter that fits on half a page. Everything else was functions. MCP, the Model Context Protocol, is doing the same to software today: every system becomes a set of functions any caller can read and call. Then most of the competence lives in the functions. The mind that calls them only has to pick, fill in, check and move on. That is orchestration, and for routine, well-described work a small model can do it. Recent papers point the same way, with limits I name. The strongest objection is that errors compound over long chains, and size helps there. My answer is the Lisp one: don't make the small mind carry the long chain. Put the chain inside a function.
+**In short.** I don't believe most of us need a very large language model to automate most of what we do. In 1960, Lisp got an interpreter that fits on half a page. Everything else was functions. MCP, the Model Context Protocol, is doing the same to software today: every system becomes a set of functions any caller can read and call. Then most of the competence lives in the functions. The mind that calls them only has to pick, fill in, check and move on. That is orchestration, and for routine, well-described work a small model can do it. Recent papers agree, with limits I name. The strongest objection is that errors compound over long chains, and size helps there. My answer has two parts. Put the chain inside a function, as Lisp would. And give the small mind a memory of how the functions were wired before.
 
 ## 1. Half a page of Lisp
 
@@ -59,7 +62,7 @@ A conductor does not need to play every instrument better than the orchestra. Th
 
 ## 4. What the last months show
 
-I don't want to rest on an analogy. So here is what I found in work published since the middle of 2025, and where each piece supports the idea and where it does not.
+I don't want to rest on an analogy. Here is what work since mid-2025 shows, for and against.
 
 **A small conductor can beat a big soloist.** NVIDIA's ToolOrchestra trained an 8-billion-parameter model to orchestrate tools and other models, larger ones included [@su2025toolorchestra]. On a hard exam-style benchmark, Humanity's Last Exam, it scored 37.1% against 35.1% for GPT-5, and the authors say it was 2.5 times more efficient. On two other benchmarks they report that it did better than GPT-5 at about 30% of the cost. Sakana's Fugu, in June 2026, is a family of orchestrator models that build a workflow for each request over a team of frontier models [@tang2026fugu].
 
@@ -69,7 +72,7 @@ Here is my challenge to these results. First, they are the authors' own numbers,
 
 That paper also has the warning I find most useful. One small model acted on 87.2% of the requests for devices its call site did not own. The average hid it. So "small is enough" is not a slogan. It holds step by step, and only if the check lives in the function, not in the hope that the brain will behave.
 
-**Many calls don't need the big model at all.** A 4-billion-parameter helper, trained in 2026 to take over terminal work from a larger coding agent, cut the main agent's tokens by up to about 30% with no loss on two coding benchmarks, by its authors' count [@garg2026terminus]. The paper was withdrawn once and posted again, so I hold it lightly. NVIDIA's position paper from 2025, revised this autumn, made the general case. Small models, it says, are "sufficiently powerful, inherently more suitable, and necessarily more economical for many invocations in agentic systems" [@belcak2025slm]. A position paper is an argument, not a measurement, so I count it as company rather than proof.
+**Many calls don't need the big model at all.** In 2026, a 4-billion-parameter helper took over terminal work from a larger coding agent [@garg2026terminus]. By its authors' count, it cut the main agent's tokens by up to about 30%, with no loss on two coding benchmarks. The paper was withdrawn once and posted again, so I hold it lightly. NVIDIA's position paper from 2025, revised this autumn, made the general case. Small models, it says, are "sufficiently powerful, inherently more suitable, and necessarily more economical for many invocations in agentic systems" [@belcak2025slm]. It is an argument, not a measurement.
 
 **But choosing among many real tools is hard, even for the largest.** MCP-Atlas, a benchmark of 1,000 tasks over 36 real MCP servers and 220 tools, tested twenty frontier models [@bandi2026atlas]. The best passed up to 82.2% of the tasks, by the authors' scoring. And when they looked at why agents failed, 63.3% of the failures were in the reasoning, not in the tool calls. That is the strongest data against an easy version of my claim. If frontier models fail one task in five, and mostly in their thinking, why would a small model do better?
 
@@ -87,29 +90,47 @@ But look at what the objection assumes: that the small mind has to make all thir
 
 Three things shorten the chain.
 
-- **Composition.** When a sequence of calls works, keep it as a program, and offer it as a new tool. Thirty choices become one call. This is what I argued in [Fast Agentic AI](../2026-12-04-fast-agentic-ai/index.qmd): let the large model write the program once, and let the run be short.
+- **Composition.** When a sequence of calls works, keep it as a program, and offer it as a new tool. Thirty choices become one call. This is what I argued in [Fast Agentic AI](../2026-12-04-fast-agentic-ai/index.qmd): let the large model write the program once, and let the run be short. But a frozen program is brittle, as the next section shows.
 - **Checks inside the functions.** A schema that rejects a wrong argument, a guard that refuses to switch on a device the request does not own, a test on the result. Each check stops an error before it compounds. The brain doesn't have to catch what the function already refuses.
 - **Escalation.** When the small mind is unsure, it calls the large model, as a function. That is what ToolOrchestra learned to do.
 
 Composing does not make the steps easier. It moves most of the thirty choices into code that was written and tested once. The small mind makes only the five choices that are left. If it still errs five times in a hundred on those, it finishes about three times in four. Five stones instead of thirty. That is the best case: the program must itself be right, and someone has to write it, which is the large model's job. The arithmetic does not change. The number of choices the small mind has to get right does.
 
-![**Figure 3.** Why long chains favour big models, and how to shorten them. Each curve is the chance of finishing a task when every step must go right, for three levels of per-step accuracy. At 95% per step, thirty steps succeed about one time in five; if composing leaves only five choices to the small mind, that rises to about three in four. Simple arithmetic and a best case: it assumes each step fails independently, which real errors don't, and that the composed program is itself correct. Code in [figs.py](figs.py).](figures/fig03.svg){fig-alt="A line chart titled Long chains favour big models, unless you shorten them. The horizontal axis is the number of steps the orchestrator must get right, from 1 to 40. The vertical axis is the chance the whole task succeeds, from 0 to 100 percent. Three falling curves show per-step accuracy of 99, 95 and 90 percent. Two points are marked on the 95 percent curve: 30 steps, about 21 percent, with the handwritten note the long chain fails; and 5 steps, about 77 percent, with the note fewer, checked steps. An arrow goes from the first point to the second, labelled compose and check."}
+## 6. Memory: the wiring remembered
+
+Now I have to challenge my own answer. A composed program is fast, but it is frozen. It assumes the world stays as it was when it was written. When a supplier changes its invoice format, or a tool gets a new argument, the program breaks, and the small mind is back to thirty live choices. Worse, if every working sequence becomes a new tool, the library fills with thousands of them, and choosing among them becomes the hard problem again. A study of agent skills from August 2026 found both effects [@jiang2026skills]. Skills fail "under brittle assumptions, incompatible contexts, or insufficient adaptation". And as the pool of skills grew from five to a hundred, the share of retrieved skills that were the right ones fell from about 30% to about 3%.
+
+So between improvising every step and running a frozen program, I think there is a middle way, and it is memory. Not memory of facts, but of wiring: which function came after which, with which arguments, what went wrong, and how it was fixed. Faced with a request, the small mind does not compose from scratch. It recalls how a similar request was wired last time, and adapts it. A remembered wiring bends where a program breaks.
+
+In 2024, Agent Workflow Memory kept reusable workflows from an agent's own past runs. It raised success by 24.6% and 51.1%, in relative terms, on two web benchmarks, with fewer steps [@wang2024awm]. In 2026, a memory distilled from the contrasting runs of several models more than doubled success, from 26.2% to 55.3% [@deng2026contramem]. It even helped a model that had never contributed to it. Google's ReasoningBank showed that the lessons of failures are worth keeping, not only the routines that worked [@ouyang2026reasoningbank]. And the finding I like most for this essay: a procedural memory built by a stronger model still gave substantial gains when it was moved to a weaker one [@fang2026memp]. That is the division of labour I am arguing for. The large model writes the memory. The small model reads it.
+
+Memory also pulls a different lever. Composition means fewer choices. Memory makes each choice surer: following a remembered wiring is closer to recognising a path than to finding one. If memory turned a 95% choice into a 99% one, an illustration and not a measurement, thirty choices would succeed about three times in four. The two levers add up.
+
+![**Figure 3.** Two ways to beat the compounding. Each curve is the chance of finishing a task when every step must go right. At 95% per step, thirty steps succeed about one time in five. Composing moves left: if only five choices are left, about three in four. Remembering moves up: at 99% per step, thirty choices also succeed about three in four. Simple arithmetic and a best case: it assumes independent errors and a correct program or memory. Code in [figs.py](figs.py).](figures/fig03.svg){fig-alt="A line chart titled Two ways to beat the compounding. The horizontal axis is the number of steps the orchestrator must get right, from 1 to 40. The vertical axis is the chance the whole task succeeds, from 0 to 100 percent. Three falling curves show per-step accuracy of 99, 95 and 90 percent. A point on the 95 percent curve at 30 steps, about 21 percent, carries the handwritten note the long chain fails. A curved arrow labelled compose goes left to 5 steps, about 77 percent. A straight arrow labelled remember goes up to the 99 percent curve at 30 steps, about 74 percent."}
+
+Memory has its own risks, and they are serious. A memory of bad runs is the problem of the last section, a context full of earlier mistakes, made permanent. A memory can also be poisoned on purpose. In one 2024 attack, poisoning less than 0.1% of the entries made agents follow the attacker more than 80% of the time on average [@chen2024agentpoison]. And memories travel less well than we hope. A study from June 2026 found that some generalise broadly. Others become tied to one role's workflow and lose their value elsewhere [@belikova2026procedural]. So a memory of wiring needs the same care as code. Keep what was checked, say where each entry came from, and let it be forgotten when it stops working.
+
+Put together, the three ways make a loop. A new task is improvised, by the large model if needed. What works is remembered, and the small mind follows and adapts it. What is remembered and used every day is compiled into a function. And when a function breaks, the task falls back to memory, then to improvisation. I sketched where each kind of memory should live in [Where Memory Lives](../2026-10-26-where-memory-lives/index.qmd), and how relations between tools could be learned from use in [A Grammar for Tools](../2026-10-30-a-grammar-for-tools/index.qmd). Memory is the wiring between those two ideas.
+
+![**Figure 4.** Three ways to wire a workflow. Improvise: the mind chooses every step, live; flexible but slow, and errors compound. Remember: the mind recalls a past wiring and adapts it; still flexible, faster and surer, but the memory must be checked. Compile: a fixed function; fast and reliable, but brittle. What works moves right; what breaks falls back left. Schematic, my own. Code in [figs.py](figs.py).](figures/fig04.svg){fig-alt="A figure titled Three ways to wire a workflow, with three boxes from left to right. The first, Improvise, says: choose every step, live; flexible, slow, errors compound; the large model when needed. The second, Remember, highlighted, says: recall a past wiring and adapt it; flexible, faster, surer; memory must be checked. The third, Compile, says: a fixed function; fast and reliable; brittle. Above the boxes an arrow runs right, labelled what works moves right. Below them an arrow runs back left, labelled what breaks falls back. A handwritten note on the middle box says: the small mind lives here."}
 
 What I do not claim: that a small model can plan a new, long, open task as well as a large one. It cannot, today. Writing the program for the first time, reading an unfamiliar situation, deciding that the plan itself is wrong: that is where the large model earns its keep. My claim is narrower and, I think, more useful. Most of what we automate is not new each time. It is the same score, played again.
 
-## 6. What I would do with this
+## 7. What I would do with this
 
-If you are building automation, here are the two rules I take from all this.
+If you are building automation, here are the three rules I take from all this.
 
 **Start with the smallest brain that can call your functions.** Test it at each place the agent calls a model, as the home-automation paper did, not on an average.
 
 **Put the effort into the functions.** Clear descriptions, strict schemas, guards that refuse what must never happen. A good function makes a small mind look smart. A vague one makes a large mind look careless.
 
-Then shorten the chains and keep the large model as a function, as section five says.
+**Give the small mind a memory of the wiring, and guard it like code.**
 
-What would prove me wrong? Here is a test. By the end of 2027, a model under ten billion parameters should match a frontier model on a set of routine MCP tasks whose chains are composed and checked. If it doesn't, the conductor needs to be a virtuoso after all, and I will say so here.
+Then shorten the chains, and keep the large model as a function.
 
-McCarthy's interpreter fit on half a page. The libraries built on it filled shelves. I think most of our agents will look like that: a small mind, a large library, and, somewhere on the shelf, a large model kept for the hard days. The brain, most of the time, is the one that conducts.
+What would prove me wrong? Here is a test. By the end of 2027, a model under ten billion parameters should match a frontier model on a set of routine MCP tasks. Its chains may be composed and checked, and it may draw on a memory of past runs. If it doesn't, the conductor needs to be a virtuoso after all, and I will say so here.
+
+McCarthy's interpreter fit on half a page. The libraries built on it filled shelves. I think most of our agents will look like that: a small mind with a good memory, a large library, and, somewhere on the shelf, a large model kept for the hard days. The brain, most of the time, is the one that conducts.
 
 ::: {.read-next}
 **Read next** · [Fast Agentic AI](../2026-12-04-fast-agentic-ai/index.qmd)
