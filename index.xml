@@ -17,7 +17,183 @@
 <width>144</width>
 </image>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Fri, 04 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Thu, 10 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>The Interpreter Fits on a Page</title>
+  <dc:creator>Stéphane Cuenat</dc:creator>
+  <link>https://scuenat.github.io/posts/2026-12-10-the-interpreter-fits-on-a-page/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<div class="callout callout-style-simple callout-note">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Essay, December 2026.</strong> A short essay on how big the brain of an agent needs to be. It follows <a href="../../posts/2026-10-17-an-ecosystem-not-an-oracle/index.html">An Ecosystem, Not an Oracle</a> and <a href="../../posts/2026-12-04-fast-agentic-ai/index.html">Fast Agentic AI</a>. It leans on papers from the last few months, which I place and question rather than repeat. The figures are drawings of my own; the third one is simple arithmetic, not a measurement. The code that draws them is linked under each one.</p>
+</div>
+</div>
+</div>
+<p><strong>In short.</strong> I don’t believe most of us need a very large language model to automate most of what we do. In 1960, Lisp got an interpreter that fits on half a page. Everything else was functions. MCP, the Model Context Protocol, is doing the same to software today: every system becomes a set of functions any caller can read and call. Then most of the competence lives in the functions. The mind that calls them only has to pick, fill in, check and move on. That is orchestration, and for routine, well-described work a small model can do it. Recent papers point the same way, with limits I name. The strongest objection is that errors compound over long chains, and size helps there. My answer is the Lisp one: don’t make the small mind carry the long chain. Put the chain inside a function.</p>
+<section id="half-a-page-of-lisp" class="level2">
+<h2 class="anchored" data-anchor-id="half-a-page-of-lisp">1. Half a page of Lisp</h2>
+<p>In 1960, John McCarthy published a paper with a long title about recursive functions of symbolic expressions <span class="citation" data-cites="mccarthy1960">(McCarthy 1960)</span>. It described a language, Lisp, and something unusual: a function, written in Lisp itself, that can run any Lisp program. It is called <code>eval</code>. With its partner <code>apply</code>, it is the whole interpreter. Two years later it was printed in the Lisp 1.5 manual <span class="citation" data-cites="mccarthy1962">(McCarthy et al. 1962)</span>, and it is short.</p>
+<p>Alan Kay, who later built Smalltalk, remembered it as half a page of code, and said that understanding it was a big revelation of his graduate years. He called it “Maxwell’s equations of software” <span class="citation" data-cites="feldman2004kay">(Feldman 2004)</span>. Four equations describe all of electricity and magnetism. Half a page describes how to run every program.</p>
+<p>What struck me, when I first read it, was not that the interpreter is small. It was where the power went. The interpreter knows almost nothing. It knows how to look up a name, how to call a function on some arguments, and how to go one level deeper. Everything useful, from arithmetic to a payroll, lives in the functions you give it. And because a Lisp program is written as a list, the same thing as Lisp data, a program can build another program and hand it to <code>eval</code>. Code and data are one material.</p>
+<p>So the brain of Lisp is tiny, and the library is as big as you like. We are about to learn this again.</p>
+</section>
+<section id="mcp-turns-software-into-functions" class="level2">
+<h2 class="anchored" data-anchor-id="mcp-turns-software-into-functions">2. MCP turns software into functions</h2>
+<p>Now look at what MCP does. A server publishes its tools. Each tool has a name, a description in plain words, and a schema: a short form that says what it takes and what it returns. A caller reads that list when it runs, not when someone wrote the code. I wrote about this in <a href="../../posts/2026-10-20-the-interface-is-data/index.html">The Interface Is Data</a>: the description is data, and any reader can act on it.</p>
+<p>That is a function with its documentation attached. A database, a calendar, a payment system, a building’s heating: each becomes a list of functions. And a tool call is a small piece of structured data that names a function and its arguments.</p>
+<p>The protocol keeps moving in this direction. The specification released on 28 July 2026 turned MCP from a protocol with long-lived sessions into a plain request and response <span class="citation" data-cites="mcp2026spec">(Model Context Protocol 2026)</span>. There is no opening handshake and no session to keep. A caller may cache the list of tools for as long as the server allows. A call now looks more like calling a function than like holding a conversation.</p>
+<p>And agents have started to compose these functions the way a programmer would. Instead of calling tools one by one through the model, the agent writes a short program that calls them, and only the result comes back. Anthropic’s engineering team described a case where this cut the tokens an agent used from 150,000 to 2,000 <span class="citation" data-cites="anthropic2025codeexec">(Jones and Kelly 2025)</span>. That is one example, not an average. But it is the Lisp move: functions composed into new functions.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="figures/fig01.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure 1. Lisp and MCP side by side, row by row. Schematic, my own. Code in figs.py."><img src="https://scuenat.github.io/posts/2026-12-10-the-interpreter-fits-on-a-page/figures/fig01.svg" class="img-fluid figure-img" alt="A figure titled The same shape, sixty years apart, with two columns. The left column, headed Lisp, 1960, lists five rows: a function; a program is a list, so code is data; eval and apply, half a page; a library of functions; functions composed into new functions. The right column, headed MCP, 2026, lists the matching rows: a tool with a name, a description and a schema; a tool call is structured data; the orchestrator loop; MCP servers; code that calls tools, kept as a new tool. Between the columns, arrows link each pair. A handwritten note pointing at the orchestrator loop says: the interpreter stays small."></a></p>
+<figcaption><strong>Figure 1.</strong> Lisp and MCP side by side, row by row. Schematic, my own. Code in <a href="figs.py">figs.py</a>.</figcaption>
+</figure>
+</div>
+</section>
+<section id="what-is-left-for-the-brain" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-left-for-the-brain">3. What is left for the brain</h2>
+<p>If most of the competence sits in the functions, what does the model still have to do?</p>
+<p>It reads a request. It finds the functions that could serve it. It fills in the arguments. It reads the result and decides the next step, or stops. When something goes wrong, it notices and tries another way. That is <code>eval</code> with judgement added: look up, call, go one level deeper, check.</p>
+<p>That is a real job, but it is not the job of knowing everything. The model does not need to know how to compute a tax, how to query a warehouse, or how a boiler works. The tax function knows. The model needs to know which function to call, and when an answer looks wrong.</p>
+<p>Our own brain may be a useful picture here, as long as I don’t push it too far. In a well-known theory, Earl Miller and Jonathan Cohen described the front of the brain, the prefrontal cortex, as a conductor of sorts <span class="citation" data-cites="miller2001">(Miller and Cohen 2001)</span>. It keeps the goal in mind and steers the work done in other areas. It does not see, hear or move by itself. It biases the parts that do. I am not a neuroscientist, and the brain is not a set of MCP servers. But the shape is familiar: a part that conducts, and many parts that play.</p>
+<p>A conductor does not need to play every instrument better than the orchestra. They need to know the score, hear when something is off, and give the next cue. For most of the work we automate, the score is short and well known: read an invoice, check it, book it, tell someone. I believe a small brain can conduct that.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="figures/fig02.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure 2. Where the knowledge sits: in one large model, or in functions called by a small orchestrator, with a large model as one of those functions. Schematic, my own. Code in figs.py."><img src="https://scuenat.github.io/posts/2026-12-10-the-interpreter-fits-on-a-page/figures/fig02.svg" class="img-fluid figure-img" alt="A figure titled Where the competence lives, with two panels. The left panel, headed One big brain, shows a single large box that contains the words knowledge, skills and choices, with a few small tools hanging under it. The right panel, headed A small conductor, shows a small box labelled orchestrator, choices only, on top of a wide row of function boxes: invoices, calendar, database, payments, search, and one box in a different colour labelled a large model, as a function. Arrows run from the orchestrator down to the functions. Handwritten notes under the row say: most of the knowledge moved here, behind MCP, and: the big model becomes one more function."></a></p>
+<figcaption><strong>Figure 2.</strong> Where the knowledge sits: in one large model, or in functions called by a small orchestrator, with a large model as one of those functions. Schematic, my own. Code in <a href="figs.py">figs.py</a>.</figcaption>
+</figure>
+</div>
+</section>
+<section id="what-the-last-months-show" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-last-months-show">4. What the last months show</h2>
+<p>I don’t want to rest on an analogy. So here is what I found in work published since the middle of 2025, and where each piece supports the idea and where it does not.</p>
+<p><strong>A small conductor can beat a big soloist.</strong> NVIDIA’s ToolOrchestra trained an 8-billion-parameter model to orchestrate tools and other models, larger ones included <span class="citation" data-cites="su2025toolorchestra">(<span class="nocase">Su et al.</span> 2025)</span>. On a hard exam-style benchmark, Humanity’s Last Exam, it scored 37.1% against 35.1% for GPT-5, and the authors say it was 2.5 times more efficient. On two other benchmarks they report that it did better than GPT-5 at about 30% of the cost. Sakana’s Fugu, in June 2026, is a family of orchestrator models that build a workflow for each request over a team of frontier models <span class="citation" data-cites="tang2026fugu">(<span class="nocase">Tang et al.</span> 2026)</span>.</p>
+<p>Here is my challenge to these results. First, they are the authors’ own numbers, and I have not seen them reproduced. Second, and more interesting: the small model wins partly <em>because</em> it can call the big ones. That does not refute my claim, but it changes it. The large model does not disappear. It becomes one more function. In Lisp, a function is a function: the interpreter does not care how much work happens inside it.</p>
+<p><strong>Per call, small is often enough.</strong> In October 2026, a team tested nine models in a real home-automation agent, in two real homes <span class="citation" data-cites="kasnesis2026">(<span class="nocase">Kasnesis et al.</span> 2026)</span>. The models ranged from 0.8 billion parameters up to a hosted frontier model, and each was tried at the five steps where the agent calls a model. The authors call these call sites. Sending each call site to its best local model scored 91.8%, against 95.4% for the frontier model, at no cost per call. Bigger was not always better: one 4-billion-parameter model did worse than its 2-billion sibling at controlling devices. And keeping the hosted model only for the two call sites that write text or code did as well as hosting everything, for 28% of the spend.</p>
+<p>That paper also has the warning I find most useful. One small model acted on 87.2% of the requests for devices its call site did not own. The average hid it. So “small is enough” is not a slogan. It holds step by step, and only if the check lives in the function, not in the hope that the brain will behave.</p>
+<p><strong>Many calls don’t need the big model at all.</strong> A 4-billion-parameter helper, trained in 2026 to take over terminal work from a larger coding agent, cut the main agent’s tokens by up to about 30% with no loss on two coding benchmarks, by its authors’ count <span class="citation" data-cites="garg2026terminus">(<span class="nocase">Garg et al.</span> 2026)</span>. The paper was withdrawn once and posted again, so I hold it lightly. NVIDIA’s position paper from 2025, revised this autumn, made the general case. Small models, it says, are “sufficiently powerful, inherently more suitable, and necessarily more economical for many invocations in agentic systems” <span class="citation" data-cites="belcak2025slm">(<span class="nocase">Belcak et al.</span> 2025)</span>. A position paper is an argument, not a measurement, so I count it as company rather than proof.</p>
+<p><strong>But choosing among many real tools is hard, even for the largest.</strong> MCP-Atlas, a benchmark of 1,000 tasks over 36 real MCP servers and 220 tools, tested twenty frontier models <span class="citation" data-cites="bandi2026atlas">(<span class="nocase">Bandi et al.</span> 2026)</span>. The best passed up to 82.2% of the tasks, by the authors’ scoring. And when they looked at why agents failed, 63.3% of the failures were in the reasoning, not in the tool calls. That is the strongest data against an easy version of my claim. If frontier models fail one task in five, and mostly in their thinking, why would a small model do better?</p>
+<p>So, honestly, today’s evidence supports “small enough for routine, well-described work, with guards”. It does not support “small enough in general”.</p>
+</section>
+<section id="the-objection-orchestration-is-the-hard-part" class="level2">
+<h2 class="anchored" data-anchor-id="the-objection-orchestration-is-the-hard-part">5. The objection: orchestration is the hard part</h2>
+<p>Here is the objection at full strength. Knowing a tax rule is easy to put in a function. Choosing the next step, over and over, without drifting, is not. That is where intelligence is, and that is where size helps.</p>
+<p>There is good evidence for it. A paper presented at a major machine-learning conference in 2026 measured how long models can keep executing a task correctly, step after step <span class="citation" data-cites="sinha2026illusion">(<span class="nocase">Sinha et al.</span> 2026)</span>. Its point is simple and strong: a small gain in accuracy per step turns into a much longer task you can finish, because errors multiply. Larger models kept going for many more steps, even when small ones were perfect on a single step. And models get worse when their context fills with their own earlier mistakes. Size alone did not fix that; letting the model think before it acts helped. Another 2026 benchmark found that when the tools change under them, agents fall back to searching everywhere, even when their own map already points to the next step <span class="citation" data-cites="toh2026scramble">(<span class="nocase">Toh et al.</span> 2026)</span>. Giving them more time to think mostly made the search longer.</p>
+<p>So I concede the part that is true. Think of crossing a river on thirty stones, each one a little slippery. Ask one mind to make thirty choices in a row, each with a small chance of going wrong. The chance that all thirty go right falls fast. A small mind that is right 95 times out of 100 at each step finishes thirty steps only about one time in five. Size buys you per-step accuracy, and per-step accuracy compounds.</p>
+<p>But look at what the objection assumes: that the small mind has to make all thirty choices, live, every time. That is the interpreter doing everything. Lisp’s answer, and mine, is different. <strong>Don’t make the small mind carry the long chain. Put the chain inside a function.</strong></p>
+<p>Three things shorten the chain.</p>
+<ul>
+<li><strong>Composition.</strong> When a sequence of calls works, keep it as a program, and offer it as a new tool. Thirty choices become one call. This is what I argued in <a href="../../posts/2026-12-04-fast-agentic-ai/index.html">Fast Agentic AI</a>: let the large model write the program once, and let the run be short.</li>
+<li><strong>Checks inside the functions.</strong> A schema that rejects a wrong argument, a guard that refuses to switch on a device the request does not own, a test on the result. Each check stops an error before it compounds. The brain doesn’t have to catch what the function already refuses.</li>
+<li><strong>Escalation.</strong> When the small mind is unsure, it calls the large model, as a function. That is what ToolOrchestra learned to do.</li>
+</ul>
+<p>Composing does not make the steps easier. It moves most of the thirty choices into code that was written and tested once. The small mind makes only the five choices that are left. If it still errs five times in a hundred on those, it finishes about three times in four. Five stones instead of thirty. That is the best case: the program must itself be right, and someone has to write it, which is the large model’s job. The arithmetic does not change. The number of choices the small mind has to get right does.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="figures/fig03.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure 3. Why long chains favour big models, and how to shorten them. Each curve is the chance of finishing a task when every step must go right, for three levels of per-step accuracy. At 95% per step, thirty steps succeed about one time in five; if composing leaves only five choices to the small mind, that rises to about three in four. Simple arithmetic and a best case: it assumes each step fails independently, which real errors don’t, and that the composed program is itself correct. Code in figs.py."><img src="https://scuenat.github.io/posts/2026-12-10-the-interpreter-fits-on-a-page/figures/fig03.svg" class="img-fluid figure-img" alt="A line chart titled Long chains favour big models, unless you shorten them. The horizontal axis is the number of steps the orchestrator must get right, from 1 to 40. The vertical axis is the chance the whole task succeeds, from 0 to 100 percent. Three falling curves show per-step accuracy of 99, 95 and 90 percent. Two points are marked on the 95 percent curve: 30 steps, about 21 percent, with the handwritten note the long chain fails; and 5 steps, about 77 percent, with the note fewer, checked steps. An arrow goes from the first point to the second, labelled compose and check."></a></p>
+<figcaption><strong>Figure 3.</strong> Why long chains favour big models, and how to shorten them. Each curve is the chance of finishing a task when every step must go right, for three levels of per-step accuracy. At 95% per step, thirty steps succeed about one time in five; if composing leaves only five choices to the small mind, that rises to about three in four. Simple arithmetic and a best case: it assumes each step fails independently, which real errors don’t, and that the composed program is itself correct. Code in <a href="figs.py">figs.py</a>.</figcaption>
+</figure>
+</div>
+<p>What I do not claim: that a small model can plan a new, long, open task as well as a large one. It cannot, today. Writing the program for the first time, reading an unfamiliar situation, deciding that the plan itself is wrong: that is where the large model earns its keep. My claim is narrower and, I think, more useful. Most of what we automate is not new each time. It is the same score, played again.</p>
+</section>
+<section id="what-i-would-do-with-this" class="level2">
+<h2 class="anchored" data-anchor-id="what-i-would-do-with-this">6. What I would do with this</h2>
+<p>If you are building automation, here are the two rules I take from all this.</p>
+<p><strong>Start with the smallest brain that can call your functions.</strong> Test it at each place the agent calls a model, as the home-automation paper did, not on an average.</p>
+<p><strong>Put the effort into the functions.</strong> Clear descriptions, strict schemas, guards that refuse what must never happen. A good function makes a small mind look smart. A vague one makes a large mind look careless.</p>
+<p>Then shorten the chains and keep the large model as a function, as section five says.</p>
+<p>What would prove me wrong? Here is a test. By the end of 2027, a model under ten billion parameters should match a frontier model on a set of routine MCP tasks whose chains are composed and checked. If it doesn’t, the conductor needs to be a virtuoso after all, and I will say so here.</p>
+<p>McCarthy’s interpreter fit on half a page. The libraries built on it filled shelves. I think most of our agents will look like that: a small mind, a large library, and, somewhere on the shelf, a large model kept for the hard days. The brain, most of the time, is the one that conducts.</p>
+<div class="discuss">
+<p><strong>Questions or objections?</strong> Reply under the <a href="https://www.linkedin.com/newsletters/ai-honestly-7484605558868844544">newsletter edition</a> on LinkedIn, or <a href="https://www.linkedin.com/in/st%C3%A9phane-cuenat-87116b5/">send me a message</a>. Good questions often become the next essay.</p>
+<p><strong>Follow new posts.</strong> Subscribe to the <a href="https://www.linkedin.com/newsletters/ai-honestly-7484605558868844544">newsletter</a> on LinkedIn, or to the <a href="../../index.xml">RSS feed</a>. The <a href="../../archive.html">archive</a> lists recent changes.</p>
+</div>
+<div class="read-next">
+<p><strong>Read next</strong> · <a href="../../posts/2026-12-04-fast-agentic-ai/index.html">Fast Agentic AI</a> The language model as the agent’s compiler, not its interpreter: write the program once, run it fast, fall back when a guard fails.</p>
+</div>
+<div class="small">
+<p><em>The views in this essay are my own and do not describe any product or plan of my employer.</em></p>
+</div>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-bandi2026atlas" class="csl-entry">
+<span class="nocase">Bandi, Chaithanya et al.</span> 2026. <em><span>MCP-Atlas</span>: A Large-Scale Benchmark for Tool-Use Competency with Real <span>MCP</span> Servers</em>. arXiv:2602.00933. <a href="https://arxiv.org/abs/2602.00933">https://arxiv.org/abs/2602.00933</a>.
+</div>
+<div id="ref-belcak2025slm" class="csl-entry">
+<span class="nocase">Belcak, Peter et al.</span> 2025. <em>Small Language Models Are the Future of Agentic <span>AI</span></em>. arXiv:2506.02153. <a href="https://arxiv.org/abs/2506.02153">https://arxiv.org/abs/2506.02153</a>.
+</div>
+<div id="ref-feldman2004kay" class="csl-entry">
+Feldman, Stuart. 2004. <span>“A Conversation with <span>Alan Kay</span>.”</span> <em>ACM Queue</em> 2 (9): 20–30. <a href="https://doi.org/10.1145/1039511.1039523">https://doi.org/10.1145/1039511.1039523</a>.
+</div>
+<div id="ref-garg2026terminus" class="csl-entry">
+<span class="nocase">Garg, Spandan et al.</span> 2026. <em><span>Terminus-4B</span>: Can a Smaller Model Replace Frontier <span>LLMs</span> at Agentic Execution Tasks?</em> arXiv:2605.03195. <a href="https://arxiv.org/abs/2605.03195">https://arxiv.org/abs/2605.03195</a>.
+</div>
+<div id="ref-anthropic2025codeexec" class="csl-entry">
+Jones, Adam, and Conor Kelly. 2025. <em>Code Execution with <span>MCP</span>: Building More Efficient Agents</em>. Anthropic Engineering. <a href="https://www.anthropic.com/engineering/code-execution-with-mcp">https://www.anthropic.com/engineering/code-execution-with-mcp</a>.
+</div>
+<div id="ref-kasnesis2026" class="csl-entry">
+<span class="nocase">Kasnesis, Panagiotis et al.</span> 2026. <em>Not Every Call Needs a Frontier Model: Per-Call-Site Evaluation of Small Language Models in a Deployed Agentic Home-Automation System</em>. arXiv:2610.09021. <a href="https://arxiv.org/abs/2610.09021">https://arxiv.org/abs/2610.09021</a>.
+</div>
+<div id="ref-mccarthy1960" class="csl-entry">
+McCarthy, John. 1960. <span>“Recursive Functions of Symbolic Expressions and Their Computation by Machine, <span>Part I</span>.”</span> <em>Communications of the ACM</em> 3 (4): 184–95. <a href="https://doi.org/10.1145/367177.367199">https://doi.org/10.1145/367177.367199</a>.
+</div>
+<div id="ref-mccarthy1962" class="csl-entry">
+McCarthy, John, Paul W. Abrahams, Daniel J. Edwards, Timothy P. Hart, and Michael I. Levin. 1962. <em><span>LISP</span> 1.5 Programmer’s Manual</em>. MIT Press.
+</div>
+<div id="ref-miller2001" class="csl-entry">
+Miller, Earl K., and Jonathan D. Cohen. 2001. <span>“An Integrative Theory of Prefrontal Cortex Function.”</span> <em>Annual Review of Neuroscience</em> 24: 167–202. <a href="https://doi.org/10.1146/annurev.neuro.24.1.167">https://doi.org/10.1146/annurev.neuro.24.1.167</a>.
+</div>
+<div id="ref-mcp2026spec" class="csl-entry">
+Model Context Protocol. 2026. <em>The 2026-07-28 Specification</em>. Model Context Protocol blog. <a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/">https://blog.modelcontextprotocol.io/posts/2026-07-28/</a>.
+</div>
+<div id="ref-sinha2026illusion" class="csl-entry">
+<span class="nocase">Sinha, Akshit et al.</span> 2026. <em>The Illusion of Diminishing Returns: Measuring Long Horizon Execution in <span>LLMs</span></em>. arXiv:2509.09677, ICLR 2026. <a href="https://arxiv.org/abs/2509.09677">https://arxiv.org/abs/2509.09677</a>.
+</div>
+<div id="ref-su2025toolorchestra" class="csl-entry">
+<span class="nocase">Su, Hongjin et al.</span> 2025. <em><span>ToolOrchestra</span>: Elevating Intelligence via Efficient Model and Tool Orchestration</em>. arXiv:2511.21689. <a href="https://arxiv.org/abs/2511.21689">https://arxiv.org/abs/2511.21689</a>.
+</div>
+<div id="ref-tang2026fugu" class="csl-entry">
+<span class="nocase">Tang, Yujin et al.</span> 2026. <em><span>Sakana Fugu</span> Technical Report</em>. arXiv:2606.21228. <a href="https://arxiv.org/abs/2606.21228">https://arxiv.org/abs/2606.21228</a>.
+</div>
+<div id="ref-toh2026scramble" class="csl-entry">
+<span class="nocase">Toh, Vernon et al.</span> 2026. <em><span>ScrambleToolBench</span>: Agents Search Exhaustively Even When Their Own Map Points to the Next Step</em>. arXiv:2608.02358. <a href="https://arxiv.org/abs/2608.02358">https://arxiv.org/abs/2608.02358</a>.
+</div>
+</div>
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Reuse</h2><div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div></div></section><section class="quarto-appendix-contents" id="quarto-citation"><h2 class="anchored quarto-appendix-heading">Citation</h2><div><div class="quarto-appendix-secondary-label">BibTeX citation:</div><div class="code-copy-outer-scaffold"><pre class="sourceCode quarto-appendix-bibtex code-with-copy"><code class="sourceCode bibtex">@online{cuenat2026,
+  author = {Cuenat, Stéphane},
+  title = {The {Interpreter} {Fits} on a {Page}},
+  date = {2026-12-10},
+  url = {https://scuenat.github.io/posts/2026-12-10-the-interpreter-fits-on-a-page/},
+  langid = {en}
+}
+</code></pre></div><div class="quarto-appendix-secondary-label">For attribution, please cite this work as:</div><div id="ref-cuenat2026" class="csl-entry quarto-appendix-citeas">
+Cuenat, Stéphane. 2026. <span>“The Interpreter Fits on a Page.”</span>
+December 10. <a href="https://scuenat.github.io/posts/2026-12-10-the-interpreter-fits-on-a-page/">https://scuenat.github.io/posts/2026-12-10-the-interpreter-fits-on-a-page/</a>.
+</div></div></section></div> ]]></description>
+  <category>essay</category>
+  <category>ai</category>
+  <category>agents</category>
+  <category>mcp</category>
+  <category>local-ai</category>
+  <guid>https://scuenat.github.io/posts/2026-12-10-the-interpreter-fits-on-a-page/</guid>
+  <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://scuenat.github.io/posts/2026-12-10-the-interpreter-fits-on-a-page/figures/fig02.png" medium="image" type="image/png" height="106" width="144"/>
+</item>
 <item>
   <title>Fast Agentic AI</title>
   <dc:creator>Stéphane Cuenat</dc:creator>
@@ -5502,177 +5678,6 @@ Cuenat, Stéphane. 2026. <span>“The Joy of the Question.”</span> October
   <guid>https://scuenat.github.io/posts/2026-10-27-the-joy-of-the-question/</guid>
   <pubDate>Tue, 27 Oct 2026 00:00:00 GMT</pubDate>
   <media:content url="https://scuenat.github.io/posts/2026-10-27-the-joy-of-the-question/figures/fig01.png" medium="image" type="image/png" height="81" width="144"/>
-</item>
-<item>
-  <title>What Survives Comparison</title>
-  <dc:creator>Stéphane Cuenat</dc:creator>
-  <link>https://scuenat.github.io/posts/2026-10-27-what-survives-comparison/</link>
-  <description><![CDATA[ 
-
-
-
-
-
-<div class="series-note">
-<p><strong>Evenings with Physics</strong> · Part 4 of 4 · <a href="../../evenings-with-physics.html">Read the whole series</a></p>
-</div>
-<section id="a-readers-question" class="level2">
-<h2 class="anchored" data-anchor-id="a-readers-question">A reader’s question</h2>
-<p>After <a href="../../posts/2026-10-23-nothing-from-outside/index.html">Nothing From Outside, Everything From Inside</a>, a reader sent me a question I could not stop thinking about:</p>
-<blockquote class="blockquote">
-<p>If two observers inside the same closed universe each keep their own records, do they always end up agreeing on one world?</p>
-</blockquote>
-<p>My first answer was one word: no. That was true, but too short. “No” sounds like the two observers live in different worlds and that is the end of it. What I actually believe fits in one sentence: <strong>agreement is always agreement for someone.</strong> It exists for whoever holds both records and can compare them. It does not exist anywhere else.</p>
-<p>In the last essay one observer came in to rescue the universe from having only one state. This essay puts in two, and follows that sentence through three cases. I am still not a physicist. This is still curiosity.</p>
-</section>
-<section id="nobody-holds-the-master-copy" class="level2">
-<h2 class="anchored" data-anchor-id="nobody-holds-the-master-copy">Nobody holds the master copy</h2>
-<p>The ordinary picture goes like this. There is one world, out there. Each observer takes notes on it. If two observers disagree, at least one made a mistake, and you can find out who by checking against the world.</p>
-<p>In a closed universe that last step has nowhere to happen. There is no outside, so there is no referee holding the master copy. The previous essay said that the view from nowhere returns one state, which is to say nothing. So the world cannot be what guarantees agreement. Any agreement has to be produced from inside, by the observers themselves.</p>
-<p>That is the real reason for my “no”. Not that observers must disagree, but that nothing is there to <em>make</em> them agree in advance.</p>
-<p>The physicists who brought the observer back saw this coming. Harlow, Usatyuk and Zhao also consider two observers: each can treat the other as just more matter, and the rules require the two accounts to fit together. Agreement is not handed out by the universe. It is a condition the rules have to be built to satisfy, and the rules themselves are not settled yet.</p>
-</section>
-<section id="two-observers-two-pictures" class="level2">
-<h2 class="anchored" data-anchor-id="two-observers-two-pictures">Two observers, two pictures</h2>
-<p>The first way two records can differ came from the last essay. A bigger observer, one that can hold more, sees a richer universe. A smaller one sees a blurrier one.</p>
-<p>Lay one record over the other, pixel by pixel, and they disagree almost everywhere. But that is the wrong comparison. The small observer simply did not record the fine detail. On what it did record, the large-scale shapes, the two agree.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><a href="figures/fig01.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure 1. Two observers, two pictures. The same toy universe as in the previous essay, recorded by a small observer and a large one. Laid over each other, the records differ almost everywhere (right). Read the large record at the small one’s scale and it matches the small record exactly. Below: disagreement against the size of the smaller observer, compared naively (red) and at the coarser scale (blue). In this toy the blue line is zero by construction; the point is what “agree” has to mean. The code is in figs.py."><img src="https://scuenat.github.io/posts/2026-10-27-what-survives-comparison/figures/fig01.png" class="img-fluid figure-img" alt="Four square images of a glowing web. The first is blurry; the second is sharp with thin filaments; the third, the sharp one blurred, looks identical to the first; the fourth, in grey, shows where the first two differ, mostly along the filaments. Below, a red curve of disagreement falls from about 1 to 0 as the smaller observer grows, while a blue line stays at zero."></a></p>
-<figcaption><strong>Figure 1.</strong> Two observers, two pictures. The same toy universe as in the previous essay, recorded by a small observer and a large one. Laid over each other, the records differ almost everywhere (right). Read the large record at the small one’s scale and it matches the small record exactly. Below: disagreement against the size of the smaller observer, compared naively (red) and at the coarser scale (blue). In this toy the blue line is zero by construction; the point is what “agree” has to mean. The code is in <a href="figs.py">figs.py</a>.</figcaption>
-</figure>
-</div>
-<p>So “do they agree?” only has a meaning on the questions both of them can ask. A blurry record and a sharp record do not contradict each other. One is just shorter.</p>
-<p>Recent work suggests the differences can go further than blur. In 2024, De Vuyst, Eccles, Höhn and Kirklin showed that in quantum gravity even the entropy of a region, how much it can hide, depends on which observer describes it. Some quantities that looked like properties of the region turn out to belong to the region <em>and</em> the observer together.</p>
-</section>
-<section id="when-records-meet" class="level2">
-<h2 class="anchored" data-anchor-id="when-records-meet">When records meet</h2>
-<p>The second case is where quantum mechanics comes in.</p>
-<p>Eugene Wigner imagined it in 1961. A friend sits in a sealed laboratory and measures an electron: up or down. She writes down the result. Wigner stands outside. As long as nothing leaks out, quantum mechanics tells Wigner to describe the whole lab, friend and notebook included, as still in a superposition of “saw up” and “saw down.” The friend has one result. Wigner has a description with both. Two observers, two accounts, and for now neither is wrong.</p>
-<p>Since 2018 this has become sharper. Extended versions with two friends and two Wigners show that if every observer treats the others’ conclusions as facts, they reach a contradiction. In 2020 a team led by Kok-Wei Bong tested one such version, called Local Friendliness, in a real experiment. Its conclusion: you cannot keep all of these at once, that observed events are facts for everyone, that no influence travels faster than light, and that experimenters choose their settings freely. The “friends” in that experiment were simple photonic systems, so in 2023 Wiseman, Cavalcanti and Rieffel proposed a version where the friend can reason: an artificial intelligence running on a large quantum computer. Nobody can build it yet.</p>
-<p>So quantum mechanics does not promise that one observer’s record is a fact for every other observer. That is the “no” again.</p>
-<p>But look at what happens when Wigner opens the door and asks his friend what she saw. Now the two records interact, and quantum mechanics is firm about this case. Measure an electron, measure it again right away: same answer. Ask the friend, and her answer matches her notebook. There is one condition, and it is the heart of the paradoxes: while the lab is sealed, Wigner could in principle undo the friend’s observation, record included. The records whose truth is in doubt are the ones that never meet anything else, or are erased before they can. Records that are kept and brought together agree.</p>
-<p>Rovelli’s relational quantum mechanics, which I mentioned last time, makes this a principle. In 2023 Adlam and Rovelli added a rule they call cross-perspective links: when one observer checks another’s record, what they find matches what the other recorded. Consistency is not a property of the world seen from above. It is a rule about meetings. The rule is debated, and so is relational quantum mechanics itself. But whichever view wins, agreement has to come from something that happens between observers.</p>
-<p>That is what I meant in my reply. Two observers can tell different stories while apart. When they meet and compare, and their records have survived until then, quantum mechanics makes the stories fit. The agreement exists for them, at the meeting.</p>
-</section>
-<section id="why-so-many-people-agree-so-easily" class="level2">
-<h2 class="anchored" data-anchor-id="why-so-many-people-agree-so-easily">Why so many people agree so easily</h2>
-<p>There is an obvious objection. You and I can both look at the Moon from different continents, never talk, and still agree on where it is. Why does agreement feel automatic?</p>
-<p>Wojciech Zurek’s answer is called quantum Darwinism. The Moon is hit by sunlight, and each photon that bounces off carries away a tiny copy of where it is. There are astronomical numbers of these copies: Riedel and Zurek estimated that a speck of dust one micrometre across, in sunlight for one microsecond, has its position copied roughly a hundred million times. You catch some copies; I catch others. We never touch the Moon or each other, but we have read different copies of the same record.</p>
-<p>The striking part is how few copies you need. In the toy below, one bit is copied, imperfectly, into sixty small pieces of environment. Read a few percent and you already know the whole bit. Read more and you learn nothing new, until you hold almost all of it. That flat stretch, the plateau, is why the world looks objective: many observers, each with a small and different fraction, land on the same answer.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><a href="figures/fig02.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure 2. Copies everywhere. Left: a system S scatters photons; observers A and B each catch a few different ones and never interact with S or with each other. Right: how much a fraction of the environment knows about S, for weak, medium and good copies, in an exact toy model with sixty pieces of environment. With good copies, 10% is enough to know the full bit; so is a different 10%. The second bit, a quantum correlation, needs almost the whole environment. The code is in figs.py."><img src="https://scuenat.github.io/posts/2026-10-27-what-survives-comparison/figures/fig02.png" class="img-fluid figure-img" alt="Left: a navy disc labelled S with many short arrows radiating out; two small clocks labelled A and B each receive a few amber arrows. Right: three curves of information against fraction of environment. The dark and medium ones rise steeply to 1 bit within the first 10 to 20 percent, stay flat across most of the plot, then shoot up to 2 bits at the very end. The pale curve rises slowly and has no flat stretch."></a></p>
-<figcaption><strong>Figure 2.</strong> Copies everywhere. Left: a system S scatters photons; observers A and B each catch a few different ones and never interact with S or with each other. Right: how much a fraction of the environment knows about S, for weak, medium and good copies, in an exact toy model with sixty pieces of environment. With good copies, 10% is enough to know the full bit; so is a different 10%. The second bit, a quantum correlation, needs almost the whole environment. The code is in <a href="figs.py">figs.py</a>.</figcaption>
-</figure>
-</div>
-<p>Zurek chose the word Darwinism on purpose. Only some properties survive being copied over and over without being disturbed, and those become shared, the same for everyone. The rest stay private, or are lost. Parts of this have since been proved in general and seen in the lab, with photons and with spins in diamond. It does not explain why there is one result rather than another, only why everyone sees the same one.</p>
-<p>This is very close to the sentence I wrote in my reply before I knew the theory: reality is not what is out there, but what survives comparison. Zurek would say what survives copying. But copying is comparison done in advance, by the environment, on everyone’s behalf. It is still agreement for someone. There are just a great many someones.</p>
-</section>
-<section id="behind-each-others-horizons" class="level2">
-<h2 class="anchored" data-anchor-id="behind-each-others-horizons">Behind each other’s horizons</h2>
-<p>The third case is the strangest, and it is where my “no” becomes something else.</p>
-<p>Our universe is expanding faster and faster, so it has a horizon, a little like a black hole turned inside out. If dark energy stays constant, light that a distant galaxy emits today will never reach us, however long we wait. In empty de Sitter space, the universe from the previous essay, every observer sits at the centre of their own horizon.</p>
-<p>Take two observers beyond each other’s horizon, A and C. Neither can ever send the other a message. They can both see light from a shared distant past, so they may hold records of the same old events. But they can never bring those records together.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><a href="figures/fig03.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure 3. Who can ever compare. A de Sitter universe drawn as a Penrose diagram: time goes up, light travels at 45 degrees, and the dashed red lines are horizons. Blue is everything A can ever see, amber everything C can ever see; they share a common past at the bottom. A and B stay close and can exchange records: when they compare, they are consistent. A and C never can. A third observer D, between them, can catch an early message from each and compare them, but can never send the result back to either. Schematic, my own; the code is in figs.py."><img src="https://scuenat.github.io/posts/2026-10-27-what-survives-comparison/figures/fig03.png" class="img-fluid figure-img" alt="A square split into four triangles by two dashed red diagonals. The left edge is a thick navy line labelled A, with a lighter curve labelled B beside it and two small arrows going back and forth between them. The right edge is an amber line labelled C. The left triangle is shaded blue, the right one amber, and the bottom one, labelled common past, has both. In the unshaded top triangle a small clock labelled D receives one arrow from A and one from C; a grey dashed arrow continues from D to the top edge, labelled A's message goes on, never reaches C."></a></p>
-<figcaption><strong>Figure 3.</strong> Who can ever compare. A de Sitter universe drawn as a Penrose diagram: time goes up, light travels at 45 degrees, and the dashed red lines are horizons. Blue is everything A can ever see, amber everything C can ever see; they share a common past at the bottom. A and B stay close and can exchange records: when they compare, they are consistent. A and C never can. A third observer D, between them, can catch an early message from each and compare them, but can never send the result back to either. Schematic, my own; the code is in <a href="figs.py">figs.py</a>.</figcaption>
-</figure>
-</div>
-<p>Do A and C agree on one world? For A and C themselves, the question has no answer. Not an unknown answer: no answer at all. Nothing either of them could ever do would settle it.</p>
-<p>The diagram shows one subtlety. A third observer, D, between them, could catch an early message from each and compare them. But D could never tell A or C the result. So agreement between A and C may exist, but only for D. This is the opening sentence in its plainest form.</p>
-<p>Physicists have met this before. In 1993 Susskind, Thorlacius and Uglum proposed black hole complementarity: someone who falls in and someone who stays out describe the horizon in incompatible ways, and both are right, because no one can ever hold both accounts. The idea was badly shaken by the firewall argument of 2012 and reshaped by the black-hole information results since 2019. In a form many physicists accept, its core survived: inside and outside are different encodings of the same thing, and no single observer can play them against each other.</p>
-<p>In 2025 the same idea reached closed universes. Engelhardt, Gesteau and Harlow applied the new observer rules to a closed universe entangled with a pair of anti-de Sitter universes, the kind holography describes well, and called the result <em>observer complementarity</em>. An outside observer can run a test that says, in effect, there is no closed universe at all. An observer inside has their own consistent description of it. Here there is no D: nobody anywhere can receive messages from both. The result is contested: Antonini and collaborators (2025) and Higginbotham (2026) argued that the outside observer’s test cannot rule the closed universe out. But the debate is the reader’s question, now in the research literature.</p>
-<p>So there is a kind of protection. Contradictions are allowed, but only where nobody can catch them.</p>
-</section>
-<section id="one-world-built" class="level2">
-<h2 class="anchored" data-anchor-id="one-world-built">One world, built</h2>
-<p>Put the three cases together.</p>
-<ul>
-<li><strong>Different sizes:</strong> their records differ, but on what both can see, they match.</li>
-<li><strong>When they meet:</strong> quantum mechanics makes their records consistent, and the environment often does the meeting for them.</li>
-<li><strong>Behind each other’s horizons:</strong> they can never compare, so for them “do they agree?” has no answer. At most a third observer holds it, and keeps it.</li>
-</ul>
-<p>Nowhere in this list does the universe hand out one shared world from the start. One world is not given. It is what records build when they meet. It reaches exactly as far as meetings can reach, and it exists for whoever is at the meeting.</p>
-<p>This also fits the grains from the last essay. A grain that pinches off into its own closed universe counts as one state from outside, and is everything to those inside. Now I see why the two descriptions never clash: once the grain has pinched off, nobody inside and nobody outside can ever compare notes, and there is no third place from which anyone could. The horizon that hides the grain also keeps both stories true. I did not know, when I wrote the last essay, that Engelhardt, Gesteau and Harlow had found something very close to this. I find that encouraging, and also a reason to be careful: their result is barely a year old and already disputed.</p>
-</section>
-<section id="a-short-echo-in-the-usual-subject" class="level2">
-<h2 class="anchored" data-anchor-id="a-short-echo-in-the-usual-subject">A short echo in the usual subject</h2>
-<p>This blog is usually about AI, so one short echo, as an analogy only. Ask two AI models the same question and they may answer differently. There is no master copy of the right answer inside either. What I trust is what survives comparison: answers checked against each other, against a test, against a shared source. Agreement between machines, like agreement between observers, is not stored somewhere. It is built, for someone, where records meet.</p>
-<p>The echo also runs the other way. The most demanding Wigner’s friend experiment proposed so far needs a friend that can reason, and the candidate is an AI on a quantum computer. One day “do two observers agree?” may be tested with a machine in the friend’s seat.</p>
-</section>
-<section id="what-i-am-not-claiming" class="level2">
-<h2 class="anchored" data-anchor-id="what-i-am-not-claiming">What I am not claiming</h2>
-<ul>
-<li>Wigner’s friend, the extended versions (Frauchiger and Renner, 2018) and the Local Friendliness results are about quantum mechanics without gravity. Applying them to observers in a closed universe is my own step.</li>
-<li>The extended Wigner’s friend results are still argued over. Different interpretations escape the contradiction in different ways; I have described the relational way because it fits these essays, not because it is settled. Relational quantum mechanics itself is under serious criticism.</li>
-<li>The cross-perspective links rule is a postulate added to relational quantum mechanics, not something derived from it. Lawrence, Markiewicz and Żukowski argue that relative facts are incompatible with quantum theory; Cavalcanti, Di Biagio and Rovelli replied, and the exchange continued in 2025.</li>
-<li>The rules for including observers in quantum gravity are recent and not unique: Abdalla, Antonini, Iliesiu and Levine proposed different rules, and the two proposals disagree on the number of states. Most of these results use simplified models, often gravity in two dimensions.</li>
-<li>Black hole complementarity in its 1993 form did not survive the firewall debate unchanged. Among the replies, Harlow and Hayden argued that catching the contradiction would need a computation longer than the black hole’s life; from 2019, Penington and Almheiri, Engelhardt, Marolf and Maxfield showed, mostly in simplified models, how information leaves an evaporating black hole. I use complementarity as an example of the idea, not as established physics. Observer complementarity for closed universes is a 2025 proposal and is contested.</li>
-<li>Whether our own universe has a permanent horizon depends on how dark energy behaves in the far future. Since 2024 the DESI survey has found hints that it may be weakening; if it fades enough, the horizon could eventually stop being one. The hints are not conclusive.</li>
-<li>Quantum Darwinism explains why observers agree on an outcome, not why there is one outcome. Its general result (Brandão, Piani and Horodecki, 2015) is about which question observers can ask; agreement on the answer needs the redundancy, which depends on the model. The toy in Figure 2 is a textbook model with perfect symmetry; real environments are messier, though the plateau has been found in more realistic models and in experiments.</li>
-<li>The connection to the grains is speculation built on speculation.</li>
-</ul>
-<div class="discuss">
-<p><strong>Questions or objections?</strong> Reply under the <a href="https://www.linkedin.com/newsletters/ai-honestly-7484605558868844544">newsletter edition</a> on LinkedIn, or <a href="https://www.linkedin.com/in/st%C3%A9phane-cuenat-87116b5/">send me a message</a>. Good questions often become the next essay.</p>
-<p><strong>Follow new posts.</strong> Subscribe to the <a href="https://www.linkedin.com/newsletters/ai-honestly-7484605558868844544">newsletter</a> on LinkedIn, or to the <a href="../../index.xml">RSS feed</a>. The <a href="../../archive.html">archive</a> lists recent changes.</p>
-</div>
-</section>
-<section id="sources" class="level2">
-<h2 class="anchored" data-anchor-id="sources">Sources</h2>
-<p><strong>Observers in closed universes and quantum gravity</strong></p>
-<ul>
-<li>Daniel Harlow, Mykhaylo Usatyuk and Ying Zhao, <a href="https://doi.org/10.1007/JHEP02(2026)108">“Quantum mechanics and observers for gravity in a closed universe”</a>, JHEP 02 (2026) 108</li>
-<li>Ahmed Abdalla, Stefano Antonini, Luca Iliesiu and Adam Levine, <a href="https://doi.org/10.1007/JHEP05(2025)059">“The gravitational path integral from an observer’s point of view”</a>, JHEP 05 (2025) 059</li>
-<li>Julian De Vuyst, Stefan Eccles, Philipp Höhn and Josh Kirklin, <a href="https://doi.org/10.1007/JHEP07(2025)146">“Gravitational entropy is observer-dependent”</a>, JHEP 07 (2025) 146</li>
-<li>Netta Engelhardt, Elliott Gesteau and Daniel Harlow, <a href="https://arxiv.org/abs/2507.06046">“Observer complementarity for black holes and holography”</a>, arXiv:2507.06046 (2025)</li>
-<li>Stefano Antonini, Pratik Rath, Martin Sasieta, Brian Swingle and Alejandro Vilar López, <a href="https://doi.org/10.1007/JHEP12(2025)159">“The baby universe is fine and the CFT knows it: on holography for closed universes”</a>, JHEP 12 (2025) 159</li>
-<li>Kenneth Higginbotham, <a href="https://doi.org/10.1007/JHEP03(2026)183">“Helping observers in closed universes reach their full potential”</a>, JHEP 03 (2026) 183</li>
-</ul>
-<p><strong>Wigner’s friend and relational quantum mechanics</strong></p>
-<ul>
-<li>Eugene Wigner, “Remarks on the mind-body question,” in <em>The Scientist Speculates</em>, ed.&nbsp;I. J. Good (1961)</li>
-<li>Daniela Frauchiger and Renato Renner, <a href="https://doi.org/10.1038/s41467-018-05739-8">“Quantum theory cannot consistently describe the use of itself”</a>, <em>Nature Communications</em> 9, 3711 (2018)</li>
-<li>Kok-Wei Bong et al., <a href="https://doi.org/10.1038/s41567-020-0990-x">“A strong no-go theorem on the Wigner’s friend paradox”</a>, <em>Nature Physics</em> 16, 1199 (2020)</li>
-<li>Howard Wiseman, Eric Cavalcanti and Eleanor Rieffel, <a href="https://quantum-journal.org/papers/q-2023-09-14-1112/">“A ‘thoughtful’ Local Friendliness no-go theorem”</a>, <em>Quantum</em> 7, 1112 (2023)</li>
-<li>Carlo Rovelli, <a href="https://doi.org/10.1007/BF02302261">“Relational quantum mechanics”</a>, <em>International Journal of Theoretical Physics</em> 35, 1637 (1996)</li>
-<li>Emily Adlam and Carlo Rovelli, <a href="https://doi.org/10.31389/pop.8">“Information is physical: Cross-perspective links in relational quantum mechanics”</a>, <em>Philosophy of Physics</em> 1, 4 (2023)</li>
-<li>Jay Lawrence, Marcin Markiewicz and Marek Żukowski, <a href="https://quantum-journal.org/papers/q-2023-05-23-1015/">“Relative facts of relational quantum mechanics are incompatible with quantum mechanics”</a>, <em>Quantum</em> 7, 1015 (2023); and <a href="https://doi.org/10.1007/s13194-025-00639-3">“Relational quantum mechanics is still incompatible with quantum mechanics”</a>, <em>European Journal for Philosophy of Science</em> (2025)</li>
-<li>Eric Cavalcanti, Andrea Di Biagio and Carlo Rovelli, <a href="https://doi.org/10.1007/s13194-023-00551-8">“On the consistency of relative facts”</a>, <em>European Journal for Philosophy of Science</em> 13 (2023)</li>
-</ul>
-<p><strong>Quantum Darwinism</strong></p>
-<ul>
-<li>Harold Ollivier, David Poulin and Wojciech H. Zurek, <a href="https://doi.org/10.1103/PhysRevLett.93.220401">“Objective properties from subjective quantum states: environment as a witness”</a>, <em>Physical Review Letters</em> 93, 220401 (2004)</li>
-<li>Wojciech H. Zurek, <a href="https://doi.org/10.1038/nphys1202">“Quantum Darwinism”</a>, <em>Nature Physics</em> 5, 181 (2009)</li>
-<li>C. Jess Riedel and Wojciech H. Zurek, <a href="https://doi.org/10.1103/PhysRevLett.105.020404">“Quantum Darwinism in an everyday environment: huge redundancy in scattered photons”</a>, <em>Physical Review Letters</em> 105, 020404 (2010)</li>
-<li>Fernando Brandão, Marco Piani and Paweł Horodecki, <a href="https://doi.org/10.1038/ncomms8908">“Generic emergence of classical features in quantum Darwinism”</a>, <em>Nature Communications</em> 6, 7908 (2015)</li>
-<li>Experiments: Ciampini et al., <a href="https://doi.org/10.1103/PhysRevA.98.020101"><em>Physical Review A</em> 98, 020101</a> (2018); Chen et al., <em>Science Bulletin</em> 64, 580 (2019); Unden et al., <a href="https://doi.org/10.1103/PhysRevLett.123.140402"><em>Physical Review Letters</em> 123, 140402</a> (2019)</li>
-</ul>
-<p><strong>Horizons and complementarity</strong></p>
-<ul>
-<li>Leonard Susskind, Lárus Thorlacius and John Uglum, <a href="https://doi.org/10.1103/PhysRevD.48.3743">“The stretched horizon and black hole complementarity”</a>, <em>Physical Review D</em> 48, 3743 (1993)</li>
-<li>Leonard Susskind and Lárus Thorlacius, <a href="https://doi.org/10.1103/PhysRevD.49.966">“Gedanken experiments involving black holes”</a>, <em>Physical Review D</em> 49, 966 (1994)</li>
-<li>Almheiri, Marolf, Polchinski and Sully, <a href="https://doi.org/10.1007/JHEP02(2013)062">“Black holes: complementarity or firewalls?”</a>, JHEP 02 (2013) 062</li>
-<li>Daniel Harlow and Patrick Hayden, <a href="https://doi.org/10.1007/JHEP06(2013)085">“Quantum computation vs.&nbsp;firewalls”</a>, JHEP 06 (2013) 085</li>
-<li>Geoff Penington, <a href="https://doi.org/10.1007/JHEP09(2020)002">“Entanglement wedge reconstruction and the information paradox”</a>, JHEP 09 (2020) 002</li>
-<li>Almheiri, Engelhardt, Marolf and Maxfield, <a href="https://doi.org/10.1007/JHEP12(2019)063">“The entropy of bulk quantum fields and the entanglement wedge of an evaporating black hole”</a>, JHEP 12 (2019) 063</li>
-<li>DESI Collaboration, <em>DESI DR2 Results II: Measurements of Baryon Acoustic Oscillations and Cosmological Constraints</em> (2025)</li>
-</ul>
-<div class="small">
-<p><em>The views in this essay are my own and do not describe any product or plan of my employer.</em></p>
-</div>
-
-
-</section>
-
-<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Reuse</h2><div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div></div></section></div> ]]></description>
-  <category>curiosity</category>
-  <category>physics</category>
-  <category>personal</category>
-  <guid>https://scuenat.github.io/posts/2026-10-27-what-survives-comparison/</guid>
-  <pubDate>Tue, 27 Oct 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://scuenat.github.io/posts/2026-10-27-what-survives-comparison/figures/fig02.png" medium="image" type="image/png" height="92" width="144"/>
 </item>
 </channel>
 </rss>
