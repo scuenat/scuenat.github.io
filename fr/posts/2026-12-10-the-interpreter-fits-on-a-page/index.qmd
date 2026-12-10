@@ -1,0 +1,123 @@
+---
+title: "L'interpréteur tient sur une page"
+subtitle: "MCP transforme le logiciel en fonctions, comme Lisp il y a soixante ans. Quand tout est fonction, l'esprit qui les appelle peut être petit."
+description: "L'interpréteur de Lisp tenait sur une demi-page ; la force était dans les fonctions. MCP fait de même avec le logiciel. Pourquoi le cerveau d'un agent peut être petit."
+date: 2026-12-10
+citation: true
+bibliography: ../../../posts/2026-12-10-the-interpreter-fits-on-a-page/references.bib
+toc-depth: 2
+categories: [essai, ia, agents, mcp, ia-locale]
+kind: essay   # card marker: essay | analysis | note | position | overview
+topics: [fast-ai]   # home-page theme tiles (index.qmd)
+image: ../../../posts/2026-12-10-the-interpreter-fits-on-a-page/figures/fig02.png
+---
+
+::: {.callout-note appearance="simple"}
+**Essai, décembre 2026.** Un court essai sur la taille que doit avoir le cerveau d'un agent. Il fait suite à [Un écosystème, pas un oracle](../2026-10-17-an-ecosystem-not-an-oracle/index.qmd) et à [L'IA agentique rapide](../2026-12-04-fast-agentic-ai/index.qmd). Il s'appuie sur des articles des derniers mois, que je situe et que je questionne plutôt que de les répéter. Les figures sont des dessins de moi ; la troisième est un simple calcul, pas une mesure. Le code qui les dessine est lié sous chacune. Les figures sont en anglais. *Traduit automatiquement de l'anglais ; quelques erreurs sont possibles. [Version originale](../../../posts/2026-12-10-the-interpreter-fits-on-a-page/index.qmd).*
+:::
+
+**En bref.** Je ne crois pas que la plupart d'entre nous aient besoin d'un très grand modèle de langage pour automatiser l'essentiel de ce que nous faisons. En 1960, Lisp a reçu un interpréteur qui tient sur une demi-page. Tout le reste, c'étaient des fonctions. MCP, le Model Context Protocol, fait la même chose au logiciel aujourd'hui : chaque système devient un ensemble de fonctions que n'importe quel appelant peut lire et appeler. Alors l'essentiel de la compétence vit dans les fonctions. L'esprit qui les appelle n'a plus qu'à choisir, remplir, vérifier et passer à la suite. C'est de l'orchestration, et pour un travail routinier et bien décrit, un petit modèle peut la faire. Des articles récents vont dans le même sens, avec des limites que je nomme. L'objection la plus forte est que les erreurs s'accumulent sur les longues chaînes, et que la taille aide là. Ma réponse est celle de Lisp : ne faites pas porter la longue chaîne au petit esprit. Mettez la chaîne dans une fonction.
+
+## 1. Une demi-page de Lisp
+
+En 1960, John McCarthy a publié un article au long titre sur les fonctions récursives d'expressions symboliques [@mccarthy1960]. Il y décrivait un langage, Lisp, et quelque chose d'inhabituel : une fonction, écrite en Lisp lui-même, qui peut exécuter n'importe quel programme Lisp. Elle s'appelle `eval`. Avec sa partenaire `apply`, c'est tout l'interpréteur. Deux ans plus tard, elle a été imprimée dans le manuel de Lisp 1.5 [@mccarthy1962], et elle est courte.
+
+Alan Kay, qui a ensuite créé Smalltalk, s'en souvenait comme d'une demi-page de code, et a dit que la comprendre avait été une grande révélation de ses années de doctorat. Il l'a appelée « les équations de Maxwell du logiciel » [@feldman2004kay]. Quatre équations décrivent toute l'électricité et le magnétisme. Une demi-page décrit comment exécuter tous les programmes.
+
+Ce qui m'a frappé, quand je l'ai lue pour la première fois, ce n'est pas que l'interpréteur soit petit. C'est l'endroit où la force est allée. L'interpréteur ne sait presque rien. Il sait chercher un nom, appeler une fonction sur des arguments, et descendre d'un niveau. Tout ce qui est utile, de l'arithmétique à une paie, vit dans les fonctions qu'on lui donne. Et comme un programme Lisp s'écrit comme une liste, la même chose que les données de Lisp, un programme peut en construire un autre et le donner à `eval`. Le code et les données sont une seule matière.
+
+Le cerveau de Lisp est donc minuscule, et la bibliothèque aussi grande qu'on veut. Nous sommes sur le point de le réapprendre.
+
+## 2. MCP transforme le logiciel en fonctions
+
+Regardons maintenant ce que fait MCP. Un serveur publie ses outils. Chaque outil a un nom, une description en mots simples, et un schéma : un court formulaire qui dit ce qu'il prend et ce qu'il rend. Un appelant lit cette liste au moment où il s'exécute, pas au moment où quelqu'un a écrit le code. J'en ai parlé dans [L'interface est une donnée](../2026-10-20-the-interface-is-data/index.qmd) : la description est une donnée, et tout lecteur peut agir dessus.
+
+C'est une fonction avec sa documentation attachée. Une base de données, un agenda, un système de paiement, le chauffage d'un bâtiment : chacun devient une liste de fonctions. Et un appel d'outil est un petit morceau de données structurées qui nomme une fonction et ses arguments.
+
+Le protocole continue d'aller dans ce sens. La spécification publiée le 28 juillet 2026 a fait passer MCP d'un protocole à sessions longues à une simple requête et réponse [@mcp2026spec]. Il n'y a plus de poignée de main au départ, ni de session à garder. Un appelant peut garder en cache la liste des outils aussi longtemps que le serveur le permet. Un appel ressemble désormais plus à l'appel d'une fonction qu'à une conversation.
+
+Et les agents ont commencé à composer ces fonctions comme le ferait un programmeur. Au lieu d'appeler les outils un par un à travers le modèle, l'agent écrit un court programme qui les appelle, et seul le résultat revient. L'équipe d'ingénierie d'Anthropic a décrit un cas où cela a fait passer les jetons utilisés par un agent de 150 000 à 2 000 [@anthropic2025codeexec]. C'est un exemple, pas une moyenne. Mais c'est le geste de Lisp : des fonctions composées en nouvelles fonctions.
+
+![**Figure 1.** Lisp et MCP côte à côte, ligne par ligne. Schéma, de moi. Code dans [figs.py](../../../posts/2026-12-10-the-interpreter-fits-on-a-page/figs.py).](../../../posts/2026-12-10-the-interpreter-fits-on-a-page/figures/fig01.svg){fig-alt="Une figure intitulée « The same shape, sixty years apart », en deux colonnes. La colonne de gauche, « Lisp, 1960 », a cinq lignes : « a function » ; « a program is a list: code is data » ; « eval and apply: half a page » ; « a library of functions » ; « functions composed into new functions ». La colonne de droite, « MCP, 2026 », donne les lignes correspondantes : « a tool: name, description, schema » ; « a tool call is structured data » ; « the orchestrator loop » ; « MCP servers » ; « code that calls tools, kept as a new tool ». Des flèches relient chaque paire. Une note manuscrite qui pointe vers la boucle de l'orchestrateur dit : « the interpreter stays small »."}
+
+## 3. Ce qui reste au cerveau
+
+Si l'essentiel de la compétence est dans les fonctions, que doit encore faire le modèle ?
+
+Il lit une demande. Il trouve les fonctions qui pourraient y répondre. Il remplit les arguments. Il lit le résultat et décide de l'étape suivante, ou s'arrête. Quand quelque chose tourne mal, il le remarque et essaie autrement. C'est `eval` avec du jugement en plus : chercher, appeler, descendre d'un niveau, vérifier.
+
+C'est un vrai travail, mais ce n'est pas celui de tout savoir. Le modèle n'a pas besoin de savoir calculer un impôt, interroger un entrepôt de données ou comprendre une chaudière. La fonction d'impôt le sait. Le modèle doit savoir quelle fonction appeler, et quand une réponse paraît fausse.
+
+Notre propre cerveau peut être une image utile ici, tant que je ne la pousse pas trop loin. Dans une théorie connue, Earl Miller et Jonathan Cohen ont décrit l'avant du cerveau, le cortex préfrontal, comme une sorte de chef d'orchestre [@miller2001]. Il garde le but en tête et oriente le travail fait dans d'autres régions. Il ne voit pas, n'entend pas et ne bouge pas par lui-même. Il influence les parties qui le font. Je ne suis pas neuroscientifique, et le cerveau n'est pas un ensemble de serveurs MCP. Mais la forme est familière : une partie qui dirige, et beaucoup de parties qui jouent.
+
+Un chef d'orchestre n'a pas besoin de jouer de chaque instrument mieux que l'orchestre. Il doit connaître la partition, entendre quand quelque chose cloche, et donner le prochain départ. Pour la plupart du travail que nous automatisons, la partition est courte et bien connue : lire une facture, la vérifier, la comptabiliser, prévenir quelqu'un. Je crois qu'un petit cerveau peut diriger cela.
+
+![**Figure 2.** Où se trouve le savoir : dans un grand modèle, ou dans des fonctions appelées par un petit orchestrateur, un grand modèle étant l'une de ces fonctions. Schéma, de moi. Code dans [figs.py](../../../posts/2026-12-10-the-interpreter-fits-on-a-page/figs.py).](../../../posts/2026-12-10-the-interpreter-fits-on-a-page/figures/fig02.svg){fig-alt="Une figure intitulée « Where the competence lives », en deux panneaux. Le panneau de gauche, « One big brain », montre une seule grande boîte, « a large model », qui contient les mots « knowledge », « skills » et « choices », avec quelques petits outils dessous. Le panneau de droite, « A small conductor », montre une petite boîte « orchestrator, choices only » au-dessus d'une large rangée de fonctions : « invoices », « calendar », « database », « payments », « search », et une boîte d'une autre couleur, « a large model ». Des flèches vont de l'orchestrateur vers les fonctions. Des notes manuscrites sous la rangée disent : « most of the knowledge moved here, behind MCP » et « the big model becomes one more function »."}
+
+## 4. Ce que montrent les derniers mois
+
+Je ne veux pas m'appuyer sur une analogie. Voici donc ce que j'ai trouvé dans les travaux publiés depuis le milieu de 2025, et où chacun soutient l'idée et où il ne la soutient pas.
+
+**Un petit chef d'orchestre peut battre un grand soliste.** ToolOrchestra, de NVIDIA, a entraîné un modèle de 8 milliards de paramètres à orchestrer des outils et d'autres modèles, y compris de plus grands [@su2025toolorchestra]. Sur un test difficile de type examen, Humanity's Last Exam, il a obtenu 37,1 % contre 35,1 % pour GPT-5, et les auteurs disent qu'il était 2,5 fois plus efficace. Sur deux autres tests, ils rapportent qu'il a fait mieux que GPT-5 pour environ 30 % du coût. Fugu, de Sakana, en juin 2026, est une famille de modèles orchestrateurs qui construisent un déroulé pour chaque demande au-dessus d'une équipe de modèles de pointe [@tang2026fugu].
+
+Voici ma critique de ces résultats. D'abord, ce sont les chiffres des auteurs eux-mêmes, et je ne les ai pas vus reproduits. Ensuite, et c'est plus intéressant : le petit modèle gagne en partie *parce qu'il* peut appeler les grands. Cela ne réfute pas ma thèse, mais cela la change. Le grand modèle ne disparaît pas. Il devient une fonction de plus. En Lisp, une fonction est une fonction : l'interpréteur ne se soucie pas de la quantité de travail qui se fait à l'intérieur.
+
+**Appel par appel, petit suffit souvent.** En octobre 2026, une équipe a testé neuf modèles dans un vrai agent de domotique, dans deux vraies maisons [@kasnesis2026]. Les modèles allaient de 0,8 milliard de paramètres jusqu'à un modèle de pointe hébergé, et chacun a été essayé aux cinq étapes où l'agent appelle un modèle. Les auteurs les appellent des points d'appel. Envoyer chaque point d'appel à son meilleur modèle local a donné 91,8 %, contre 95,4 % pour le modèle de pointe, sans coût par appel. Plus grand n'était pas toujours meilleur : un modèle de 4 milliards de paramètres a fait moins bien que son petit frère de 2 milliards pour commander les appareils. Et garder le modèle hébergé seulement pour les deux points d'appel qui écrivent du texte ou du code a fait aussi bien que tout héberger, pour 28 % de la dépense.
+
+Cet article contient aussi l'avertissement que je trouve le plus utile. Un petit modèle a agi sur 87,2 % des demandes visant des appareils que son point d'appel ne possédait pas. La moyenne le cachait. « Petit suffit » n'est donc pas un slogan. Cela tient étape par étape, et seulement si la vérification vit dans la fonction, pas dans l'espoir que le cerveau se tienne bien.
+
+**Beaucoup d'appels n'ont pas besoin du grand modèle.** Un assistant de 4 milliards de paramètres, entraîné en 2026 pour reprendre le travail en terminal d'un plus grand agent de programmation, a réduit les jetons de l'agent principal jusqu'à environ 30 %, sans perte sur deux tests de programmation, selon ses auteurs [@garg2026terminus]. L'article a été retiré une fois puis republié, donc je le tiens avec prudence. L'article de position de NVIDIA, de 2025 et révisé cet automne, a défendu le cas général. Les petits modèles, dit-il, sont « sufficiently powerful, inherently more suitable, and necessarily more economical for many invocations in agentic systems » [@belcak2025slm]. Un article de position est un argument, pas une mesure ; je le compte donc comme une compagnie, pas comme une preuve.
+
+**Mais choisir parmi beaucoup de vrais outils est difficile, même pour les plus grands.** MCP-Atlas, un test de 1 000 tâches sur 36 vrais serveurs MCP et 220 outils, a évalué vingt modèles de pointe [@bandi2026atlas]. Le meilleur a réussi jusqu'à 82,2 % des tâches, selon la notation des auteurs. Et quand ils ont regardé pourquoi les agents échouaient, 63,3 % des échecs venaient du raisonnement, pas des appels d'outils. Ce sont les données les plus fortes contre une version facile de ma thèse. Si les modèles de pointe ratent une tâche sur cinq, et surtout dans leur réflexion, pourquoi un petit modèle ferait-il mieux ?
+
+Donc, honnêtement, les preuves d'aujourd'hui soutiennent « assez petit pour un travail routinier et bien décrit, avec des gardes ». Elles ne soutiennent pas « assez petit en général ».
+
+## 5. L'objection : l'orchestration est la partie difficile
+
+Voici l'objection dans toute sa force. Une règle d'impôt se met facilement dans une fonction. Choisir l'étape suivante, encore et encore, sans dériver, non. C'est là qu'est l'intelligence, et c'est là que la taille aide.
+
+Il y a de bonnes preuves en ce sens. Un article présenté en 2026 à une grande conférence d'apprentissage automatique a mesuré combien de temps les modèles peuvent continuer à exécuter une tâche correctement, étape après étape [@sinha2026illusion]. Son idée est simple et forte : un petit gain de précision par étape donne une tâche bien plus longue qu'on peut finir, parce que les erreurs se multiplient. Les plus grands modèles ont tenu bien plus d'étapes, même quand les petits étaient parfaits sur une seule étape. Et les modèles se dégradent quand leur contexte se remplit de leurs propres erreurs passées. La taille seule ne l'a pas corrigé ; laisser le modèle réfléchir avant d'agir a aidé. Un autre test de 2026 a montré que, quand les outils changent sous eux, les agents se mettent à chercher partout, même quand leur propre carte indique déjà l'étape suivante [@toh2026scramble]. Leur donner plus de temps pour réfléchir a surtout allongé la recherche.
+
+Je concède donc la part qui est vraie. Pensez à traverser une rivière sur trente pierres, chacune un peu glissante. Demandez à un esprit de faire trente choix d'affilée, chacun avec une petite chance de se tromper. La chance que les trente soient justes chute vite. Un petit esprit qui a raison 95 fois sur 100 à chaque étape ne finit trente étapes qu'environ une fois sur cinq. La taille achète de la précision par étape, et la précision par étape se cumule.
+
+Mais regardez ce que l'objection suppose : que le petit esprit doive faire les trente choix, en direct, à chaque fois. C'est l'interpréteur qui fait tout. La réponse de Lisp, et la mienne, est différente. **Ne faites pas porter la longue chaîne au petit esprit. Mettez la chaîne dans une fonction.**
+
+Trois choses raccourcissent la chaîne.
+
+- **La composition.** Quand une suite d'appels fonctionne, gardez-la comme programme, et offrez-la comme nouvel outil. Trente choix deviennent un seul appel. C'est ce que je défendais dans [L'IA agentique rapide](../2026-12-04-fast-agentic-ai/index.qmd) : que le grand modèle écrive le programme une fois, et que l'exécution soit courte.
+- **Des vérifications dans les fonctions.** Un schéma qui refuse un mauvais argument, une garde qui refuse d'allumer un appareil que la demande ne possède pas, un test sur le résultat. Chaque vérification arrête une erreur avant qu'elle ne se cumule. Le cerveau n'a pas à rattraper ce que la fonction refuse déjà.
+- **L'escalade.** Quand le petit esprit n'est pas sûr, il appelle le grand modèle, comme une fonction. C'est ce que ToolOrchestra a appris à faire.
+
+Composer ne rend pas les étapes plus faciles. Cela déplace la plupart des trente choix dans du code écrit et testé une fois. Le petit esprit ne fait que les cinq choix qui restent. S'il se trompe encore cinq fois sur cent sur ceux-là, il finit environ trois fois sur quatre. Cinq pierres au lieu de trente. C'est le meilleur cas : le programme doit lui-même être juste, et quelqu'un doit l'écrire, ce qui est le travail du grand modèle. Le calcul ne change pas. Le nombre de choix que le petit esprit doit réussir, si.
+
+![**Figure 3.** Pourquoi les longues chaînes favorisent les grands modèles, et comment les raccourcir. Chaque courbe est la chance de finir une tâche quand chaque étape doit réussir, pour trois niveaux de précision par étape. À 95 % par étape, trente étapes réussissent environ une fois sur cinq ; si la composition ne laisse que cinq choix au petit esprit, on monte à environ trois fois sur quatre. Simple calcul, et meilleur cas : il suppose que chaque étape échoue indépendamment, ce que les vraies erreurs ne font pas, et que le programme composé est lui-même juste. Code dans [figs.py](../../../posts/2026-12-10-the-interpreter-fits-on-a-page/figs.py).](../../../posts/2026-12-10-the-interpreter-fits-on-a-page/figures/fig03.svg){fig-alt="Un graphique en courbes intitulé « Long chains favour big models, unless you shorten them ». L'axe horizontal est le nombre d'étapes que l'orchestrateur doit réussir, de 1 à 40. L'axe vertical est la chance que toute la tâche réussisse, de 0 à 100 %. Trois courbes descendantes montrent une précision par étape de 99, 95 et 90 %. Deux points sont marqués sur la courbe à 95 % : 30 étapes, environ 21 %, avec la note manuscrite « the long chain fails » ; et 5 étapes, environ 77 %, avec la note « fewer, checked steps ». Une flèche va du premier point au second, avec la mention « compose and check »."}
+
+Ce que je ne prétends pas : qu'un petit modèle puisse planifier une tâche nouvelle, longue et ouverte aussi bien qu'un grand. Il ne le peut pas, aujourd'hui. Écrire le programme la première fois, lire une situation inconnue, décider que le plan lui-même est faux : c'est là que le grand modèle mérite sa place. Ma thèse est plus étroite et, je crois, plus utile. La plupart de ce que nous automatisons n'est pas nouveau à chaque fois. C'est la même partition, jouée encore.
+
+## 6. Ce que j'en ferais
+
+Si vous construisez de l'automatisation, voici les deux règles que j'en tire.
+
+**Commencez avec le plus petit cerveau capable d'appeler vos fonctions.** Testez-le à chaque endroit où l'agent appelle un modèle, comme l'a fait l'article sur la domotique, pas sur une moyenne.
+
+**Mettez l'effort dans les fonctions.** Des descriptions claires, des schémas stricts, des gardes qui refusent ce qui ne doit jamais arriver. Une bonne fonction fait paraître intelligent un petit esprit. Une fonction vague fait paraître négligent un grand.
+
+Ensuite, raccourcissez les chaînes et gardez le grand modèle comme une fonction, comme le dit la section cinq.
+
+Qu'est-ce qui me donnerait tort ? Voici un test. D'ici fin 2027, un modèle de moins de dix milliards de paramètres devrait égaler un modèle de pointe sur un ensemble de tâches MCP routinières dont les chaînes sont composées et vérifiées. S'il n'y arrive pas, le chef d'orchestre doit être un virtuose après tout, et je le dirai ici.
+
+L'interpréteur de McCarthy tenait sur une demi-page. Les bibliothèques bâties dessus ont rempli des étagères. Je crois que la plupart de nos agents ressembleront à cela : un petit esprit, une grande bibliothèque, et, quelque part sur l'étagère, un grand modèle gardé pour les jours difficiles. Le cerveau, la plupart du temps, est celui qui dirige.
+
+::: {.read-next}
+**À lire ensuite** · [L'IA agentique rapide](../2026-12-04-fast-agentic-ai/index.qmd)
+Le modèle de langage comme compilateur de l'agent, pas comme son interpréteur : écrire le programme une fois, l'exécuter vite, revenir au modèle quand une garde échoue.
+:::
+
+::: {.small}
+*Les opinions exprimées dans cet essai sont les miennes et ne décrivent aucun produit ni aucun projet de mon employeur.*
+:::
+
+## Références
+
+::: {#refs}
+:::
