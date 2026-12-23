@@ -53,6 +53,17 @@ local function str(x)
   return x and pandoc.utils.stringify(x) or nil
 end
 
+-- The authors of a post: Stéphane alone, or a list when the front matter names co-authors.
+local function authors(meta)
+  local list = {}
+  for _, a in ipairs(meta["by-author"] or {}) do
+    local name = a.name and str(a.name.literal)
+    if name == AUTHOR.name then table.insert(list, AUTHOR)
+    elseif name then table.insert(list, { ["@type"] = "Person", name = name }) end
+  end
+  return #list > 1 and list or AUTHOR
+end
+
 -- The ISO date from the source front matter (meta.date is already formatted for display).
 local function source_date(path)
   local f = io.open(path, "r")
@@ -94,7 +105,7 @@ function Meta(meta)
       headline = title,
       description = description,
       datePublished = source_date(input),
-      author = AUTHOR,
+      author = authors(meta),
       publisher = AUTHOR,
       image = meta.image and resolve(dir, str(meta.image)) or SITE .. "social-card.jpg",
       inLanguage = lang,
